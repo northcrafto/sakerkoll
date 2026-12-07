@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inställningar | Säkerkoll</title>
+<meta name="description" content="Ditt Säkerkoll-konto: kontonummer, utseende, chatt, integritet och säkerhet.">
+<meta name="robots" content="noindex">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.32;
+  z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+a { color: var(--ink); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--accent-deep); }
+
+.container { max-width: 940px; margin: 0 auto; padding: 0 32px; }
+.container-narrow { max-width: 720px; margin: 0 auto; padding: 0 32px; }
+
+/* --- Nav (mirrors main site) --- */
+nav.top {
+  position: sticky;
+  top: 0;
+  background: rgba(244, 239, 230, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  z-index: 50;
+}
+.nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--ink); }
+.logo-mark { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; display: inline-block; }
+.nav-links { display: flex; gap: 22px; align-items: center; }
+.nav-links a { font-size: 0.86rem; color: var(--ink-soft); }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; flex-direction: column; gap: 4px; }
+.nav-toggle span { display: block; width: 22px; height: 1.5px; background: var(--ink); transition: 0.2s; }
+.nav-toggle.open span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+
+@media (max-width: 820px) {
+  .nav-toggle { display: flex; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 32px 22px;
+    gap: 0;
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
+  .nav-links a:last-child { border-bottom: none; }
+}
+
+/* --- Inställningar --- */
+[hidden] { display: none !important; }
+.st-wrap { max-width: 760px; margin: 0 auto; padding: 0 32px 96px; }
+.st-hero { padding: 72px 0 28px; }
+.eyebrow { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-mute); display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--ink-mute); }
+h1 { font-family: var(--serif); font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.015em; margin-bottom: 18px; }
+h1 em { font-style: italic; color: var(--accent-deep); }
+.st-lede { font-family: var(--serif); font-size: 1.12rem; font-style: italic; font-weight: 300; color: var(--ink-soft); line-height: 1.55; max-width: 58ch; }
+.st-tag { display: inline-block; vertical-align: 2px; font-family: var(--mono); font-style: normal; font-size: 0.58rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--bg-alt); color: var(--ink-mute); white-space: nowrap; }
+.st-tag.acct { background: color-mix(in srgb, var(--safe) 16%, transparent); color: var(--safe-deep); }
+html[data-theme="dark"] .st-tag.acct { color: var(--safe); }
+
+.st-toc { position: sticky; top: 64px; z-index: 20; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 10px 0; margin-bottom: 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.st-toc::-webkit-scrollbar { display: none; }
+.st-toc a { flex: 0 0 auto; font-size: 0.84rem; color: var(--ink-soft); padding: 6px 12px; border-radius: 999px; }
+.st-toc a:hover { background: var(--bg-alt); color: var(--ink); }
+
+.st-sec { padding: 36px 0 8px; scroll-margin-top: 120px; }
+.st-sec h2 { font-family: var(--serif); font-size: 1.55rem; font-weight: 400; letter-spacing: -0.01em; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.st-card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.st-card.danger { border-color: rgba(178, 59, 59, 0.35); }
+.st-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 22px; border-top: 1px solid var(--line); }
+.st-row:first-child { border-top: none; }
+.st-row.col { flex-direction: column; align-items: stretch; gap: 12px; }
+label.st-row { cursor: pointer; }
+.st-grow { flex: 1; min-width: 0; }
+.st-h { font-weight: 600; font-size: 0.98rem; color: var(--ink); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.st-p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.5; margin-top: 3px; }
+.st-p a { border-bottom: 1px solid var(--line-strong); }
+.st-num { margin: 8px 0 4px; font-family: var(--mono); font-size: 1.3rem; letter-spacing: 0.12em; color: var(--ink); word-break: break-all; }
+.st-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 0.86rem; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; }
+.st-btn:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: var(--paper); }
+.st-btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.st-btn.ghost:hover { border-color: var(--ink); background: var(--bg-alt); color: var(--ink); }
+.st-btn.danger { background: #b23b3b; border-color: #b23b3b; color: #fff; }
+.st-btn.danger.ghost { background: transparent; color: #b23b3b; border-color: rgba(178, 59, 59, 0.45); }
+.st-btn.danger.ghost:hover { background: #b23b3b; color: #fff; }
+.st-btn:disabled { opacity: .55; cursor: default; }
+.st-link { background: none; border: none; font: inherit; font-size: 0.86rem; color: var(--ink-mute); cursor: pointer; padding: 6px; }
+.st-link:hover { color: var(--ink); }
+html[data-theme="dark"] .st-btn.danger.ghost { color: #e27b7b; border-color: rgba(226, 123, 123, .45); }
+
+/* Segmentväljare */
+.st-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--bg-alt); border-radius: 10px; align-self: flex-start; }
+.st-seg button { font: inherit; font-size: 0.85rem; padding: 7px 14px; border: none; border-radius: 7px; background: transparent; color: var(--ink-soft); cursor: pointer; }
+.st-seg button:hover { color: var(--ink); }
+.st-seg button.on { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(14, 42, 71, .14); }
+
+/* Färgrutor */
+.st-swatches { display: flex; gap: 12px; flex-wrap: wrap; }
+.st-swatches button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--paper); background: var(--sw); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; }
+.st-swatches button.on { box-shadow: 0 0 0 2px var(--ink); }
+
+/* Omkopplare */
+.st-sw { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 46px; height: 27px; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; transition: background .18s; margin: 0; }
+.st-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .18s; }
+.st-sw:checked { background: var(--safe); }
+.st-sw:checked::after { transform: translateX(19px); }
+.st-sw:focus-visible, .st-seg button:focus-visible, .st-swatches button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.st-sw:disabled { opacity: .5; }
+
+.st-inline { display: flex; gap: 8px; }
+.st-inline input, .st-del input { flex: 1; min-width: 0; font: inherit; font-size: 0.92rem; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.st-inline input:focus, .st-del input:focus { outline: none; border-color: var(--accent); }
+.st-del { display: flex; flex-direction: column; gap: 10px; }
+.st-list { list-style: none; }
+.st-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.st-list .st-empty { color: var(--ink-mute); font-size: 0.88rem; }
+.st-msg { font-size: 0.86rem; color: #b23b3b; min-height: 0; }
+.st-msg:empty { display: none; }
+.st-msg.ok { color: var(--safe-deep); }
+html[data-theme="dark"] .st-msg { color: #e27b7b; }
+html[data-theme="dark"] .st-msg.ok { color: var(--safe); }
+#priv-msg { padding: 0 22px 14px; }
+.st-login-hint { margin-top: 10px; font-size: 0.88rem; color: var(--ink-mute); }
+.st-login-hint a { border-bottom: 1px solid var(--line-strong); }
+.st-off .st-needs-login, .st-off .st-needs-login-row { opacity: .45; pointer-events: none; }
+
+.st-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--ink); color: var(--paper); font-size: 0.88rem; padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 400; }
+.st-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 640px) {
+  .st-wrap { padding: 0 16px 72px; }
+  .st-hero { padding: 44px 0 20px; }
+  .st-row { padding: 16px; gap: 14px; }
+  .st-row:not(.col):has(.st-btn) { flex-direction: column; align-items: stretch; }
+  .st-list li { padding: 12px 16px; }
+  #priv-msg { padding: 0 16px 12px; }
+  .st-toc { top: 58px; }
+}
+
+/* --- Footer --- */
+footer {
+  padding: 56px 0 36px;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--line);
+}
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 40px;
+}
+.footer-col h4 {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 14px;
+}
+.footer-col p, .footer-col a { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.6; }
+.footer-col a { display: block; padding: 3px 0; }
+.footer-col a:hover { color: var(--ink); }
+.footer-meta {
+  grid-column: 1 / -1;
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 720px) { .footer-inner { grid-template-columns: 1fr; gap: 32px; } }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<main class="st-wrap">
+  <header class="st-hero">
+    <div class="eyebrow">Inställningar</div>
+    <h1>Ditt konto, <em>dina regler.</em></h1>
+    <p class="st-lede">Kontonummer, utseende, chatt och integritet på ett ställe. Val märkta <span class="st-tag">den här enheten</span> sparas bara i den här webbläsaren. Resten följer med ditt konto.</p>
+  </header>
+
+  <nav class="st-toc" aria-label="Avsnitt">
+    <a href="#konto">Konto</a><a href="#utseende">Utseende</a><a href="#chatt">Chatt</a><a href="#integritet">Integritet</a><a href="#blockerade">Blockerade</a><a href="#sakerhet">Säkerhet</a><a href="#radera">Radera</a>
+  </nav>
+
+  <!-- ===== KONTO ===== -->
+  <section class="st-sec" id="konto">
+    <h2>Konto</h2>
+    <div class="st-card" id="acct-none" hidden>
+      <div class="st-row"><div><div class="st-h">Du är inte inloggad</div><div class="st-p">Logga in för att se ditt kontonummer och ändra kontoinställningar. Utseende och enhetsval nedan fungerar ändå.</div></div>
+      <a class="st-btn" href="/community">Logga in</a></div>
+    </div>
+    <div class="st-card" id="acct-card" hidden>
+      <div class="st-row">
+        <div class="st-grow">
+          <div class="st-h" id="acct-num-h">Kontonummer</div>
+          <div class="st-num" id="acct-num">•••• •••• •••• ••••</div>
+          <div class="st-p">Numret är din inloggningsnyckel. Visa det bara när ingen tittar, och dela det aldrig.</div>
+        </div>
+        <div class="st-actions">
+          <button class="st-btn ghost" id="acct-show" type="button">Visa</button>
+          <button class="st-btn ghost" id="acct-copy" type="button">Kopiera</button>
+        </div>
+      </div>
+      <div class="st-row col" id="acct-reveal" hidden>
+        <div class="st-p">Skriv ditt lösenord så visas koden. Den låses upp här i webbläsaren, och servern ser aldrig vare sig lösenordet eller koden.</div>
+        <form class="st-inline" id="reveal-form">
+          <input type="password" id="reveal-pw" placeholder="ditt lösenord" autocomplete="current-password">
+          <button class="st-btn" type="submit" id="reveal-go">Visa koden</button>
+        </form>
+        <div class="st-msg" id="reveal-msg"></div>
+      </div>
+      <div class="st-row" id="acct-norec" hidden>
+        <div class="st-p">Av säkerhetsskäl sparas koden aldrig i klartext. <b>Sätt ett lösenord</b> så kan du alltid få fram den här, och inte tappa bort kontot.</div>
+        <a class="st-btn" href="/community#konto">Sätt lösenord</a>
+      </div>
+      <div class="st-row">
+        <div><div class="st-h">Medlemskap</div><div class="st-p" id="acct-plan">…</div></div>
+        <a class="st-btn ghost" id="acct-plan-btn" href="/#pro" hidden>Skaffa Pro</a>
+      </div>
+      <div class="st-row" id="row-name" hidden>
+        <div><div class="st-h">Användarnamn</div><div class="st-p" id="acct-name">…</div></div>
+        <a class="st-btn ghost" href="/community#konto">Byt</a>
+      </div>
+      <div class="st-row" id="row-rec" hidden>
+        <div><div class="st-h">Lösenord för koden</div><div class="st-p" id="acct-rec">…</div></div>
+        <a class="st-btn ghost" id="acct-rec-btn" href="/community#konto">Ändra</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== UTSEENDE ===== -->
+  <section class="st-sec" id="utseende">
+    <h2>Utseende <span class="st-tag">den här enheten</span></h2>
+    <div class="st-card">
+      <div class="st-row col">
+        <div class="st-h">Tema</div>
+        <div class="st-seg" data-pref="theme">
+          <button type="button" data-v="light">Ljust</button><button type="button" data-v="dark">Mörkt</button><button type="button" data-v="system">Följ systemet</button>
+        </div>
+      </div>
+      <div class="st-row col">
+        <div class="st-h">Accentfärg</div>
+        <div class="st-swatches" data-pref="accent">
+          <button type="button" data-v="" title="Terrakotta (standard)" style="--sw:#c76a4a"></button>
+          <button type="button" data-v="green" title="Skog" style="--sw:#4e7a5e"></button>
+          <button type="button" data-v="blue" title="Fjord" style="--sw:#3f6fa8"></button>
+          <button type="button" data-v="purple" title="Ljung" style="--sw:#7b5aa6"></button>
+          <button type="button" data-v="gold" title="Guld" style="--sw:#b08a2e"></button>
+        </div>
+      </div>
+      <div class="st-row col">
+        <div class="st-h">Textstorlek</div>
+        <div class="st-seg" data-pref="text">
+          <button type="button" data-v="s">Liten</button><button type="button" data-v="">Normal</button><button type="button" data-v="l">Stor</button><button type="button" data-v="xl">Störst</button>
+        </div>
+      </div>
+      <label class="st-row">
+        <div><div class="st-h">Minska rörelser</div><div class="st-p">Stänger av animationer och mjuk scrollning.</div></div>
+        <input type="checkbox" class="st-sw" data-pref="motion">
+      </label>
+    </div>
+  </section>
+
+  <!-- ===== CHATT ===== -->
+  <section class="st-sec" id="chatt">
+    <h2>Chatt <span class="st-tag">den här enheten</span></h2>
+    <div class="st-card">
+      <label class="st-row">
+        <div><div class="st-h">Enter skickar meddelandet</div><div class="st-p">Av: Enter ger ny rad och Ctrl+Enter skickar.</div></div>
+        <input type="checkbox" class="st-sw" data-chat="enter">
+      </label>
+      <label class="st-row">
+        <div><div class="st-h">Ljud vid nytt meddelande</div><div class="st-p">Ett kort, lågt pling.</div></div>
+        <input type="checkbox" class="st-sw" data-chat="sound">
+      </label>
+      <div class="st-row">
+        <div><div class="st-h">Skrivbordsnotiser</div><div class="st-p" id="notif-status">…</div></div>
+        <button class="st-btn ghost" id="notif-btn" type="button" hidden>Slå på</button>
+      </div>
+      <label class="st-row">
+        <div><div class="st-h">Sudda bilder tills jag klickar</div><div class="st-p">Bra om någon kan se din skärm.</div></div>
+        <input type="checkbox" class="st-sw" data-chat="blur">
+      </label>
+      <label class="st-row">
+        <div><div class="st-h">Kompakt läge</div><div class="st-p">Tätare meddelanden, mer får plats.</div></div>
+        <input type="checkbox" class="st-sw" data-chat="compact">
+      </label>
+    </div>
+  </section>
+
+  <!-- ===== INTEGRITET ===== -->
+  <section class="st-sec" id="integritet">
+    <h2>Integritet <span class="st-tag acct">följer kontot</span></h2>
+    <div class="st-card st-needs-login">
+      <label class="st-row">
+        <div><div class="st-h">Läskvitton</div><div class="st-p">Visa ”Öppnat” när du läst. Stänger du av ser du inte heller när andra läst.</div></div>
+        <input type="checkbox" class="st-sw" data-priv="read_receipts">
+      </label>
+      <label class="st-row">
+        <div><div class="st-h">Visa när jag skriver</div><div class="st-p">De tre prickarna som andra ser medan du skriver.</div></div>
+        <input type="checkbox" class="st-sw" data-priv="typing">
+      </label>
+      <div class="st-row col">
+        <div><div class="st-h">Vem får skicka kontaktförfrågningar?</div><div class="st-p">Befintliga kontakter påverkas inte.</div></div>
+        <div class="st-seg" data-priv-seg="requests">
+          <button type="button" data-v="all">Alla</button><button type="button" data-v="none">Ingen</button>
+        </div>
+      </div>
+      <label class="st-row">
+        <div><div class="st-h">Visa Pro-märket för andra</div><div class="st-p">Av: dina kontakter ser inte att du har Pro.</div></div>
+        <input type="checkbox" class="st-sw" data-priv="show_pro">
+      </label>
+      <div class="st-msg" id="priv-msg"></div>
+    </div>
+    <p class="st-login-hint" hidden>Logga in i <a href="/community">community</a> för att ändra de här.</p>
+  </section>
+
+  <!-- ===== BLOCKERADE ===== -->
+  <section class="st-sec" id="blockerade">
+    <h2>Blockerade <span class="st-tag acct">följer kontot</span></h2>
+    <div class="st-card st-needs-login">
+      <div class="st-row col">
+        <div class="st-p">En blockerad person kan inte skicka förfrågningar, meddelanden eller bilder till dig, och tas bort som kontakt.</div>
+        <form class="st-inline" id="block-form">
+          <input type="text" id="block-name" placeholder="användarnamn" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="st-btn" type="submit">Blockera</button>
+        </form>
+        <div class="st-msg" id="block-msg"></div>
+      </div>
+      <ul class="st-list" id="block-list"></ul>
+    </div>
+    <p class="st-login-hint" hidden>Logga in i <a href="/community">community</a> för att hantera blockeringar.</p>
+  </section>
+
+  <!-- ===== SÄKERHET ===== -->
+  <section class="st-sec" id="sakerhet">
+    <h2>Säkerhet</h2>
+    <div class="st-card">
+      <div class="st-row col">
+        <div><div class="st-h">Logga ut automatiskt <span class="st-tag">den här enheten</span></div><div class="st-p">När du inte gjort något på så här länge i community loggas du ut och behöver koden igen.</div></div>
+        <div class="st-seg" data-chat-seg="autolock">
+          <button type="button" data-v="0">Aldrig</button><button type="button" data-v="15">15 min</button><button type="button" data-v="60">1 timme</button><button type="button" data-v="1440">1 dygn</button>
+        </div>
+      </div>
+      <label class="st-row">
+        <div><div class="st-h">Integritetsskärm <span class="st-tag">den här enheten</span></div><div class="st-p">Chatten suddas ut när du byter flik eller fönster.</div></div>
+        <input type="checkbox" class="st-sw" data-chat="veil">
+      </label>
+      <div class="st-row st-needs-login-row">
+        <div><div class="st-h">Logga ut på alla enheter</div><div class="st-p">Alla inloggningar avslutas direkt, även på telefonen och andra datorer.</div></div>
+        <button class="st-btn ghost" id="logout-all" type="button">Logga ut överallt</button>
+      </div>
+      <div class="st-row">
+        <div><div class="st-h">Rensa den här enheten</div><div class="st-p">Tar bort allt Säkerkoll sparat i webbläsaren: inloggning, nycklar och inställningar. Spara kontonumret först!</div></div>
+        <button class="st-btn danger ghost" id="wipe-local" type="button">Rensa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RADERA ===== -->
+  <section class="st-sec" id="radera">
+    <h2>Radera community-profilen</h2>
+    <div class="st-card danger st-needs-login">
+      <div class="st-row col">
+        <div class="st-p">Tar bort ditt användarnamn, dina nycklar, alla meddelanden, kontakter och gruppmedlemskap för alltid. Det går inte att ångra. Ditt kontonummer, Akademi-framsteg och eventuell Pro finns kvar.</div>
+        <button class="st-btn danger ghost" id="del-open" type="button">Radera profilen…</button>
+        <div class="st-del" id="del-form" hidden>
+          <input type="text" id="del-name" placeholder="skriv ditt användarnamn" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input type="password" id="del-code" placeholder="din kod (16 siffror)" autocomplete="off" inputmode="numeric">
+          <div class="st-actions"><button class="st-btn danger" id="del-go" type="button">Radera för alltid</button><button class="st-link" id="del-cancel" type="button">Avbryt</button></div>
+          <div class="st-msg" id="del-msg"></div>
+        </div>
+      </div>
+    </div>
+    <p class="st-login-hint" hidden>Logga in i <a href="/community">community</a> om du vill radera din profil.</p>
+  </section>
+</main>
+<div class="st-toast" id="st-toast" role="status" aria-live="polite"></div>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+<script>
+(function () {
+  var API = '/api/sakerkoll';
+  var $ = function (id) { return document.getElementById(id); };
+  var root = document.documentElement;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v === null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function toast(t) { var el = $('st-toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 2200); }
+  async function api(path, opts) {
+    opts = opts || {};
+    var res = await fetch(API + path, { method: opts.method || 'GET', headers: opts.body ? { 'Content-Type': 'application/json' } : {}, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    var json = {}; try { json = await res.json(); } catch (e) {}
+    if (!res.ok) { var err = new Error(json.message || json.error || 'Något gick fel.'); err.status = res.status; err.data = json; throw err; }
+    return json;
+  }
+  function segSet(seg, v) { seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); }
+
+  /* ===== Utseende (samma nycklar som head-snutten på alla sidor läser) ===== */
+  function applyLook() {
+    var t = lsGet('sk-theme') || 'light';
+    var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+    var a = lsGet('sk-accent'); if (a) root.setAttribute('data-accent', a); else root.removeAttribute('data-accent');
+    var z = lsGet('sk-text'); if (z) root.setAttribute('data-text', z); else root.removeAttribute('data-text');
+    if (lsGet('sk-motion') === 'reduce') root.setAttribute('data-motion', 'reduce'); else root.removeAttribute('data-motion');
+    var nt = document.querySelector('#nav-theme .nt-label'); if (nt) nt.textContent = dark ? 'Ljust läge' : 'Mörkt läge';
+  }
+  var themeSeg = document.querySelector('[data-pref="theme"]');
+  segSet(themeSeg, lsGet('sk-theme') || 'light');
+  themeSeg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; lsSet('sk-theme', b.dataset.v); segSet(themeSeg, b.dataset.v); applyLook(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
+  var accSw = document.querySelector('[data-pref="accent"]');
+  segSet(accSw, lsGet('sk-accent') || '');
+  accSw.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; lsSet('sk-accent', b.dataset.v); segSet(accSw, b.dataset.v); applyLook(); });
+  var textSeg = document.querySelector('[data-pref="text"]');
+  segSet(textSeg, lsGet('sk-text') || '');
+  textSeg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; lsSet('sk-text', b.dataset.v); segSet(textSeg, b.dataset.v); applyLook(); });
+  var motion = document.querySelector('[data-pref="motion"]');
+  motion.checked = lsGet('sk-motion') === 'reduce';
+  motion.addEventListener('change', function () { lsSet('sk-motion', motion.checked ? 'reduce' : null); applyLook(); });
+
+  /* ===== Chatt- och enhetsval (läses av /community) ===== */
+  var CHAT_DEF = { enter: true, sound: false, blur: false, compact: false, veil: false, autolock: 0 };
+  function chatPrefs() { var o = {}; try { o = JSON.parse(lsGet('sk-chat') || '{}') || {}; } catch (e) {} return Object.assign({}, CHAT_DEF, o); }
+  function chatSave(k, v) { var p = chatPrefs(); p[k] = v; lsSet('sk-chat', JSON.stringify(p)); toast('Sparat'); }
+  document.querySelectorAll('[data-chat]').forEach(function (el) {
+    el.checked = !!chatPrefs()[el.dataset.chat];
+    el.addEventListener('change', function () { chatSave(el.dataset.chat, el.checked); });
+  });
+  var lockSeg = document.querySelector('[data-chat-seg="autolock"]');
+  segSet(lockSeg, String(chatPrefs().autolock || 0));
+  lockSeg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; segSet(lockSeg, b.dataset.v); chatSave('autolock', parseInt(b.dataset.v, 10) || 0); });
+
+  // Skrivbordsnotiser
+  function renderNotif() {
+    var st = $('notif-status'), btn = $('notif-btn');
+    if (!('Notification' in window)) { st.textContent = 'Den här webbläsaren stöder inte notiser.'; btn.hidden = true; return; }
+    var p = Notification.permission;
+    if (p === 'granted') { st.textContent = 'På. Du får en notis när ett meddelande kommer och fliken är i bakgrunden. Innehållet visas aldrig i notisen.'; btn.hidden = true; }
+    else if (p === 'denied') { st.textContent = 'Blockerade i webbläsaren. Tillåt notiser för säkerkoll.se i webbläsarens inställningar (hänglåset i adressfältet).'; btn.hidden = true; }
+    else { st.textContent = 'Av.'; btn.hidden = false; }
+  }
+  $('notif-btn').addEventListener('click', function () { Notification.requestPermission().then(renderNotif); });
+  renderNotif();
+
+  /* ===== Konto ===== */
+  var localAcct = null;
+  try { var ak = JSON.parse(lsGet('sakerkoll-akademi') || 'null'); if (ak && /^\d{16}$/.test(String(ak.account || ''))) localAcct = String(ak.account); } catch (e) {}
+  var me = null, shown = false;
+  function fmt(n) { return String(n).replace(/(.{4})/g, '$1 ').trim(); }
+  function masked(n) { return n ? n.slice(0, 4) + ' •••• •••• ' + n.slice(-4) : '•••• •••• •••• ••••'; }
+  function renderNum() { $('acct-num').textContent = shown && localAcct ? fmt(localAcct) : masked(localAcct); $('acct-show').textContent = shown ? 'Dölj' : 'Visa'; }
+  $('acct-show').addEventListener('click', function () { shown = !shown; renderNum(); });
+  $('acct-copy').addEventListener('click', function () {
+    if (!localAcct) return;
+    navigator.clipboard.writeText(localAcct).then(function () { toast('Kontonumret kopierat'); }, function () { toast('Kunde inte kopiera'); });
+  });
+
+  function setLoggedIn(on) {
+    document.body.classList.toggle('st-off', !on);
+    document.querySelectorAll('.st-login-hint').forEach(function (h) { h.hidden = on; });
+    document.querySelectorAll('.st-needs-login input, .st-needs-login button').forEach(function (el) { el.disabled = !on; });
+  }
+
+  async function loadAccount() {
+    try { me = await api('/users/me'); } catch (e) { me = null; }
+    setLoggedIn(!!me);
+    if (!me && !localAcct) { $('acct-none').hidden = false; return; }
+    $('acct-card').hidden = false;
+    renderNum();
+    var hasNum = !!localAcct;
+    $('acct-show').hidden = !hasNum; $('acct-copy').hidden = !hasNum;
+    if (!hasNum) {
+      $('acct-num-h').textContent = me && me.account_last4 ? 'Kontonummer' : 'Din kod';
+      $('acct-num').textContent = me && me.account_last4 ? '•••• •••• •••• ' + me.account_last4 : '•••• •••• •••• ••••';
+      if (me && me.has_recovery) $('acct-reveal').hidden = false; else if (me) $('acct-norec').hidden = false;
+    }
+    if (me) {
+      $('row-name').hidden = false; $('acct-name').textContent = me.username;
+      $('row-rec').hidden = false;
+      $('acct-rec').textContent = me.has_recovery ? '✓ Sparat. Glömmer du koden kan du få fram den med lösenordet.' : 'Inget lösenord. Tappar du koden går kontot inte att få tillbaka.';
+      $('acct-rec-btn').textContent = me.has_recovery ? 'Ändra' : 'Sätt lösenord';
+      $('del-code').value = '';
+    }
+    // Medlemskap (Pro) via kontonumret — POST-body, aldrig i URL:en.
+    if (localAcct) {
+      try {
+        var d = await api('/account/profile', { method: 'POST', body: { account: localAcct } });
+        var since = d && d.created_at ? new Date(d.created_at).toLocaleDateString('sv-SE', { year: 'numeric', month: 'long', day: 'numeric' }) : null;
+        $('acct-plan').textContent = (d && d.pro ? 'Pro' : 'Gratis') + (since ? ' · medlem sedan ' + since : '');
+        $('acct-plan-btn').hidden = !!(d && d.pro);
+      } catch (e) { $('acct-plan').textContent = 'Kunde inte hämtas just nu.'; }
+    } else if (me && !me.has_account) { $('acct-plan').textContent = 'Gratis'; $('acct-plan-btn').hidden = false; }
+    else { $('acct-plan').textContent = 'Okänt på den här enheten.'; }
+    if (me) { loadPrivacy(); loadBlocks(); }
+  }
+
+  // Visa koden med lösenordet (samma nollkunskaps-schema som /community):
+  // PBKDF2-SHA256 600k över lösenordet → rec_auth (bevis) + AES-nyckel för rec_blob.
+  async function deriveRecovery(pw, saltB64) {
+    var pre = enc.encode('skll-rec-v1:'), raw = Uint8Array.from(atob(saltB64), function (c) { return c.charCodeAt(0); });
+    var salt = new Uint8Array(pre.length + raw.length); salt.set(pre, 0); salt.set(raw, pre.length);
+    var k = await crypto.subtle.importKey('raw', enc.encode(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
+    var bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 600000, hash: 'SHA-256' }, k, 512));
+    var key = await crypto.subtle.importKey('raw', bits.slice(32, 64), { name: 'AES-GCM' }, false, ['decrypt']);
+    return { recAuth: b64(bits.slice(0, 32)), key: key };
+  }
+  $('reveal-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var msg = $('reveal-msg'); msg.textContent = '';
+    var pw = $('reveal-pw').value; if (!pw) { msg.textContent = 'Skriv ditt lösenord.'; return; }
+    var btn = $('reveal-go'); btn.disabled = true; btn.textContent = 'Låser upp…';
+    try {
+      var prm = await api('/users/recovery/params', { method: 'POST', body: { username: me.username } });
+      var d = await deriveRecovery(pw, prm.salt);
+      var r = await api('/users/recovery/reveal', { method: 'POST', body: { username: me.username, rec_auth: d.recAuth } });
+      var blob = Uint8Array.from(atob(r.rec_blob), function (c) { return c.charCodeAt(0); });
+      var code = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.slice(0, 12) }, d.key, blob.slice(12)));
+      localAcct = code; shown = true; renderNum();
+      $('acct-show').hidden = false; $('acct-copy').hidden = false;
+      $('acct-reveal').hidden = true; $('reveal-pw').value = '';
+    } catch (err) {
+      msg.textContent = err.data && err.data.error === 'invalid_recovery' ? 'Fel lösenord.' : (err.message || 'Kunde inte visa koden.');
+    } finally { btn.disabled = false; btn.textContent = 'Visa koden'; }
+  });
+
+  /* ===== Integritet (servern) ===== */
+  var privSeg = document.querySelector('[data-priv-seg="requests"]');
+  function privMsg(t, ok) { var el = $('priv-msg'); el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
+  async function loadPrivacy() {
+    try {
+      var r = await api('/users/privacy');
+      document.querySelectorAll('[data-priv]').forEach(function (el) { el.checked = !!r.privacy[el.dataset.priv]; });
+      segSet(privSeg, r.privacy.requests);
+    } catch (e) { privMsg('Kunde inte hämta dina integritetsval.'); }
+  }
+  async function savePriv(body, revert) {
+    privMsg('');
+    try { await api('/users/privacy', { method: 'POST', body: body }); toast('Sparat'); }
+    catch (e) { privMsg(e.message || 'Kunde inte spara.'); if (revert) revert(); }
+  }
+  document.querySelectorAll('[data-priv]').forEach(function (el) {
+    el.addEventListener('change', function () { var b = {}; b[el.dataset.priv] = el.checked; savePriv(b, function () { el.checked = !el.checked; }); });
+  });
+  privSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var prev = (privSeg.querySelector('.on') || {}).dataset; prev = prev ? prev.v : 'all';
+    segSet(privSeg, b.dataset.v);
+    savePriv({ requests: b.dataset.v }, function () { segSet(privSeg, prev); });
+  });
+
+  /* ===== Blockerade ===== */
+  function blockMsg(t, ok) { var el = $('block-msg'); el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
+  async function loadBlocks() {
+    var ul = $('block-list'); ul.innerHTML = '';
+    try {
+      var r = await api('/contacts');
+      var list = r.blocked || [];
+      if (!list.length) { var li = document.createElement('li'); li.className = 'st-empty'; li.textContent = 'Du har inte blockerat någon.'; ul.appendChild(li); return; }
+      list.forEach(function (u) {
+        var li = document.createElement('li');
+        var name = document.createElement('span'); name.textContent = u.username;
+        var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'st-btn ghost'; btn.textContent = 'Häv blockering';
+        btn.addEventListener('click', async function () {
+          btn.disabled = true;
+          try { await api('/contacts/unblock', { method: 'POST', body: { username: u.username } }); toast(u.username + ' är inte längre blockerad'); loadBlocks(); }
+          catch (e) { btn.disabled = false; blockMsg(e.message); }
+        });
+        li.appendChild(name); li.appendChild(btn); ul.appendChild(li);
+      });
+    } catch (e) { blockMsg('Kunde inte hämta listan.'); }
+  }
+  $('block-form').addEventListener('submit', async function (e) {
+    e.preventDefault(); blockMsg('');
+    var n = $('block-name').value.trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(n)) { blockMsg('Skriv ett giltigt användarnamn.'); return; }
+    if (me && n.toLowerCase() === me.username.toLowerCase()) { blockMsg('Du kan inte blockera dig själv.'); return; }
+    if (!confirm('Blockera ' + n + '? Personen tas bort som kontakt och kan inte kontakta dig.')) return;
+    try { await api('/contacts/block', { method: 'POST', body: { username: n } }); $('block-name').value = ''; blockMsg(n + ' är blockerad.', true); loadBlocks(); }
+    catch (err) { blockMsg(err.data && err.data.error === 'user_not_found' ? 'Hittar ingen med det namnet.' : err.message); }
+  });
+
+  /* ===== Säkerhet ===== */
+  async function clearCommunityLocal() {
+    lsSet('sakerkoll-community', null);
+    await new Promise(function (res) { try { var q = indexedDB.deleteDatabase('sakerkoll-e2e'); q.onsuccess = q.onerror = q.onblocked = function () { res(); }; } catch (e) { res(); } });
+  }
+  $('logout-all').addEventListener('click', async function () {
+    if (!confirm('Logga ut på alla enheter? Du behöver koden för att logga in igen.')) return;
+    try { await api('/users/logout', { method: 'POST', body: {} }); } catch (e) {}
+    await clearCommunityLocal();
+    toast('Utloggad överallt'); setTimeout(function () { location.reload(); }, 700);
+  });
+  $('wipe-local').addEventListener('click', async function () {
+    if (!confirm('Rensa allt Säkerkoll sparat i den här webbläsaren? Har du inte sparat kontonumret någon annanstans kan du förlora kontot.')) return;
+    try { await api('/users/logout', { method: 'POST', body: {} }); } catch (e) {}
+    await clearCommunityLocal();
+    try { Object.keys(localStorage).forEach(function (k) { if (/^(sk-|sakerkoll)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+    try { sessionStorage.clear(); } catch (e) {}
+    location.href = '/';
+  });
+
+  /* ===== Radera profilen ===== */
+  var enc = new TextEncoder();
+  function b64(buf) { var s = ''; var u = new Uint8Array(buf); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+  async function loginHashFor(code, lower) {
+    // Samma härledning som /community (deriveSecrets): PBKDF2-SHA256 300k.
+    var salt = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('skll-v1:' + lower)));
+    var key = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+    var bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 300000, hash: 'SHA-256' }, key, 512));
+    return b64(bits.slice(0, 32));
+  }
+  function delMsg(t) { $('del-msg').textContent = t || ''; }
+  $('del-open').addEventListener('click', function () { $('del-form').hidden = false; $('del-open').hidden = true; $('del-name').focus(); });
+  $('del-cancel').addEventListener('click', function () { $('del-form').hidden = true; $('del-open').hidden = false; delMsg(''); $('del-code').value = ''; $('del-name').value = ''; });
+  $('del-go').addEventListener('click', async function () {
+    delMsg('');
+    if (!me) return;
+    if ($('del-name').value.trim().toLowerCase() !== me.username.toLowerCase()) { delMsg('Användarnamnet stämmer inte.'); return; }
+    var code = $('del-code').value.replace(/\s/g, '');
+    if (!code) { delMsg('Skriv din kod.'); return; }
+    if (!confirm('Sista chansen: radera ' + me.username + ' och allt innehåll för alltid?')) return;
+    var btn = $('del-go'); btn.disabled = true; btn.textContent = 'Raderar…';
+    try {
+      var h = await loginHashFor(code, me.username.toLowerCase());
+      await api('/users/delete', { method: 'POST', body: { login_hash: h } });
+      await clearCommunityLocal();
+      toast('Profilen är raderad'); setTimeout(function () { location.href = '/'; }, 1200);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Radera för alltid';
+      delMsg(e.data && e.data.error === 'wrong_code' ? 'Fel kod.' : (e.message || 'Kunde inte radera.'));
+    }
+  });
+
+  loadAccount();
+})();
+</script>
+
+
+<script>
+(function() {
+  const toggle = document.getElementById('nav-toggle');
+  const links = document.getElementById('nav-links');
+  if (!toggle || !links) return;
+  toggle.addEventListener('click', () => {
+    const open = toggle.classList.toggle('open');
+    links.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open);
+  });
+})();
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

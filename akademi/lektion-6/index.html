@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 06 | Credential stuffing | Säkerkoll Akademi</title>
+<meta name="description" content="När en sajt faller, varför faller alla andra med samma lösenord också? Lektionen om credential stuffing, dominoeffekt, och varför unika lösenord per sajt är lagen.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.cascade {
+  margin: 24px 0 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.cascade-site {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 8px;
+  transition: border-color 0.3s, background 0.3s;
+  position: relative;
+}
+.cascade-site .name {
+  font-family: var(--serif); font-style: italic; font-size: 1.1rem;
+  color: var(--ink);
+}
+.cascade-site .status {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.cascade-site.checking { border-color: var(--accent); }
+.cascade-site.checking::after {
+  content: 'testar...';
+  position: absolute; top: 8px; right: 10px;
+  font-family: var(--mono); font-size: 0.6rem;
+  letter-spacing: 0.1em; color: var(--accent);
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+.cascade-site.breached {
+  border-color: var(--danger);
+  background: rgba(168, 83, 54, 0.06);
+}
+.cascade-site.breached .status { color: var(--danger); font-weight: 500; }
+.cascade-site.breached .status::before { content: '✗ '; }
+.cascade-site.safe {
+  border-color: var(--safe);
+  background: rgba(78, 122, 94, 0.04);
+}
+.cascade-site.safe .status { color: var(--safe-deep); }
+.cascade-site.safe .status::before { content: '✓ '; }
+
+.cascade-controls {
+  margin-top: 20px;
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+}
+.cascade-summary {
+  margin-top: 18px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border-left: 3px solid var(--accent);
+  font-size: 0.95rem;
+  color: var(--ink);
+  display: none;
+}
+.cascade-summary.show { display: block; }
+.cascade-summary strong { color: var(--danger); }
+
+.scenario-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.scenario-toggle button {
+  background: transparent; border: none;
+  padding: 8px 16px;
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink); cursor: pointer;
+}
+.scenario-toggle button.on { background: var(--ink); color: var(--paper); }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå II</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 06</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 06 · attackerna</span>
+    <h1 style="margin-top:18px;"><em>Credential stuffing</em>, varför återanvändning dödar.</h1>
+    <p class="sub">Du återanvänder ett lösenord på två sajter. En av dem läcker. Nu är båda komprometterade, och tre andra du inte ens tänkt på. Det är dominoeffekt, och den är industriellt automatiserad.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">Credential stuffing är inte gissning. Det är <em>kvitto-jagande</em>. Botten har redan en lista över riktiga e-post + lösenord från en gammal läcka, och testar exakt den kombinationen mot vartenda annat ställe på internet.</p>
+
+    <h2><span class="section-num">01</span>Vad är credential stuffing?</h2>
+    <p>Föreställ dig att en sajt blev hackad 2018 och din e-post + lösenord hamnade i en läcka. Sedan dess har den listan rört sig runt, bytts mellan kriminella, slagits ihop med andra läckor, hamnat i offentliga "combolists" på 8 miljarder rader.</p>
+    <p>En credential stuffing-bot tar listan och testar varje rad mot Spotify, Netflix, Instagram, Steam, banken, Klarna, Riksbyggen. Lite från varje. Den gissar inte, den vet redan att <em>e-post X + lösenord Y</em> en gång var ett giltigt par någonstans. Frågan är bara om du återanvänt det.</p>
+
+    <div class="callout">
+      Brute force försöker komma på lösenordet. Credential stuffing har redan lösenordet, den letar bara efter alla sajter du också använt det på.
+    </div>
+
+    <h2><span class="section-num">02</span>Lyckas det? Mycket bekvämt.</h2>
+    <p>Studier från Akamai och Microsoft visar att <strong>0,1–2 % av credential stuffing-försök lyckas</strong>. Det låter lågt, tills du inser hur många försök som körs.</p>
+    <ul>
+      <li>En läcka med 50 miljoner par × 1 % lyckandegrad = <strong>500 000 övertagna konton</strong></li>
+      <li>Per dag, globalt: hundratals miljoner försök bara mot stora sajter</li>
+      <li>Spotify, Netflix m.fl. publicerar "incident reports" med tusentals till miljoner ATO:er per kvartal</li>
+    </ul>
+    <p>Det är därför nyligen meddelandet "din Spotify spelar Pakistani metal kl 3 på natten" är vanligare än man tror. Inte för att din Spotify var hackad, för att lösenordet återanvändes från någon annan sajt.</p>
+
+    <h2><span class="section-num">03</span>Se dominoeffekten</h2>
+    <p>Här är två scenarier. I det ena återanvänder du samma lösenord på alla sajter. I det andra har du unika lösenord per sajt. Tryck <em>simulera attack</em> och se hur det utvecklar sig.</p>
+
+    <div class="demo">
+      <label class="demo-label">Scenario:</label>
+      <div class="scenario-toggle" id="scenario-toggle">
+        <button class="on" data-scenario="reuse">Återanvänt lösenord</button>
+        <button data-scenario="unique">Unikt per sajt</button>
+      </div>
+
+      <div class="cascade" id="cascade">
+        <div class="cascade-site" data-site="forum">
+          <span class="name">RetroForumet.se</span>
+          <span class="status">utgångspunkt, läckte 2018</span>
+        </div>
+        <div class="cascade-site" data-site="spotify">
+          <span class="name">Spotify</span>
+          <span class="status">väntar</span>
+        </div>
+        <div class="cascade-site" data-site="instagram">
+          <span class="name">Instagram</span>
+          <span class="status">väntar</span>
+        </div>
+        <div class="cascade-site" data-site="steam">
+          <span class="name">Steam</span>
+          <span class="status">väntar</span>
+        </div>
+        <div class="cascade-site" data-site="gmail">
+          <span class="name">Gmail</span>
+          <span class="status">väntar</span>
+        </div>
+        <div class="cascade-site" data-site="bank">
+          <span class="name">Banken</span>
+          <span class="status">väntar</span>
+        </div>
+      </div>
+
+      <div class="cascade-controls">
+        <button class="btn" id="run-attack">Simulera attack</button>
+        <button class="btn ghost" id="reset-attack">Återställ</button>
+      </div>
+
+      <div class="cascade-summary" id="cascade-summary"></div>
+      <div class="demo-meta">Förenklat: i verkligheten testas ditt lösenordspar mot hundratals sajter, inte bara sex. Banken är ofta sista anhalt, den är värdefullast.</div>
+    </div>
+
+    <h2><span class="section-num">04</span>Tre praktiska sanningar</h2>
+    <ul>
+      <li><strong>Det räcker att en sajt läcker.</strong> En av sajterna du registrerat dig på kommer att läcka. Statistiskt, alla läcker till slut. Det är en fråga om <em>när</em>, inte <em>om</em>.</li>
+      <li><strong>Mejlen är ditt största återanvändnings-värdet.</strong> Med ditt mejl-lösenord kan en angripare återställa lösenordet på allt annat. Banken, sociala medier, allt.</li>
+      <li><strong>Unika lösenord per sajt är enda försvaret.</strong> Och det är inte möjligt att memorera. Därför finns lösenordshanterare (lektion 7).</li>
+    </ul>
+
+    <div class="warn">
+      <strong>Trick:</strong> "Jag använder samma lösenord men lägger till sajtens namn, t.ex. <code>kanin123-spotify</code> och <code>kanin123-netflix</code>." Det skyddar dig <em>marginellt</em>, anfallare med tillgång till flera dumps ser snart mönstret och justerar attacker.
+    </div>
+
+  </div>
+</article>
+
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">Credential stuffing är en industri. Verktyg: <em>OpenBullet</em>, <em>Sentry MBA</em>. Datakälla: combolists från historiska läckor + nya breach-dumps. Infrastruktur: residential proxy-nätverk för att undvika rate limiting. Marknad: ATO-as-a-service med fasta prislistor per sajt.</p>
+
+    <h2><span class="section-num">01</span>Pipeline</h2>
+    <ul>
+      <li><strong>Combolist:</strong> en .txt-fil med <code>email:password</code>-par, miljoner rader. RockYou2021 (8,4 miljarder rader, 100 GB) eller COMB 2021 (3,2 miljarder par) är offentliga referenser.</li>
+      <li><strong>Config:</strong> ett konfig-script i OpenBullet eller motsvarande. Specifierar request-flow för en target-sajt, URL, headers, hur captcha hanteras, vad som räknas som "lyckad inloggning".</li>
+      <li><strong>Proxy pool:</strong> tiotusentals residential IPs (Bright Data, Smartproxy, eller stulna botnet-noder). Roterar IP per request för att undvika rate limit.</li>
+      <li><strong>Distribution:</strong> jobbet körs på 1000+ noder parallellt. 50 miljoner par på 50 sajter klart på dagar.</li>
+      <li><strong>Output:</strong> en fil med <code>valid</code>-par för varje sajt. Säljs eller används direkt.</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Lyckandegrad &amp; faktorer</h2>
+    <p>Akamai's data (2023): genomsnitt <strong>0,5–2 % lyckandegrad</strong> mot stora consumer-sajter. Skillnaden beror på:</p>
+    <ul>
+      <li><strong>Hur gammal combolist:</strong> färska läckor (&lt; 6 månader) ger 2-3 %. Listor &gt; 5 år gamla: 0,1–0,5 %.</li>
+      <li><strong>Sajtens defenses:</strong> rate limiting, device fingerprinting, anomaly detection sänker lyckandegraden men eliminerar inte den.</li>
+      <li><strong>Population:</strong> consumer-sajter (Spotify) lyckas mer än enterprise (Microsoft 365 med MFA), men även enterprise faller via legacy auth.</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>Försvar (för dig som användare)</h2>
+    <ul>
+      <li><strong>Unika lösenord</strong> per sajt, primärt skydd, gör credential stuffing per definition oanvändbart.</li>
+      <li><strong>Phishing-resistent 2FA</strong> på minst <em>mejl + bank</em>. Helst på allt som finns. Se lektion 8.</li>
+      <li><strong>Aliasade mejl:</strong> SimpleLogin / addy.io / Apple Hide My Email. Skapa <code>spotify-83a@dittalias.se</code> som vidarebefordrar till din riktiga mejl. Combolists blir per definition kontaminerade, mejlet är inte återanvändbart mot andra sajter.</li>
+      <li><strong>HIBP-prenumeration:</strong> registrera ditt mejl för notifieringar. Du får mejl när nya läckor inkluderar dig.</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Försvar (för dig som bygger sajt)</h2>
+    <ul>
+      <li><strong>Rate limiting per IP + per konto + per identifier-prefix.</strong> Combolist-attacker har stora IP-pooler, bara IP-baserad rate limiting räcker inte.</li>
+      <li><strong>Device fingerprinting</strong> (Cloudflare Bot Management, hCaptcha Enterprise, Fingerprint.com). Detekterar headless browsers och OpenBullet-typiska beteenden.</li>
+      <li><strong>HIBP Pwned Passwords-integration</strong> (samma API säkerkoll använder): blockera kända komprometterade lösenord vid registrering. NIST 800-63B-rekommenderat.</li>
+      <li><strong>Adaptive auth:</strong> kräv 2FA-utmaning vid ovanlig IP, ny enhet, eller hög-värdesopperation.</li>
+      <li><strong>Notify-on-success-from-new-device:</strong> mejl till användaren när en ny enhet loggar in. Sker det för credential stuffing-attacker hinner användaren reagera.</li>
+    </ul>
+
+    <h2><span class="section-num">05</span>Account takeover (ATO) marketplace</h2>
+    <p>Komprometterade konton är produkter. Prislistor finns offentligt på kriminella forum:</p>
+    <div class="callout code">
+      Netflix-konto · 5–25 kr<br>
+      Spotify Family · 30–80 kr<br>
+      Steam (med spel) · 100–500 kr<br>
+      Office 365 enterprise · 500–5 000 kr<br>
+      Bankkonto (med saldo) · ~5 % av saldot
+    </div>
+    <p>Hela kategorin "ATO-as-a-service", bedrägeri-aktörer som hyr in credential stuffing från specialister, betalar per verified hit, och sysslar själva bara med monetiseringen (sälja, swipea, utpressa, identitetsstöld).</p>
+
+    <h2><span class="section-num">06</span>Vad kommer härnäst</h2>
+    <p>Passkeys (lektion 9) ÄR försvaret mot credential stuffing, för att det inte finns något "lösenord" att stoppa in i en lista. Privata nycklar finns bara på din enhet. När alla större sajter har stött passkeys (~2026–2028) krymper credential stuffing-marknaden dramatiskt.</p>
+    <p>Tills dess: unika lösenord + lösenordshanterare + 2FA på allt viktigt.</p>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp">lektion 06 · klarad ✓</span>
+        <span class="small">Nästa upp, nivå III</span>
+        <h3>Lektion 07 &mdash; <em>Lösenordshanterare</em>, varför alla borde ha en</h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">Verktyget som gör unika starka lösenord praktiskt möjligt.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Nästa lektion
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+// Cascade simulation
+const cascade = document.getElementById('cascade');
+const scenarioBtns = document.querySelectorAll('#scenario-toggle button');
+const runBtn = document.getElementById('run-attack');
+const resetBtn = document.getElementById('reset-attack');
+const summary = document.getElementById('cascade-summary');
+
+let scenario = 'reuse';
+let running = false;
+
+scenarioBtns.forEach(b => {
+  b.addEventListener('click', () => {
+    if (running) return;
+    scenarioBtns.forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    scenario = b.getAttribute('data-scenario');
+    resetCascade();
+  });
+});
+
+function resetCascade() {
+  summary.classList.remove('show');
+  document.querySelectorAll('.cascade-site').forEach((el, i) => {
+    el.classList.remove('checking', 'breached', 'safe');
+    if (i === 0) {
+      el.classList.add('breached');
+      el.querySelector('.status').textContent = 'utgångspunkt — läckte 2018';
+      el.querySelector('.status').style.removeProperty('color');
+    } else {
+      el.querySelector('.status').textContent = 'väntar';
+    }
+  });
+}
+resetBtn.addEventListener('click', resetCascade);
+
+runBtn.addEventListener('click', async () => {
+  if (running) return;
+  running = true;
+  resetCascade();
+  const sites = Array.from(document.querySelectorAll('.cascade-site')).slice(1);
+  let breached = 0;
+  for (const site of sites) {
+    site.classList.add('checking');
+    site.querySelector('.status').textContent = 'testar lösenord från läckan';
+    await new Promise(r => setTimeout(r, 700));
+    site.classList.remove('checking');
+    if (scenario === 'reuse') {
+      // Most fall (probability 80% for simulation)
+      const falls = Math.random() < 0.85;
+      if (falls) {
+        site.classList.add('breached');
+        site.querySelector('.status').textContent = 'kontot övertaget';
+        breached++;
+      } else {
+        site.classList.add('safe');
+        site.querySelector('.status').textContent = 'överlevde (rate limit / 2FA)';
+      }
+    } else {
+      // Unique: only ~5% chance of failure (luck)
+      const falls = Math.random() < 0.05;
+      if (falls) {
+        site.classList.add('breached');
+        site.querySelector('.status').textContent = 'kontot övertaget';
+        breached++;
+      } else {
+        site.classList.add('safe');
+        site.querySelector('.status').textContent = 'unikt lösenord — säkert';
+      }
+    }
+    await new Promise(r => setTimeout(r, 200));
+  }
+  summary.classList.add('show');
+  if (scenario === 'reuse') {
+    summary.innerHTML = '<strong>' + breached + ' av 5 konton föll</strong> efter att <em>en</em> sajt läckte. En enda läcka kaskaderar genom hela ditt online-liv. Mejl och bank är de två som gör mest skada när de faller — och de står ofta sist på listan, efter att botten redan tagit alla "småkonton".';
+  } else {
+    summary.innerHTML = '<strong>' + breached + ' av 5 konton föll</strong>. Med unika lösenord blir läckan på en sajt isolerad till just den sajten. De andra är skyddade trots samma mejl — för att lösenorden inte matchar. Det här är hela poängen med lösenordshanterare (lektion 7).';
+  }
+  running = false;
+});
+
+resetCascade();
+
+SakerkollLesson.init({
+  lessonId: '6',
+  nextHref: '/akademi/lektion-7',
+  questions: [
+    {
+      q: 'Vad är skillnaden mellan brute force och credential stuffing?',
+      opts: [
+        { t: 'Brute force gissar lösenord; credential stuffing testar redan kända e-post+lösenord-par mot andra sajter.', ok: true, why: 'Just det. Brute force letar efter okänt; credential stuffing återanvänder känt. Helt olika hot, helt olika försvar.' },
+        { t: 'Det är samma sak.', ok: false, why: 'Strategiskt mycket olika.' },
+        { t: 'Credential stuffing är långsammare.', ok: false, why: 'Credential stuffing är industriellt snabbt — miljarder försök per dag globalt.' },
+        { t: 'Brute force kräver att du redan har lösenordet.', ok: false, why: 'Det är credential stuffing som har lösenordet redan.' },
+      ]
+    },
+    {
+      q: 'Du använder samma starka lösenord (32 tecken, slumpmässigt) på alla dina sajter. Är du säker?',
+      opts: [
+        { t: 'Ja — så starkt lösenord knäcks aldrig.', ok: false, why: 'Komplexiteten skyddar mot brute force men inte alls mot credential stuffing. Om en sajt sparar det dåligt (eller läcker det i klartext) är det komprometterat överallt.' },
+        { t: 'Ja, för att det är så långt.', ok: false, why: 'Längden är irrelevant när lösenordet redan är känt för anfallaren.' },
+        { t: 'Nej — om en av sajterna läcker (oavsett hur stark hash) är samma lösenord prövbart mot alla andra.', ok: true, why: 'Just det. Återanvändning är den enskilda fönstret som credential stuffing exploaterar. Längd och komplexitet hjälper noll.' },
+        { t: 'Beror på vilken sajt som läcker först.', ok: false, why: 'Det spelar mindre roll vilken — när någon faller, faller alla där samma lösenord används.' },
+      ]
+    },
+    {
+      q: 'Vad är det enskilt viktigaste kontot att skydda med unikt lösenord + 2FA?',
+      opts: [
+        { t: 'Banken.', ok: false, why: 'Banken är viktig — men inte den som gör mest skada när den faller. Tänk vad som händer om någon kan <em>återställa</em> ditt bank-lösenord.' },
+        { t: 'Sociala medier.', ok: false, why: 'Viktigt för identitet, men inte den första som kaskaderar.' },
+        { t: 'Mejl-kontot.', ok: true, why: 'Just det. Mejlet är "master key" — med tillgång till mejlen kan en anfallare återställa lösenord på allt annat (banken, sociala medier, jobb-konton). Mejl + 2FA på den, alltid.' },
+        { t: 'Spotify.', ok: false, why: 'Viktigt om du vill behålla din spellistor — men inte vad anfallare jagar.' },
+      ]
+    }
+  ]
+});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

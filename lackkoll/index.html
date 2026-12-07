@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Läckkoll · Säkerkoll</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#0a2038">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"></noscript>
+<style>
+  :root{--bg:#0a2038;--surface:#102b49;--surface-hi:#14365a;--paper:#f4efe6;--muted:rgba(244,239,230,.64);--faint:rgba(244,239,230,.4);--line:rgba(244,239,230,.12);--line-hi:rgba(244,239,230,.24);--accent:#c76a4a;--accent-deep:#b3573a;--danger:#e07a52;--ok:#5fc28a;--serif:'Fraunces',Georgia,serif;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100dvh;line-height:1.5}
+  .appbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;background:linear-gradient(var(--bg),rgba(10,32,56,.9));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .appbar a.back{display:inline-flex;align-items:center;gap:5px;color:var(--paper);text-decoration:none;font-size:.95rem;font-weight:500}
+  .appbar a.back:hover{color:var(--accent)}
+  .appbar .brand{font-family:var(--serif);font-weight:600;font-size:1rem;opacity:.82}
+  .wrap{max-width:600px;margin:0 auto;padding:34px 22px 70px}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(1.8rem,5.5vw,2.4rem);line-height:1.1;margin:0 0 12px}
+  h1 em{color:var(--accent);font-style:italic}
+  .lead{color:var(--muted);margin:0 0 26px;font-size:.98rem}
+  label.fld{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-bottom:8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=email]{flex:1;min-width:200px;background:var(--surface);border:1px solid var(--line-hi);border-radius:10px;color:var(--paper);font-family:var(--sans);font-size:1.05rem;padding:14px 16px;outline:none;transition:border-color .2s}
+  input[type=email]:focus{border-color:var(--accent)}
+  input::placeholder{color:var(--faint)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;background:var(--accent);color:#fff;font-family:var(--sans);font-size:1rem;font-weight:600;padding:14px 24px;border-radius:10px;transition:background .2s,transform .08s;white-space:nowrap}
+  .btn:hover{background:var(--accent-deep)}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.6;cursor:default}
+  .note{font-size:.8rem;color:var(--faint);margin-top:12px;line-height:1.5}
+  .result{margin-top:26px;border-radius:14px;padding:24px;border:1px solid var(--line);background:var(--surface);display:none}
+  .result.show{display:block}
+  .result.danger{border-color:rgba(224,122,82,.4)}
+  .result.safe{border-color:rgba(95,194,138,.35)}
+  .result h2{font-family:var(--serif);font-weight:500;font-size:1.4rem;margin:0 0 10px}
+  .result.danger h2{color:var(--danger)}.result.safe h2{color:var(--ok)}
+  .result p{color:var(--muted);margin:0 0 4px;font-size:.95rem}
+  .count{display:inline-flex;align-items:baseline;gap:8px;margin:6px 0 14px}
+  .count b{font-family:var(--serif);font-size:2.4rem;color:var(--danger);line-height:1}
+  .count span{color:var(--muted);font-size:.9rem}
+  .leaks{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .leaks span{background:rgba(244,239,230,.08);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.82rem;font-family:var(--mono);color:var(--paper)}
+  .ai-btn{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:var(--accent);color:#fff;border:none;cursor:pointer;padding:14px 22px;border-radius:10px;font-family:var(--sans);font-size:.98rem;font-weight:600;transition:background .2s,transform .08s}
+  .ai-btn:hover{background:var(--accent-deep)}.ai-btn:active{transform:translateY(1px)}
+  .ai-note{font-size:.78rem;color:var(--faint);margin-top:9px}
+  .err{color:#e89b82;font-size:.9rem;margin-top:12px;min-height:1.1em}
+  .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:rot .7s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+</style>
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+<div class="appbar">
+  <a href="/" class="back" id="backlink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Säkerkoll</a>
+  <span class="brand">Säkerkoll</span>
+</div>
+
+<div class="wrap">
+  <h1>Har din mejl <em>läckt?</em></h1>
+  <p class="lead">Skriv in din mejladress så kollar vi om den dykt upp i kända dataintrång. Vi söker mot XposedOrNot, en öppen databas med miljarder läckta konton.</p>
+
+  <label class="fld" for="email">Mejladress</label>
+  <div class="row">
+    <input type="email" id="email" inputmode="email" autocomplete="off" placeholder="namn@exempel.se">
+    <button class="btn" id="check">Kontrollera</button>
+  </div>
+  <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="err" id="err"></div>
+  <p class="note">Din adress skickas till läckdatabasen för uppslag, vi sparar den aldrig.</p>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script src="/akademi/assets/auth.js"></script>
+
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

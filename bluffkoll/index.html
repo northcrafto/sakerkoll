@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bluffkoll · Säkerkoll Pro</title>
+<meta name="description" content="Säkerkoll Pro, klistra in ett misstänkt mejl, SMS eller länk och få direkt veta om det är bluff.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --warn: #b8935a;
+  --danger: #b23b3b;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body { font-family: var(--sans); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; min-height: 100dvh; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+em { font-style: italic; color: var(--accent); }
+a { color: var(--accent-deep); }
+
+.top { border-bottom: 1px solid var(--line); background: rgba(250, 246, 237, 0.85); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 20; }
+.top-inner { max-width: 820px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; }
+.logo-mark { width: 22px; height: 22px; border-radius: 5px; background: var(--ink); display: inline-block; position: relative; }
+.logo-mark::after { content: '✓'; position: absolute; inset: 0; color: var(--paper); font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.top a.back { text-decoration: none; color: var(--ink-soft); font-size: 0.9rem; }
+.top a.back:hover { color: var(--ink); }
+
+.wrap { flex: 1; width: 100%; max-width: 820px; margin: 0 auto; padding: 22px 24px 40px; }
+.head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.page-eyebrow { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-deep); display: inline-flex; align-items: center; gap: 10px; }
+.page-eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--accent); }
+.usage { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; color: var(--ink-mute); }
+.page-title { font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.05; margin: 12px 0 6px; }
+.page-sub { color: var(--ink-soft); font-size: 0.98rem; line-height: 1.6; max-width: 56ch; margin-bottom: 20px; }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 28px 26px; margin: 8px 0 24px; }
+.card h2 { font-size: 1.4rem; margin-bottom: 10px; }
+.card p { color: var(--ink-soft); line-height: 1.6; margin-bottom: 16px; font-size: 0.98rem; }
+.field { display: flex; gap: 10px; flex-wrap: wrap; }
+input[type="text"] { flex: 1; min-width: 180px; font-family: var(--mono); font-size: 1rem; letter-spacing: 0.08em; padding: 13px 15px; border: 1px solid var(--line-strong); border-radius: 3px; background: #fff; color: var(--ink); }
+input[type="text"]::placeholder { color: var(--ink-faint); letter-spacing: 0.06em; }
+.btn { font-family: var(--sans); font-weight: 500; font-size: 0.96rem; cursor: pointer; padding: 13px 24px; border-radius: 3px; border: none; transition: background 0.2s, transform 0.12s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: #15355a; }
+.btn-primary:active { transform: scale(0.98); }
+.btn-accent { background: var(--accent); color: var(--paper); }
+.btn-accent:hover { background: var(--accent-deep); }
+.btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line-strong); }
+.btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+.card-alt { display: block; margin-top: 14px; font-size: 0.88rem; color: var(--ink-mute); }
+.card-alt a { cursor: pointer; }
+.err { color: var(--accent-deep); font-size: 0.88rem; margin-top: 10px; min-height: 1.1em; }
+.acct-box { font-family: var(--mono); font-size: 1.15rem; letter-spacing: 0.12em; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin: 4px 0 18px; text-align: center; color: var(--ink); }
+
+/* Analyzer */
+.analyzer textarea { width: 100%; font-family: var(--sans); font-size: 1rem; line-height: 1.5; resize: vertical; padding: 15px 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--ink); min-height: 150px; }
+.analyzer textarea::placeholder { color: var(--ink-faint); }
+.analyzer-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.composer-note { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.04em; color: var(--ink-faint); }
+.img-preview { position: relative; display: inline-block; margin-top: 12px; }
+.img-preview img { max-height: 170px; max-width: 100%; border-radius: 10px; border: 1px solid var(--line-strong); display: block; }
+.img-remove { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--ink); color: var(--paper); cursor: pointer; font-size: 0.78rem; line-height: 1; }
+.img-remove:hover { background: var(--accent-deep); }
+
+/* Result */
+.result { margin-top: 22px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.verdict { padding: 20px 22px; color: #fff; display: flex; align-items: center; gap: 16px; }
+.verdict .vico { font-size: 1.8rem; line-height: 1; }
+.verdict .vtxt b { display: block; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; }
+.verdict .vtxt span { font-size: 0.95rem; opacity: 0.92; }
+.v-farlig { background: var(--danger); }
+.v-misstankt { background: var(--warn); }
+.v-saker { background: var(--safe); }
+.result-body { background: var(--paper); padding: 20px 22px; }
+.risk { margin-bottom: 18px; }
+.risk-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); display: flex; justify-content: space-between; margin-bottom: 6px; }
+.risk-bar { height: 8px; border-radius: 4px; background: var(--bg-alt); overflow: hidden; }
+.risk-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.sec-h { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-mute); margin: 16px 0 8px; }
+.signals { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.signals li { display: flex; gap: 10px; line-height: 1.5; font-size: 0.96rem; color: var(--ink); }
+.signals li::before { content: '!'; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--bg-alt); color: var(--accent-deep); font-family: var(--mono); font-size: 0.75rem; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
+.advice { background: var(--bg-alt); border-radius: 8px; padding: 14px 16px; line-height: 1.6; font-size: 0.97rem; color: var(--ink); }
+.disclaimer { font-size: 0.82rem; color: var(--ink-mute); line-height: 1.55; margin-top: 16px; }
+
+.hidden { display: none !important; }
+@media (max-width: 560px) { .wrap { padding: 16px 16px 40px; } .top-inner { padding: 12px 16px; } }
+</style>
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<nav class="top">
+  <div class="top-inner">
+    <a href="/" class="logo"><span class="logo-mark"></span><span>Säkerkoll</span></a>
+    <a href="/#pro" class="back">← Tillbaka</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="head-row">
+    <span class="page-eyebrow">säkerkoll pro</span>
+    <span class="usage" id="usage"></span>
+  </div>
+  <h1 class="page-title"><em>Bluffkoll</em></h1>
+  <p class="page-sub">Fått ett mejl eller SMS du är osäker på? Klistra in det här, eller en länk, så säger vi direkt om det luktar bedrägeri och varför.</p>
+
+  <!-- Inloggning -->
+  <section class="card hidden" id="login-card">
+    <h2>Logga in för att fortsätta</h2>
+    <p>Bluffkoll är kopplad till ditt Säkerkoll-kontonummer. Skriv in ditt 16-siffriga nummer, eller skapa ett nytt, det tar två sekunder och kräver ingen mejl.</p>
+    <div class="field">
+      <input type="text" id="acct-input" inputmode="numeric" placeholder="0000 0000 0000 0000" autocomplete="off" maxlength="19">
+      <button class="btn btn-primary" id="login-btn">Logga in</button>
+    </div>
+    <div class="err" id="login-err"></div>
+    <span class="card-alt">Har du inget konto? <a id="create-link">Skapa ett nytt kontonummer →</a></span>
+  </section>
+
+  <!-- Pro-spärr -->
+  <section class="card hidden" id="pro-card">
+    <h2>Lås upp <em>Säkerkoll Pro</em></h2>
+    <p>Bluffkoll ingår i Pro. Så här gör du: betala via knappen nedan, och uppge sedan ditt kontonummer så aktiverar vi Pro åt dig.</p>
+    <div class="acct-box" id="pro-acct">––––</div>
+    <div class="field">
+      <a href="https://buy.stripe.com/fZu00l5ZK32H3aF3Iy0sU00" target="_blank" rel="noopener" class="btn btn-accent">Bli Pro · 99 kr / 3 mån →</a>
+      <button class="btn btn-ghost" id="pro-retry">Jag har blivit Pro</button>
+    </div>
+    <span class="card-alt">Spara ditt kontonummer ovan, det är det du uppger för att få Pro aktiverat och för att logga in igen.</span>
+  </section>
+
+  <!-- Analyzer -->
+  <section class="analyzer hidden" id="analyzer">
+    <textarea id="input" placeholder="Klistra in mejlet, SMS:et eller länken här, eller ladda upp en skärmdump nedan…" maxlength="6000"></textarea>
+    <div class="img-preview hidden" id="img-preview">
+      <img id="img-thumb" alt="skärmdump">
+      <button class="img-remove" id="img-remove" type="button" aria-label="Ta bort bild">✕</button>
+    </div>
+    <div class="analyzer-row">
+      <button class="btn btn-primary" id="analyze">Analysera</button>
+      <button class="btn btn-ghost" id="pick-img" type="button">Skärmdump</button>
+      <button class="btn btn-ghost hidden" id="reset">Ny analys</button>
+      <input type="file" id="file-input" accept="image/*" style="display:none">
+      <span class="composer-note">Du kan också klistra in eller dra en bild. Säkerkoll frågar aldrig efter lösenord eller koder.</span>
+    </div>
+
+    <div class="result hidden" id="result">
+      <div class="verdict" id="verdict">
+        <span class="vico" id="vico"></span>
+        <span class="vtxt"><b id="vtitle"></b><span id="vsummary"></span></span>
+      </div>
+      <div class="result-body">
+        <div class="risk">
+          <div class="risk-label"><span>Risk</span><span id="risk-num"></span></div>
+          <div class="risk-bar"><div class="risk-fill" id="risk-fill"></div></div>
+        </div>
+        <div id="signals-wrap">
+          <div class="sec-h">Varningstecken</div>
+          <ul class="signals" id="signals"></ul>
+        </div>
+        <div id="advice-wrap">
+          <div class="sec-h">Vad du bör göra</div>
+          <div class="advice" id="advice"></div>
+        </div>
+        <p class="disclaimer">Bluffkoll är en hjälp, inte en garanti. Är du osäker, kontakta avsändaren via en officiell kanal du själv letar upp, aldrig via en länk eller ett nummer i meddelandet.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/akademi/assets/fingerprint.js"></script>
+<script src="/akademi/assets/auth.js"></script>
+<script>
+(function () {
+  const Auth = window.SakerkollAuth;
+  const API_BASE = '/api/sakerkoll';
+
+  const el = {
+    loginCard: document.getElementById('login-card'),
+    proCard: document.getElementById('pro-card'),
+    analyzer: document.getElementById('analyzer'),
+    input: document.getElementById('input'),
+    analyze: document.getElementById('analyze'),
+    reset: document.getElementById('reset'),
+    result: document.getElementById('result'),
+    verdict: document.getElementById('verdict'),
+    vico: document.getElementById('vico'),
+    vtitle: document.getElementById('vtitle'),
+    vsummary: document.getElementById('vsummary'),
+    riskNum: document.getElementById('risk-num'),
+    riskFill: document.getElementById('risk-fill'),
+    signals: document.getElementById('signals'),
+    signalsWrap: document.getElementById('signals-wrap'),
+    advice: document.getElementById('advice'),
+    adviceWrap: document.getElementById('advice-wrap'),
+    usage: document.getElementById('usage'),
+    acctInput: document.getElementById('acct-input'),
+    loginBtn: document.getElementById('login-btn'),
+    loginErr: document.getElementById('login-err'),
+    createLink: document.getElementById('create-link'),
+    proAcct: document.getElementById('pro-acct'),
+    proRetry: document.getElementById('pro-retry'),
+    pickImg: document.getElementById('pick-img'),
+    fileInput: document.getElementById('file-input'),
+    imgPreview: document.getElementById('img-preview'),
+    imgThumb: document.getElementById('img-thumb'),
+    imgRemove: document.getElementById('img-remove'),
+  };
+
+  let busy = false;
+  let imageData = null; // { media_type, data } base64
+
+  function show(view) {
+    el.loginCard.classList.toggle('hidden', view !== 'login');
+    el.proCard.classList.toggle('hidden', view !== 'pro');
+    el.analyzer.classList.toggle('hidden', view !== 'analyzer');
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function gotoProGate() { const data = Auth.get(); el.proAcct.textContent = data ? Auth.format(data.account) : '––––'; show('pro'); }
+  function updateUsage(used, limit) { if (typeof used === 'number' && typeof limit === 'number') el.usage.textContent = used + ' / ' + limit + ' analyser idag'; }
+
+  const VERDICTS = {
+    'farlig':    { cls: 'v-farlig',    ico: '⚠', title: 'Farlig, troligen bluff', fill: 'var(--danger)' },
+    'misstänkt': { cls: 'v-misstankt', ico: '⚠', title: 'Misstänkt, var försiktig', fill: 'var(--warn)' },
+    'säker':     { cls: 'v-saker',     ico: '✓', title: 'Troligen säker', fill: 'var(--safe)' },
+  };
+
+  function renderResult(r) {
+    const v = VERDICTS[r.verdict] || VERDICTS['misstänkt'];
+    el.verdict.className = 'verdict ' + v.cls;
+    el.vico.textContent = v.ico;
+    el.vtitle.textContent = v.title;
+    el.vsummary.textContent = r.summary || '';
+    const risk = Math.max(0, Math.min(100, r.risk || 0));
+    el.riskNum.textContent = risk + ' / 100';
+    el.riskFill.style.width = risk + '%';
+    el.riskFill.style.background = v.fill;
+    if (r.signals && r.signals.length) {
+      el.signalsWrap.classList.remove('hidden');
+      el.signals.innerHTML = r.signals.map(s => '<li>' + escapeHtml(s) + '</li>').join('');
+    } else { el.signalsWrap.classList.add('hidden'); }
+    if (r.advice) { el.adviceWrap.classList.remove('hidden'); el.advice.textContent = r.advice; }
+    else { el.adviceWrap.classList.add('hidden'); }
+    el.result.classList.remove('hidden');
+    el.reset.classList.remove('hidden');
+    el.result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function analyze() {
+    if (busy) return;
+    const content = el.input.value.trim();
+    if (!content && !imageData) { el.input.focus(); return; }
+    const data = Auth.get();
+    if (!data) { show('login'); return; }
+
+    busy = true;
+    el.analyze.disabled = true;
+    el.analyze.textContent = 'Analyserar…';
+    try {
+      const res = await fetch(API_BASE + '/ai/phishing-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ account: data.account, content, image: imageData || undefined }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 403 && json.error === 'pro_required') { gotoProGate(); return; }
+      if (!res.ok || !json.ok) { alert(json.message || 'Något gick fel. Försök igen om en stund.'); return; }
+      renderResult(json);
+      updateUsage(json.used, json.daily_limit);
+    } catch (e) {
+      alert('Kunde inte nå servern. Kontrollera din uppkoppling och försök igen.');
+    } finally {
+      busy = false;
+      el.analyze.disabled = false;
+      el.analyze.textContent = 'Analysera';
+    }
+  }
+
+  // Login
+  el.acctInput.addEventListener('input', () => {
+    const digits = el.acctInput.value.replace(/\D/g, '').slice(0, 16);
+    el.acctInput.value = digits.replace(/(.{4})/g, '$1 ').trim();
+  });
+  el.loginBtn.addEventListener('click', async () => {
+    el.loginErr.textContent = '';
+    el.loginBtn.disabled = true;
+    const result = await Auth.loginWith(el.acctInput.value);
+    el.loginBtn.disabled = false;
+    if (!result.ok) { el.loginErr.textContent = result.error; return; }
+    show('analyzer'); el.input.focus();
+  });
+  el.acctInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.loginBtn.click(); });
+  el.createLink.addEventListener('click', async () => {
+    el.loginErr.textContent = '';
+    el.createLink.textContent = 'Skapar…';
+    const data = await Auth.create();
+    if (!data) { el.loginErr.textContent = 'Kunde inte skapa konto just nu. Försök igen.'; el.createLink.textContent = 'Skapa ett nytt kontonummer →'; return; }
+    gotoProGate();
+  });
+  el.proRetry.addEventListener('click', () => { show('analyzer'); el.input.focus(); });
+
+  // ---- Bild/skärmdump ----
+  function setImage(dataUrl) {
+    const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(dataUrl);
+    if (!m) return;
+    imageData = { media_type: m[1], data: m[2] };
+    el.imgThumb.src = dataUrl;
+    el.imgPreview.classList.remove('hidden');
+  }
+  function clearImage() {
+    imageData = null; el.imgThumb.src = ''; el.imgPreview.classList.add('hidden'); el.fileInput.value = '';
+  }
+  function handleFile(file) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      const im = new Image();
+      im.onload = function () {
+        // Komprimera klient-side: max 1400 px, JPEG 0.82 — håller payloaden liten.
+        const max = 1400;
+        let w = im.width, h = im.height;
+        if (w > max || h > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        setImage(c.toDataURL('image/jpeg', 0.82));
+      };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  el.pickImg.addEventListener('click', () => el.fileInput.click());
+  el.fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+  el.imgRemove.addEventListener('click', clearImage);
+  el.input.addEventListener('paste', (e) => {
+    const items = e.clipboardData && e.clipboardData.items; if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf('image/') === 0) { handleFile(items[i].getAsFile()); e.preventDefault(); break; }
+    }
+  });
+  el.input.addEventListener('dragover', (e) => { e.preventDefault(); });
+  el.input.addEventListener('drop', (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && f.type && f.type.indexOf('image/') === 0) { e.preventDefault(); handleFile(f); }
+  });
+
+  // ---- Analyzer ----
+  el.analyze.addEventListener('click', analyze);
+  el.reset.addEventListener('click', () => {
+    el.input.value = ''; clearImage(); el.result.classList.add('hidden'); el.reset.classList.add('hidden'); el.input.focus();
+  });
+
+  // Init
+  if (Auth.get()) { show('analyzer'); el.input.focus(); }
+  else { show('login'); }
+})();
+</script>
+
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

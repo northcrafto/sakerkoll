@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 11 | Vad är Nmap? | Säkerkoll Akademi</title>
+<meta name="description" content="Nmap är verktyget alla säkerhetsfolk har på sin maskin. Lär dig vad det gör, hur du kör ditt första scan, och vad open/closed/filtered faktiskt betyder.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.term {
+  background: #0e1419;
+  color: #d6d6d6;
+  padding: 22px 26px;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  border-radius: 2px;
+  margin: 22px 0;
+  overflow-x: auto;
+  border-left: 3px solid var(--accent);
+  position: relative;
+}
+.term::before {
+  content: 'mrrobot$';
+  position: absolute;
+  top: 10px; right: 16px;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: rgba(214, 214, 214, 0.35);
+}
+.term .prompt { color: var(--accent); user-select: none; }
+.term .prompt::before { content: '$ '; }
+.term .comment { color: #6b7a8f; font-style: italic; }
+.term .out { color: #a8b0bc; }
+.term .ok { color: #6fb37f; }
+.term .danger { color: #d68b6e; }
+.term .blue { color: #8ab4d8; }
+.term pre { font-family: inherit; font-size: inherit; line-height: inherit; margin: 0; white-space: pre-wrap; }
+
+.warn-strong {
+  background: rgba(214, 139, 110, 0.08);
+  border: 1.5px solid #d68b6e;
+  padding: 18px 22px;
+  margin: 24px 0;
+  border-radius: 2px;
+  font-size: 0.96rem;
+  color: var(--ink);
+  position: relative;
+}
+.warn-strong::before {
+  content: 'varning';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: #b85b3a; padding: 0 10px;
+}
+
+.try-this {
+  background: rgba(199, 106, 74, 0.06);
+  border: 1.5px solid var(--accent);
+  padding: 24px 28px;
+  margin: 28px 0;
+  border-radius: 2px;
+  position: relative;
+}
+.try-this::before {
+  content: 'prova själv';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent-deep); padding: 0 10px;
+}
+.try-this h3 {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.2rem; color: var(--ink);
+  margin-top: 0; margin-bottom: 10px;
+}
+.try-this p { font-size: 0.96rem; color: var(--ink-soft); margin-bottom: 12px; }
+.try-this code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--bg-alt); padding: 2px 6px; border-radius: 2px;
+}
+
+.locked-cta {
+  margin-top: 60px;
+  padding: 38px 36px;
+  background: var(--bg-deep);
+  border-top: 2px solid var(--ink);
+  text-align: center;
+}
+.locked-cta h3 {
+  font-size: 1.7rem;
+  font-style: italic;
+  margin-bottom: 12px;
+}
+.locked-cta p {
+  color: var(--ink-soft);
+  max-width: 50ch;
+  margin: 0 auto 22px;
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 11, Nmap</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 11 · recon</span>
+    <h1 style="margin-top:18px;">Vad är <em>Nmap?</em></h1>
+    <p class="sub">Nmap (Network Mapper) är det mest använda verktyget i världen för att se "vad pratar med vad" på ett nätverk. Den här lektionen visar vad det gör, hur du kör ditt första scan, och vad open/closed/filtered faktiskt betyder.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">Innan någon attackerar ett system måste de veta vad som <em>finns</em> där. Nmap är verktyget som svarar på den frågan. Det skickar paket till en IP-adress eller ett nätverk och berättar vilka portar som är öppna, vilka services som körs, och ofta vilket operativsystem som är på andra sidan.</p>
+
+    <div class="warn-strong">
+      <strong>Bara för utbildning.</strong> Använd Nmap mot system du själv äger eller har skriftligt tillstånd att skanna. Skanna aldrig random IP-adresser eller företag, i Sverige kan det räknas som dataintrång enligt BrB 4:9c. Lagliga övningsmål: <code>scanme.nmap.org</code> (officiell testserver), ditt eget hemnätverk, HackTheBox, TryHackMe, eller en VM du själv satt upp.
+    </div>
+
+    <h2><span class="section-num">01</span>Vad Nmap egentligen är</h2>
+    <p>Stora nätverk består av massor av datorer, routrar, skrivare, servrar och IoT-prylar. Varje sak lyssnar på vissa <strong>portar</strong>: siffror mellan 1 och 65535 som identifierar olika tjänster. Webbservrar lyssnar typiskt på port 80 (HTTP) och 443 (HTTPS). SSH-servrar på 22. Mejlservrar på 25 och 587.</p>
+
+    <p>Nmap skickar små paket till en lista av portar och tittar på svaret. Om porten svarar med "ja jag är här" → open. Om den svarar med "nej" → closed. Om den inte svarar alls (en brandvägg slukar paketet) → filtered.</p>
+
+    <p>Att veta vilka portar som är öppna är första steget i:</p>
+    <ul>
+      <li><strong>Försvar</strong>: du upptäcker att din router har en port öppen som du inte visste om</li>
+      <li><strong>Pentesting</strong>: du kartlägger vad ditt mål faktiskt exponerar</li>
+      <li><strong>Felsökning</strong>: "varför kommer inte SSH fram?" → Nmap svarar</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Installation</h2>
+
+    <p><strong>Linux (Ubuntu, Debian, Kali):</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>sudo apt install nmap
+<span class="prompt"></span>nmap --version
+<span class="out">Nmap version 7.94</span></pre>
+    </div>
+
+    <p><strong>macOS:</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>brew install nmap</pre>
+    </div>
+
+    <p><strong>Windows:</strong> ladda ner installern från <code>nmap.org/download</code>. Den innehåller även Zenmap (grafiskt gränssnitt om du föredrar det) och Npcap (paketbiblioteket Nmap behöver för att fungera).</p>
+
+    <h2><span class="section-num">03</span>Ditt första scan</h2>
+    <p>Nmap-folket driver en officiell test-server på <code>scanme.nmap.org</code> som du har tillstånd att skanna. Perfekt för övning:</p>
+
+    <div class="term">
+      <pre><span class="prompt"></span>nmap scanme.nmap.org
+
+<span class="out">Starting Nmap 7.94 ( https://nmap.org )
+Nmap scan report for scanme.nmap.org (45.33.32.156)
+Host is up (0.18s latency).
+Not shown: 996 closed tcp ports (reset)
+PORT      STATE    SERVICE</span>
+<span class="ok">22/tcp    open     ssh
+80/tcp    open     http</span>
+<span class="out">9929/tcp  open     nping-echo
+31337/tcp open     Elite
+
+Nmap done: 1 IP address (1 host up) scanned in 4.21 seconds</span></pre>
+    </div>
+
+    <p>Vad utdatan säger:</p>
+    <ul>
+      <li><strong>Host is up</strong>: datorn svarar (den är online)</li>
+      <li><strong>996 closed tcp ports</strong>: Nmap testade 1000 portar; 996 av dem var stängda</li>
+      <li><strong>Port 22 open: ssh</strong>: SSH-servern är aktiv → du kan logga in via SSH om du har inloggning</li>
+      <li><strong>Port 80 open: http</strong>: det finns en webbserver där</li>
+      <li><strong>Port 9929 + 31337</strong>: extra services som scanme kör för demo</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Mer information med flaggor</h2>
+    <p>Nmaps grundscan visar bara <em>vilka</em> portar som är öppna. Med flaggor får du mycket mer:</p>
+
+    <p><code>-sV</code>, <strong>service version detection</strong>. Vad körs det för version på den öppna porten?</p>
+    <div class="term">
+      <pre><span class="prompt"></span>nmap -sV scanme.nmap.org
+
+<span class="out">PORT      STATE    SERVICE     VERSION</span>
+<span class="ok">22/tcp    open     ssh         OpenSSH 6.6.1p1 Ubuntu 2ubuntu2.13 (Ubuntu Linux)
+80/tcp    open     http        Apache httpd 2.4.7 ((Ubuntu))</span></pre>
+    </div>
+
+    <p>Nu vet vi inte bara att SSH är öppet, vi vet att det är OpenSSH 6.6.1 på Ubuntu. Det här är guld för en angripare (kan slå upp kända sårbarheter i den versionen) och guld för en försvarare (kan se "shit, vi kör en gammal version, dags att patcha").</p>
+
+    <p><code>-O</code>, <strong>OS detection</strong>. Gissar operativsystem från små skillnader i hur datorn svarar på paket:</p>
+    <div class="term">
+      <pre><span class="prompt"></span>sudo nmap -O scanme.nmap.org
+
+<span class="out">Running: Linux 5.X
+OS details: Linux 5.0 - 5.5</span></pre>
+    </div>
+
+    <p><code>-p</code>, <strong>specifika portar</strong>. Vanlig syntax:</p>
+    <div class="term">
+      <pre><span class="comment"># bara port 22 och 80</span>
+<span class="prompt"></span>nmap -p 22,80 scanme.nmap.org
+
+<span class="comment"># alla 65535 portar (tar längre tid)</span>
+<span class="prompt"></span>nmap -p- scanme.nmap.org
+
+<span class="comment"># ett intervall</span>
+<span class="prompt"></span>nmap -p 1-1000 scanme.nmap.org</pre>
+    </div>
+
+    <p><code>-A</code>, <strong>aggressive scan</strong>. Slår på allt på en gång: version detection, OS detection, scriptscanning och traceroute. Mest information men också mest "synligt" på nätverket:</p>
+    <div class="term">
+      <pre><span class="prompt"></span>nmap -A scanme.nmap.org</pre>
+    </div>
+
+    <h2><span class="section-num">05</span>Förstå open / closed / filtered</h2>
+    <ul>
+      <li><strong>open</strong>: porten lyssnar och svarar. En service är aktiv där.</li>
+      <li><strong>closed</strong>: porten är åtkomlig men ingen service lyssnar. Datorn säger "nej, ingen här", vanligt för portar som inte används.</li>
+      <li><strong>filtered</strong>: Nmap fick inget svar alls. Oftast betyder det att en brandvägg blockerar paketet. Du vet inte om porten egentligen är öppen eller stängd.</li>
+      <li><strong>open|filtered</strong>: Nmap är osäker. Vanligt vid UDP-scans där "inget svar" kan betyda båda.</li>
+    </ul>
+
+    <h2><span class="section-num">06</span>Praktiska kommandon att komma ihåg</h2>
+    <div class="term">
+      <pre><span class="comment"># scanna ditt eget hemnätverk (hitta alla enheter)</span>
+<span class="prompt"></span>nmap -sn 192.168.1.0/24
+
+<span class="comment"># snabbt scan av topp 100 vanligaste portarna</span>
+<span class="prompt"></span>nmap -F 192.168.1.1
+
+<span class="comment"># spara resultatet till fil i alla format</span>
+<span class="prompt"></span>nmap -A -oA min-scan scanme.nmap.org
+
+<span class="comment"># scan utan att pinga först (om mål blockerar ping)</span>
+<span class="prompt"></span>nmap -Pn scanme.nmap.org</pre>
+    </div>
+
+    <h2><span class="section-num">07</span>Vad du lärt dig</h2>
+    <ul>
+      <li>Nmap berättar vilka portar som är öppna på ett mål</li>
+      <li>Open = service lyssnar, closed = inget lyssnar, filtered = brandvägg blockerar</li>
+      <li><code>-sV</code> = vilken version körs, <code>-O</code> = vilket OS, <code>-A</code> = allt på en gång</li>
+      <li><code>scanme.nmap.org</code> är ett lagligt övningsmål</li>
+      <li>Att scanna utan tillstånd är dataintrång, håll dig till egna system och lagliga mål</li>
+    </ul>
+
+    <div class="try-this">
+      <h3>Övning: kartlägg ditt hemnätverk</h3>
+      <p>1. Hitta din routers IP, på de flesta hem-routrar är det <code>192.168.1.1</code> eller <code>192.168.0.1</code>. På Windows: <code>ipconfig</code>, leta efter "Default Gateway".</p>
+      <p>2. Scanna alla enheter på ditt nätverk: <code>nmap -sn 192.168.1.0/24</code>, du ser alla telefoner, datorer och IoT-prylar som är uppkopplade.</p>
+      <p>3. Scanna din router: <code>nmap -sV 192.168.1.1</code>, vilka portar är öppna mot ditt LAN?</p>
+      <p>4. Reflektera: är något öppet som du inte förväntade dig? Många hemroutrar har t.ex. en webbadmin på port 80 eller 443 som är trevlig att veta om.</p>
+      <p>5. Scanna scanme.nmap.org med <code>-A</code>: <code>nmap -A scanme.nmap.org</code>, läs hela utdatan och se hur mycket info som faller ut.</p>
+    </div>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Du kan nu <em>kartlägga ett nätverk</em>.</h3>
+      <p>Nmap är basen i nästan all säkerhetsundersökning. Nästa lektion: Nikto, när du har en öppen port 80 eller 443, hur hittar du säkerhetsproblem på själva webbservern?</p>
+      <a class="btn" href="/akademi/lektion-12">
+        Nästa: Nikto
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+SakerkollLesson.init({});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

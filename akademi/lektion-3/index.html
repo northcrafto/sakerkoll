@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 03 | Vad händer vid en dataläcka? | Säkerkoll Akademi</title>
+<meta name="description" content="Vad betyder det egentligen när en sajt 'läcker användardata'? Vilken info hamnar var, vad är den värd, och vad gör du om du är med.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+/* Lektion 3-specifika stilar */
+.breach-list {
+  margin: 30px 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.breach {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 22px 26px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.breach:hover { border-color: var(--ink-soft); }
+.breach.open { background: var(--bg); border-color: var(--ink); }
+.breach-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 14px; flex-wrap: wrap;
+}
+.breach-name {
+  font-family: var(--serif); font-style: italic; font-size: 1.2rem;
+  color: var(--ink);
+}
+.breach-year {
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.14em; color: var(--ink-mute);
+}
+.breach-toggle {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.breach.open .breach-toggle::before { content: '− '; }
+.breach:not(.open) .breach-toggle::before { content: '+ '; }
+.breach-body {
+  display: none; margin-top: 16px;
+  padding-top: 16px; border-top: 1px dashed var(--line);
+  font-size: 0.96rem; color: var(--ink-soft); line-height: 1.6;
+}
+.breach.open .breach-body { display: block; }
+.breach-stats {
+  display: flex; flex-wrap: wrap; gap: 24px;
+  margin-top: 12px;
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.breach-stats strong { color: var(--ink); font-weight: 600; letter-spacing: 0; text-transform: none; font-family: var(--sans); font-size: 0.92rem; }
+
+/* Marknadsvärde */
+.market {
+  margin: 30px 0;
+  display: grid; grid-template-columns: 1fr; gap: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+}
+.market-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+  gap: 18px;
+}
+.market-row:last-child { border-bottom: none; }
+.market-row .item {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.market-row .name {
+  font-family: var(--serif); font-style: italic; font-size: 1.05rem;
+  color: var(--ink);
+}
+.market-row .note { font-size: 0.84rem; color: var(--ink-mute); }
+.market-row .price {
+  font-family: var(--mono); font-size: 1.1rem;
+  letter-spacing: 0.04em; color: var(--accent-deep);
+  font-weight: 500;
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå I</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 03</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 03 · grunderna</span>
+    <h1 style="margin-top:18px;">Vad händer vid en <em>dataläcka?</em></h1>
+    <p class="sub">"Sajten X blev hackad." Vad betyder det egentligen, vad försvann, vart tog det vägen, och varför påverkar det dig även om du inte hade något "viktigt" där?</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENKELT -->
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">En dataläcka är inte en magisk händelse. Det är att någon kopierade en sajts databas och postade den. Och databasen innehöll dig.</p>
+
+    <h2><span class="section-num">01</span>Vad är en dataläcka?</h2>
+    <p>Varje sajt du registrerar dig på sparar en lista över sina användare i en databas. Listan innehåller minst e-post och lösenord (eller hash-versionen av lösenordet, se <a href="/akademi/lektion-1">lektion 1</a>). Ofta också namn, telefon, adress, födelsedatum, IP-adress, kontoinställningar.</p>
+    <p>När någon "hackar sajten" är det oftast den listan som försvinner. Hela databasen kopieras till angriparens dator. Sedan dyker den upp i hackerforum, byts mellan kriminella, eller används för att göra fler attacker.</p>
+
+    <div class="callout">
+      Det är inte ditt lösenord som "läcker ut i luften". Det är att hela kundregistret kopierades. Du är en rad i en tabell någonstans, och tabellen har bytt ägare.
+    </div>
+
+    <h2><span class="section-num">02</span>Vad är din info värd?</h2>
+    <p>På darknet-marknader säljs läckta uppgifter. Priserna är obscena lågt, för att utbudet är gigantiskt. Det är därför "ingen vill ha min data" är fel sätt att tänka. Det är inte att de vill ha din specifikt. De vill ha tusen som dig.</p>
+
+    <div class="market">
+      <div class="market-row">
+        <div class="item">
+          <div class="name">E-post + lösenord (från läcka)</div>
+          <div class="note">Används för credential stuffing, se lektion 6</div>
+        </div>
+        <div class="price">~0,50 kr/styck</div>
+      </div>
+      <div class="market-row">
+        <div class="item">
+          <div class="name">Komplett identitet (namn, adress, personnr.)</div>
+          <div class="note">För identitetsstöld, kreditbedrägeri</div>
+        </div>
+        <div class="price">~30–500 kr/styck</div>
+      </div>
+      <div class="market-row">
+        <div class="item">
+          <div class="name">Kreditkortsuppgifter med CVV</div>
+          <div class="note">Färska säljs dyrare, livstid ~några dagar</div>
+        </div>
+        <div class="price">~50–300 kr/styck</div>
+      </div>
+      <div class="market-row">
+        <div class="item">
+          <div class="name">Bankinloggning (med saldo)</div>
+          <div class="note">~5% av saldot</div>
+        </div>
+        <div class="price">100–10 000+ kr</div>
+      </div>
+      <div class="market-row">
+        <div class="item">
+          <div class="name">Steam/Spotify/Netflix-konto</div>
+          <div class="note">Lågt värde men säljs i bulk</div>
+        </div>
+        <div class="price">~5–50 kr/styck</div>
+      </div>
+    </div>
+
+    <h2><span class="section-num">03</span>Klicka på en läcka, se vad som hände</h2>
+    <p>Här är några riktiga läckor som finns kataloglagrade hos Have I Been Pwned. Klicka för att se hur många som drabbades och vad som faktiskt försvann.</p>
+
+    <div class="breach-list">
+
+      <div class="breach" data-breach="linkedin">
+        <div class="breach-head">
+          <span class="breach-name">LinkedIn</span>
+          <span class="breach-year">2012</span>
+          <span class="breach-toggle">visa</span>
+        </div>
+        <div class="breach-body">
+          <p>En miljon raden från sajten dök upp på ett ryskt forum i juni 2012. Det skulle visa sig vara början. Fyra år senare, 2016, började någon sälja samma läcka, och då innehöll den 117 miljoner användare, inte en miljon.</p>
+          <div class="breach-stats">
+            <span>Drabbade: <strong>117 miljoner användare</strong></span>
+            <span>Vad försvann: <strong>e-post + SHA-1-hashar utan salt</strong></span>
+            <span>90 % av lösenorden knäckta: <strong>72 timmar</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="breach" data-breach="adobe">
+        <div class="breach-head">
+          <span class="breach-name">Adobe</span>
+          <span class="breach-year">2013</span>
+          <span class="breach-toggle">visa</span>
+        </div>
+        <div class="breach-body">
+          <p>Adobe använde sin egen rariga lösenordskryptering (inte hash) och ALLA användare hade samma kryptering, så om två personer hade samma lösenord blev de identiska i databasen. Plus att lösenord-tipsen sparades i klartext bredvid.</p>
+          <div class="breach-stats">
+            <span>Drabbade: <strong>153 miljoner användare</strong></span>
+            <span>Vad försvann: <strong>e-post, krypterade lösenord, klartext-tips</strong></span>
+            <span>Hur tipsen avslöjade allt: <strong>"my dog's name" + samma kryptering = banalt</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="breach" data-breach="yahoo">
+        <div class="breach-head">
+          <span class="breach-name">Yahoo</span>
+          <span class="breach-year">2013–2014</span>
+          <span class="breach-toggle">visa</span>
+        </div>
+        <div class="breach-body">
+          <p>Den största enskilda dataläckan i historien. Hela 3 miljarder konton, alla Yahoo hade någonsin haft. Yahoo erkände inte det förrän 2017, och drog ner sitt försäljningspris till Verizon med $350 miljoner.</p>
+          <div class="breach-stats">
+            <span>Drabbade: <strong>3 miljarder konton</strong></span>
+            <span>Vad försvann: <strong>e-post, namn, telefon, lösenord (MD5), säkerhetsfrågor i klartext</strong></span>
+            <span>Tidigt eller sent: <strong>3 år innan det blev känt</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="breach" data-breach="equifax">
+        <div class="breach-head">
+          <span class="breach-name">Equifax (kreditupplysning, USA)</span>
+          <span class="breach-year">2017</span>
+          <span class="breach-toggle">visa</span>
+        </div>
+        <div class="breach-body">
+          <p>Inte ett lösenord-läcka, men förbi-i-allt-annat. Equifax är en av USA:s tre stora kreditupplysningsföretag. De hade information om i stort sett varje vuxen amerikan. En oapplicerad säkerhetspatch ledde till att en angripare laddade ner allt i 76 dagar utan att de märkte.</p>
+          <div class="breach-stats">
+            <span>Drabbade: <strong>147 miljoner amerikaner</strong></span>
+            <span>Vad försvann: <strong>SSN, körkortsnr., födelsedatum, adress</strong></span>
+            <span>Hur länge attackeraren hade tillträde: <strong>76 dagar</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="breach" data-breach="rockyou">
+        <div class="breach-head">
+          <span class="breach-name">RockYou2021 (sammanslagen lista)</span>
+          <span class="breach-year">2021</span>
+          <span class="breach-toggle">visa</span>
+        </div>
+        <div class="breach-body">
+          <p>Inte en "läcka" i sig, utan en sammanslagning av <em>alla</em> tidigare läckor till en enda fil på 100 GB. 8,4 miljarder unika lösenord. Tidigare rekordet var 1,4 miljarder (2017). När någon släpper sin RockYou2021.txt blir den standard-ordlistan för alla brute force-attacker globalt, i flera år.</p>
+          <div class="breach-stats">
+            <span>Unika lösenord: <strong>8 459 060 239 stycken</strong></span>
+            <span>Filstorlek: <strong>~100 GB</strong></span>
+            <span>Vad det är: <strong>en samlad ordlista, inte ny stöld</strong></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <h2><span class="section-num">04</span>Vad gör du om du är med?</h2>
+    <p>Du kan kolla på <strong>säkerkoll.se</strong>-framsidan (det är vad sajten är till för!) eller direkt på <code>haveibeenpwned.com</code>. Om ditt lösenord visas där:</p>
+    <ul>
+      <li>Byt det <em>på alla sajter</em> där du använt det.</li>
+      <li>Aktivera 2FA på allt som finns (lektion 8).</li>
+      <li>Om kreditkortsdata var med, ring banken, spärra kortet.</li>
+      <li>Var beredd på phishing-mejl med dina detaljer i (lektion 5).</li>
+    </ul>
+
+    <div class="warn">
+      <strong>Det viktigaste:</strong> ett lösenord som läckt en gång är aldrig säkert igen. Även om sajten "fixade läckan" är ditt gamla lösenord nu i tusentals listor på internet. Använd det inte ens om sajten säger att den är säker igen.
+    </div>
+
+  </div>
+</article>
+
+<!-- DJUPARE -->
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">Data breach är en kategori, inte en händelse. Mekanismen, om det var en SQL injection, en missconfigurerad S3-bucket, en insider, eller ransomware-extortion, avgör vilken information som försvann och hur snabbt den blev användbar.</p>
+
+    <h2><span class="section-num">01</span>Typer av läckor</h2>
+    <ul>
+      <li><strong>Databas-exfiltration:</strong> klassiska. SQL injection, RCE i app-lager, eller stulna admin-credentials. Anfallaren laddar ner hela tabeller. <em>Linkedin 2012, Adobe 2013, Yahoo 2013–14, Equifax 2017.</em></li>
+      <li><strong>Misconfigurerad lagring:</strong> publika S3-buckets, MongoDB utan auth, ElasticSearch utan firewall. Inte en attack, bara dålig konfiguration. <em>Vanligaste sättet 2019–2023.</em></li>
+      <li><strong>Ransomware-extortion:</strong> ny modell sedan ~2020. Anfallarna krypterar inte bara, de exfiltrerar först och hotar publicera. <em>Maze, Conti, LockBit.</em></li>
+      <li><strong>Supply chain:</strong> kompromettera en leverantör, träffa hundra kunder. <em>SolarWinds 2020, Kaseya 2021, MOVEit 2023.</em></li>
+      <li><strong>Insider threat:</strong> anställd som tar med sig data. Oftast inte upptäckt förrän personen är borta.</li>
+      <li><strong>Credential stuffing &amp; combolists:</strong> tekniskt inte en "läcka", istället återanvänder anfallaren gamla läckor för att gissa nya konton. <em>Se lektion 6.</em></li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Vad sparas och vad försvinner</h2>
+    <p>En typisk användarrad i en webbsajt-databas ser ut ungefär såhär:</p>
+    <div class="callout code">
+      id · email · password_hash · password_salt · created_at · last_login · ip_last · phone · address · ...
+    </div>
+    <p>När anfallaren laddar ner tabellen får hen alla rader. Det är därför "vi sparar bara hashar" är fullständigt sant men ofullständigt skydd: alla <em>andra</em> kolumner finns där också. E-post + telefon + adress räcker för phishing eller identitetsspoofing.</p>
+    <p>Lösenord-kolumnen är där hash-algoritmen blir avgörande:</p>
+    <ul>
+      <li>Klartext: omedelbar exposure (~0 sek att "knäcka")</li>
+      <li>MD5/SHA-1 utan salt: hela databasen knäcks på timmar med en GPU-rigg</li>
+      <li>MD5 med salt: <em>varje lösenord</em> måste attackeras separat, men en GPU klarar ~80 miljarder MD5/s</li>
+      <li>bcrypt cost 12: ~50 hashar/sek per GPU-tråd → fortfarande långsamt 10 år senare</li>
+      <li>argon2id: <em>memory-hard</em>, kostar ~64 MB RAM per försök, gör massiv parallellisering ekonomiskt orimligt</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>Lifecykeln för en stulen databas</h2>
+    <ul>
+      <li><strong>Dag 0:</strong> Anfallaren har en kopia. Ofta avslöjas det inte, försäljning sker först privat.</li>
+      <li><strong>Vecka 1–4:</strong> Premiumförsäljning på slutna forum (RaidForums historiskt, BreachForums, Telegram-kanaler). Pris: ~$1000–$50 000 för ett stort dump.</li>
+      <li><strong>Månad 1–6:</strong> Sprids till medel-tier kriminella. Används aktivt för credential stuffing mot andra sajter.</li>
+      <li><strong>År 1+:</strong> Hamnar i offentliga "combolists". Slås ihop med andra dumps till megalistor (RockYou2021-stil).</li>
+      <li><strong>Forever:</strong> Lösenorden där förblir komprometterade. För alltid.</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Have I Been Pwned &amp; k-anonymity</h2>
+    <p>Troy Hunt's HIBP (haveibeenpwned.com) är de facto-katalogen över kända läckor. <strong>Pwned Passwords-API</strong> exponerar 800+ miljoner unika kompromettade lösenord med en smart privacy-mekanism:</p>
+    <ul>
+      <li>Klienten beräknar SHA-1 av användarens lösenord (i webbläsaren)</li>
+      <li>Skickar bara <strong>de första 5 hex-tecknen</strong> till HIBP</li>
+      <li>HIBP svarar med <em>alla</em> hashar som börjar med de 5 tecknen (~500 stycken)</li>
+      <li>Klienten kollar lokalt om resten av sin hash finns i svaret</li>
+    </ul>
+    <p>Resultat: HIBP får aldrig veta vilken hash användaren faktiskt frågade om, bara att någon i världen kollade prefix <code>5BAA6</code>. Det är samma teknik säkerkoll.se använder på framsidan.</p>
+
+    <div class="callout">
+      Det är därför du kan kolla "har mitt lösenord läckt?" mot HIBP utan att skicka in lösenordet. Genialt, och en av de bättre tillämpningarna av k-anonymity i konsument-säkerhet.
+    </div>
+
+    <h2><span class="section-num">05</span>Strukturella konsekvenser</h2>
+    <p>För dig som användare innebär den moderna läcke-ekonomin tre praktiska saker:</p>
+    <ul>
+      <li><strong>Återanvändning är dödlig.</strong> Ett lösenord som läckt på en sajt 2014 finns idag i en combolist som testas dagligen mot alla nya sajter (lektion 6).</li>
+      <li><strong>E-post som identifierare är problematisk.</strong> Den är universellt återanvänd. Aliasstjänster (SimpleLogin, anonaddy, Apple Hide My Email) bryter den länken.</li>
+      <li><strong>"Säkerhetsfrågor" är farligare än hjälpsamma.</strong> Mammas flicknamn är i SSN-läckorna. Aldrig använd dem som backup.</li>
+    </ul>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp">lektion 03 · klarad ✓</span>
+        <span class="small">Nästa upp</span>
+        <h3>Lektion 04 &mdash; <em>Brute force</em>, ordbok &amp; rainbow tables</h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">Hur ett gissningsangrepp faktiskt går till, och vad som gör skillnad. Cirka åtta minuter.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Nästa lektion
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+// Lektion 3-specifik logik: breach-kort som kan öppnas
+document.querySelectorAll('.breach').forEach(el => {
+  el.addEventListener('click', () => {
+    el.classList.toggle('open');
+    const t = el.querySelector('.breach-toggle');
+    if (t) t.textContent = el.classList.contains('open') ? 'dölj' : 'visa';
+  });
+});
+
+SakerkollLesson.init({
+  lessonId: '3',
+  nextHref: '/akademi/lektion-4',
+  questions: [
+    {
+      q: 'Vad är det vanligaste tekniska sättet en stor dataläcka händer i moderna webbsajter?',
+      opts: [
+        { t: 'En anfallare gissar tusentals lösenord tills något funkar.', ok: false, why: 'Det är credential stuffing — användbart, men inte hur stora <em>läckor</em> uppstår.' },
+        { t: 'Hela databasen kopieras via SQL injection, RCE eller stulna admin-uppgifter.', ok: true, why: 'Just det. Det är inte ditt enskilda konto som "hackas" — det är att hela kundregistret laddas ner i en fil.' },
+        { t: 'Varje lösenord skickas över mejl och fångas upp på vägen.', ok: false, why: 'Tekniskt möjligt men ovanligt — och förklarar inte hur miljoner konton försvinner på en gång.' },
+        { t: 'Anfallaren ringer support och låtsas vara dig.', ok: false, why: 'Det är social engineering — händer, men leder till ett konto åt gången, inte miljoner.' },
+      ]
+    },
+    {
+      q: 'Du loggar in på en gammal forumsajt och inser att du använt samma lösenord på din mejl. Sajten har inte rapporterat någon läcka. Är du säker?',
+      opts: [
+        { t: 'Ja — om sajten inte rapporterat något så har inget hänt.', ok: false, why: 'En läcka rapporteras i medel ~7 månader efter att den hände. Yahoo tog 3 år. Antag inte att tystnad = säkerhet.' },
+        { t: 'Ja, så länge lösenordet är komplext.', ok: false, why: 'Komplexitet hjälper inte om hela databasen redan ligger på en angripares disk.' },
+        { t: 'Nej — gamla sajter med dålig säkerhetshistorik kan läckt utan att veta om det, och återanvändning sprider attacken.', ok: true, why: 'Just det. Att du använt samma lösenord på mejl betyder att den dagen forumet faller, faller mejlen också. Lektion 6 går djupare.' },
+        { t: 'Spelar ingen roll — ingen är intresserad av just mig.', ok: false, why: 'Tvärtom. Du som individ är inte intressant. <em>Du och en miljon andra</em> är det.' },
+      ]
+    },
+    {
+      q: 'Vad är k-anonymity (det som HIBP och säkerkoll.se använder)?',
+      opts: [
+        { t: 'En typ av kryptering som låser lösenordet med en nyckel.', ok: false, why: 'Det är kryptering generellt. K-anonymity är annorlunda — det handlar om att ditt sök ska gå att gömma i mängden.' },
+        { t: 'En metod där du skickar prefixet av din hash, får tillbaka många träffar, och hittar din lokalt — så servern aldrig vet exakt vad du frågade om.', ok: true, why: 'Just det. Servern lär sig att <em>någon</em> sökte efter prefix "5BAA6", men inte vilken av de 500 hashar som börjar så.' },
+        { t: 'Att du skickar in lösenordet och servern lovar att inte spara det.', ok: false, why: 'Det skulle kräva att du litar på servern. Hela poängen med k-anonymity är att inte behöva lita.' },
+        { t: 'Att 1000 personer delar samma konto.', ok: false, why: 'Snarare tvärtom — du gömmer dig som 1 av 1000 möjliga frågor.' },
+      ]
+    }
+  ]
+});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

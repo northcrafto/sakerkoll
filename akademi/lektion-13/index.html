@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 13 | Vad är Recon-ng? | Säkerkoll Akademi</title>
+<meta name="description" content="Recon-ng är ett OSINT-framework som automatiserar passiv informationsinsamling, subdomäner, mejladresser, läckta lösenord, anställda, allt från publika källor.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.term { background: #0e1419; color: #d6d6d6; padding: 22px 26px; font-family: var(--mono); font-size: 0.9rem; line-height: 1.55; border-radius: 2px; margin: 22px 0; overflow-x: auto; border-left: 3px solid var(--accent); position: relative; }
+.term::before { content: 'mrrobot$'; position: absolute; top: 10px; right: 16px; font-size: 0.62rem; letter-spacing: 0.16em; color: rgba(214, 214, 214, 0.35); }
+.term .prompt { color: var(--accent); user-select: none; }
+.term .prompt::before { content: '$ '; }
+.term .comment { color: #6b7a8f; font-style: italic; }
+.term .out { color: #a8b0bc; }
+.term .ok { color: #6fb37f; }
+.term .danger { color: #d68b6e; }
+.term .blue { color: #8ab4d8; }
+.term pre { font-family: inherit; font-size: inherit; line-height: inherit; margin: 0; white-space: pre-wrap; }
+.warn-strong { background: rgba(214, 139, 110, 0.08); border: 1.5px solid #d68b6e; padding: 18px 22px; margin: 24px 0; border-radius: 2px; font-size: 0.96rem; color: var(--ink); position: relative; }
+.warn-strong::before { content: 'varning'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #b85b3a; padding: 0 10px; }
+.try-this { background: rgba(199, 106, 74, 0.06); border: 1.5px solid var(--accent); padding: 24px 28px; margin: 28px 0; border-radius: 2px; position: relative; }
+.try-this::before { content: 'prova själv'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-deep); padding: 0 10px; }
+.try-this h3 { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--ink); margin-top: 0; margin-bottom: 10px; }
+.try-this p { font-size: 0.96rem; color: var(--ink-soft); margin-bottom: 12px; }
+.try-this code { font-family: var(--mono); font-size: 0.88em; background: var(--bg-alt); padding: 2px 6px; border-radius: 2px; }
+.locked-cta { margin-top: 60px; padding: 38px 36px; background: var(--bg-deep); border-top: 2px solid var(--ink); text-align: center; }
+.locked-cta h3 { font-size: 1.7rem; font-style: italic; margin-bottom: 12px; }
+.locked-cta p { color: var(--ink-soft); max-width: 50ch; margin: 0 auto 22px; }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 13, Recon-ng</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 13 · osint</span>
+    <h1 style="margin-top:18px;">Vad är <em>Recon-ng?</em></h1>
+    <p class="sub">Innan en angripare ens vidrör målets servrar samlar de in information från publika källor, subdomäner, anställdas mejl, läckta lösenord, sociala medier. Recon-ng automatiserar hela det jobbet.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">"OSINT" betyder <em>Open Source Intelligence</em>, info som redan är offentlig om du vet var du ska leta. Recon-ng är ett ramverk som har 100+ färdiga moduler för exakt det: hämta data från Google, Shodan, HaveIBeenPwned, GitHub, certifikat-loggar, Whois, LinkedIn-mönster. Allt utan att skicka en enda paket till målet.</p>
+
+    <div class="warn-strong">
+      <strong>Bara för utbildning.</strong> Recon-ng är "passivt", du angriper inte målet, du läser bara öppen data. Men resultatet kan vara känsligt (anställdas mejl, läckta lösenord). Använd det aldrig för att stalka, trakassera eller förbereda en attack mot ett system du inte har tillstånd att testa. Bra övningsmål: din egen domän, bug bounty-program med godkänt scope, CTF-utmaningar.
+    </div>
+
+    <h2><span class="section-num">01</span>Vad Recon-ng egentligen är</h2>
+    <p>Tänk dig Recon-ng som "Metasploit för informationsinsamling". Det har:</p>
+    <ul>
+      <li><strong>En interaktiv prompt</strong>: du startar <code>recon-ng</code> och får en kommandorad inuti programmet</li>
+      <li><strong>Moduler</strong>: små Python-script som var och en gör en sak (t.ex. "hämta alla subdomäner från crt.sh")</li>
+      <li><strong>En lokal SQLite-databas</strong>: alla resultat lagras strukturerat (hosts, contacts, credentials, ports...)</li>
+      <li><strong>Workspaces</strong>: separata projekt så data från olika mål inte blandas ihop</li>
+    </ul>
+
+    <p>Du börjar med ett seed (typ "skanna domänen example.com") och låter modulerna mata in mer och mer data i databasen. Output från en modul blir input till nästa.</p>
+
+    <h2><span class="section-num">02</span>Installation</h2>
+
+    <p><strong>Linux:</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>sudo apt install recon-ng
+<span class="prompt"></span>recon-ng --version
+<span class="out">[recon-ng] v5.1.2</span></pre>
+    </div>
+
+    <p><strong>macOS / Windows:</strong> klona från GitHub och kör med Python 3.</p>
+    <div class="term">
+      <pre><span class="prompt"></span>git clone https://github.com/lanmaster53/recon-ng
+<span class="prompt"></span>cd recon-ng
+<span class="prompt"></span>pip install -r REQUIREMENTS
+<span class="prompt"></span>./recon-ng</pre>
+    </div>
+
+    <h2><span class="section-num">03</span>Första sessionen</h2>
+    <p>Recon-ng öppnar sin egen prompt. Allt nedan görs <em>inuti</em> Recon-ng:</p>
+
+    <div class="term">
+      <pre><span class="prompt"></span>recon-ng
+
+<span class="out">    _/_/_/    _/_/_/_/    _/_/_/    _/_/_/    _/      _/
+   _/    _/  _/        _/        _/      _/  _/_/    _/
+  _/_/_/    _/_/_/    _/        _/      _/  _/  _/  _/
+ _/    _/  _/        _/        _/      _/  _/    _/_/
+_/    _/  _/_/_/_/    _/_/_/    _/_/_/    _/      _/
+
+[recon-ng v5.1.2]
+[*] No modules enabled/installed.</span>
+
+<span class="comment"># skapa ett workspace för det här målet</span>
+<span class="blue">[recon-ng][default]&gt;</span> workspaces create example
+<span class="blue">[recon-ng][example]&gt;</span>
+
+<span class="comment"># sök i marketplace (modulbiblioteket)</span>
+<span class="blue">[recon-ng][example]&gt;</span> marketplace search hackertarget
+<span class="out">+-------------------------------------+
+| recon/domains-hosts/hackertarget   |
+| recon/companies-multi/whois_miner  |
++-------------------------------------+</span>
+
+<span class="comment"># installera modulen</span>
+<span class="blue">[recon-ng][example]&gt;</span> marketplace install hackertarget
+<span class="ok">[*] Module installed: recon/domains-hosts/hackertarget</span>
+
+<span class="comment"># ladda och kör modulen</span>
+<span class="blue">[recon-ng][example]&gt;</span> modules load recon/domains-hosts/hackertarget
+<span class="blue">[recon-ng][example][hackertarget]&gt;</span> options set SOURCE example.com
+<span class="blue">[recon-ng][example][hackertarget]&gt;</span> run
+
+<span class="ok">[*] mail.example.com
+[*] www.example.com
+[*] dev.example.com
+[*] api.example.com
+[*] staging.example.com</span>
+<span class="out">[*] 5 hosts added to the database</span></pre>
+    </div>
+
+    <h2><span class="section-num">04</span>Användbara moduler att kunna</h2>
+    <ul>
+      <li><strong>recon/domains-hosts/hackertarget</strong>: subdomäner via HackerTarget API</li>
+      <li><strong>recon/domains-hosts/crt</strong>: subdomäner från certifikat-loggar (crt.sh), väldigt effektivt</li>
+      <li><strong>recon/domains-contacts/whois_pocs</strong>: kontakter från Whois-databasen</li>
+      <li><strong>recon/profiles-contacts/dev_diver</strong>: mejladresser i GitHub-commits</li>
+      <li><strong>recon/contacts-credentials/hibp_breach</strong>: kolla om mejlen finns i kända läckor (HaveIBeenPwned)</li>
+      <li><strong>recon/hosts-ports/shodan_ip</strong>: vilka öppna portar har varje host (kräver Shodan API-nyckel)</li>
+    </ul>
+
+    <p>De flesta moduler är gratis. Vissa kräver API-nycklar, du lägger in dem med <code>keys add SHODAN_API key123</code>.</p>
+
+    <h2><span class="section-num">05</span>Visa vad du samlat in</h2>
+    <div class="term">
+      <pre><span class="comment"># se alla hosts du hittat</span>
+<span class="blue">[recon-ng][example]&gt;</span> show hosts
+
+<span class="comment"># se alla kontakter</span>
+<span class="blue">[recon-ng][example]&gt;</span> show contacts
+
+<span class="comment"># exportera till HTML-rapport</span>
+<span class="blue">[recon-ng][example]&gt;</span> modules load reporting/html
+<span class="blue">[recon-ng][example][html]&gt;</span> options set CREATOR "Cetto"
+<span class="blue">[recon-ng][example][html]&gt;</span> options set CUSTOMER "Test"
+<span class="blue">[recon-ng][example][html]&gt;</span> run</pre>
+    </div>
+
+    <h2><span class="section-num">06</span>Vad du lärt dig</h2>
+    <ul>
+      <li>OSINT = informationsinsamling från publika källor</li>
+      <li>Recon-ng har 100+ moduler som hämtar data åt dig</li>
+      <li>Workspaces håller projekten separerade; en SQLite-databas lagrar allt</li>
+      <li>Det är passivt, målet vet inte att du tittar (såvida du inte gör något dumt)</li>
+      <li>Resultat → HTML-rapport med ett kommando</li>
+    </ul>
+
+    <div class="try-this">
+      <h3>Övning: kartlägg din egen domän</h3>
+      <p>1. Starta <code>recon-ng</code> och skapa ett workspace med din egen domän som namn: <code>workspaces create mindomän</code>.</p>
+      <p>2. Installera och kör <code>recon/domains-hosts/crt</code> mot din egen domän, du kommer få ut <em>alla</em> subdomäner som någonsin haft ett SSL-certifikat.</p>
+      <p>3. Förvånad? Många upptäcker glömda subdomäner (gamla projekt, test-miljöer) som ligger kvar och kanske är osäkrade.</p>
+      <p>4. Generera en HTML-rapport och spara den, det är så en pentest-rapports recon-del börjar.</p>
+    </div>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Du kan nu <em>kartlägga ett mål passivt</em>.</h3>
+      <p>Nästa lektion: Maltego, om Recon-ng är ett kalkylblad så är Maltego en visuell karta över samma data. Ser kopplingar du missar i en lista.</p>
+      <a class="btn" href="/akademi/lektion-14">
+        Nästa: Maltego
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+SakerkollLesson.init({});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

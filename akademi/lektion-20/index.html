@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 20 | Vad är malware? | Säkerkoll Akademi</title>
+<meta name="description" content="Malware är samlingsnamnet för all ondsint kod. Lär dig de tre vanligaste sätten det hamnar på din dator, och varför antivirus inte är hela försvaret.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.term { background: #0e1419; color: #d6d6d6; padding: 22px 26px; font-family: var(--mono); font-size: 0.9rem; line-height: 1.55; border-radius: 2px; margin: 22px 0; overflow-x: auto; border-left: 3px solid var(--accent); position: relative; }
+.term::before { content: 'angripare$'; position: absolute; top: 10px; right: 16px; font-size: 0.62rem; letter-spacing: 0.16em; color: rgba(214, 214, 214, 0.35); }
+.term .prompt { color: var(--accent); user-select: none; }
+.term .prompt::before { content: '$ '; }
+.term .comment { color: #6b7a8f; font-style: italic; }
+.term .out { color: #a8b0bc; }
+.term .ok { color: #6fb37f; }
+.term .danger { color: #d68b6e; }
+.term pre { font-family: inherit; font-size: inherit; line-height: inherit; margin: 0; white-space: pre-wrap; }
+
+.scenario {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  padding: 26px 28px;
+  margin: 22px 0;
+  border-radius: 2px;
+  position: relative;
+}
+.scenario::before {
+  content: 'så här händer det';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent-deep); padding: 0 10px;
+}
+.scenario h3 {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.25rem; color: var(--ink);
+  margin-bottom: 10px;
+}
+.scenario .steps { list-style: none; padding: 0; margin-top: 10px; }
+.scenario .steps li {
+  padding: 8px 0 8px 38px;
+  position: relative;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  border-bottom: 1px dashed var(--line);
+}
+.scenario .steps li:last-child { border-bottom: none; }
+.scenario .steps li::before {
+  content: counter(step);
+  counter-increment: step;
+  position: absolute; left: 0; top: 8px;
+  font-family: var(--mono); font-size: 0.72rem;
+  width: 24px; height: 24px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent-deep);
+}
+.scenario .steps { counter-reset: step; }
+
+.defense {
+  background: rgba(78, 122, 94, 0.06);
+  border: 1.5px solid var(--safe);
+  padding: 20px 24px;
+  margin: 22px 0;
+  border-radius: 2px;
+  position: relative;
+}
+.defense::before {
+  content: 'försvar';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--safe-deep); padding: 0 10px;
+}
+.defense ul { margin: 6px 0; padding-left: 22px; }
+.defense ul li { margin-bottom: 6px; font-size: 0.96rem; color: var(--ink-soft); }
+.defense ul li strong { color: var(--ink); }
+
+.locked-cta { margin-top: 60px; padding: 38px 36px; background: var(--bg-deep); border-top: 2px solid var(--ink); text-align: center; }
+.locked-cta h3 { font-size: 1.7rem; font-style: italic; margin-bottom: 12px; }
+.locked-cta p { color: var(--ink-soft); max-width: 50ch; margin: 0 auto 22px; }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo"><span class="logo-mark"></span><span>Säkerkoll</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 20, Malware</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 20 · attacker</span>
+    <h1 style="margin-top:18px;">Vad är <em>malware?</em></h1>
+    <p class="sub">"Malware" är samlingsnamnet för all kod som körs på din dator <em>mot din vilja</em>, virus, trojaner, spyware, keyloggers, rootkits. Den här lektionen handlar inte om vad varje typ heter, utan om HUR den faktiskt hamnar på din dator.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">När folk hör "malware" tänker de på filmer där hackare skriver grön kod i en mörk källare. Verkligheten är tråkigare: i 90% av fallen är det du själv som öppnar dörren. Inte för att du är dum, för att malwaret är förklätt till något helt vanligt.</p>
+
+    <h2><span class="section-num">01</span>Vad malware faktiskt är</h2>
+    <p>Malware är vilket program som helst som körs på din dator och gör något du inte vill att det ska göra. Skickar dina filer någon annanstans. Loggar dina tangenttryckningar. Krypterar dina dokument och kräver pengar. Använder din processor för att gräva kryptovaluta. Förvandlar din router till en del av en attack mot någon annan.</p>
+
+    <p>De vanligaste typerna:</p>
+    <ul>
+      <li><strong>Trojan</strong>: låtsas vara ett legitimt program. Du installerar det själv eftersom det ser ut som något du vill ha.</li>
+      <li><strong>Keylogger</strong>: loggar varje tangenttryckning och skickar upp till en server. Fångar lösenord när du loggar in på din bank.</li>
+      <li><strong>Spyware</strong>: övervakar vad du gör. Skickar skärmdumpar, läser dokument, lyssnar på mikrofonen.</li>
+      <li><strong>Rootkit</strong>: gömmer sig så djupt i systemet att inte ens antivirus hittar det. Tar över före operativsystemet hinner starta.</li>
+      <li><strong>Cryptominer</strong>: använder din processor för att gräva kryptovaluta åt angriparen. Du märker det på att fläkten går igång och elräkningen smyger upp.</li>
+      <li><strong>Ransomware</strong>: krypterar alla dina filer och kräver pengar. Får en egen lektion (21).</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Hur det faktiskt händer</h2>
+    <p>Det här är de tre vanligaste sätten malware tar sig in. Notera hur banal varje historia är, det är inte hacker-magi.</p>
+
+    <div class="scenario">
+      <h3>Scenario 1, "Bilagan i mejlet"</h3>
+      <ol class="steps">
+        <li>Du får ett mejl som ser ut att komma från DHL: "Vi kunde inte leverera ditt paket, se bilaga för spårningsdetaljer."</li>
+        <li>Bilagan heter <code>sparning_84512.pdf.exe</code>. Windows döljer ".exe" som standard, så du ser bara <code>sparning_84512.pdf</code>.</li>
+        <li>Du dubbelklickar. Du förväntar dig att se en PDF.</li>
+        <li>Filen är en trojan. Den öppnar en riktig PDF (för att du inte ska bli misstänksam), men i bakgrunden installerar sig som ett "Windows-system-program" och börjar köras automatiskt vid varje uppstart.</li>
+        <li>30 sekunder senare loggar den varje tangent du trycker och skickar det till en server i Rumänien.</li>
+      </ol>
+    </div>
+
+    <div class="scenario">
+      <h3>Scenario 2, "Den crackade Photoshop-installern"</h3>
+      <ol class="steps">
+        <li>Du vill ha Photoshop men har inte 220 kr/mån. Du googlar "photoshop crack 2026 free".</li>
+        <li>Tredje sökresultatet leder till en sajt som ser professionell ut. "Photoshop CC 2025 Full Version, 100% Working".</li>
+        <li>Du laddar ner <code>Adobe_Photoshop_2025_Crack.zip</code> (2.4 GB, det är därför du litar på det, det känns som en riktig installation).</li>
+        <li>Inuti zippen ligger en riktig kopia av Photoshop... och en "Activator.exe" som du måste köra som administratör för att "låsa upp" den.</li>
+        <li>Activator.exe ger dig Photoshop. Den installerar också en rootkit som du inte ser. Datorn är nu under angriparens kontroll.</li>
+      </ol>
+    </div>
+
+    <div class="scenario">
+      <h3>Scenario 3, "Drive-by-download"</h3>
+      <ol class="steps">
+        <li>Du klickar på en länk i en kommentar på Reddit. Den leder till en sajt med rolig content.</li>
+        <li>Sajten har en gömd <code>&lt;iframe&gt;</code> som laddar in en exploit-kit, kod som testar din browser för kända säkerhetshål.</li>
+        <li>Din Chrome är 3 versioner gammal eftersom du klickade bort uppdateringsrutan flera gånger. En av exploiterna funkar.</li>
+        <li>Utan att du klickar på något, du läser bara sidan, körs kod som installerar malware på din dator.</li>
+        <li>Du stänger fliken och tänker "vilken konstig sida". Malwaret är redan inne.</li>
+      </ol>
+    </div>
+
+    <h2><span class="section-num">03</span>Varför antivirus inte räcker</h2>
+    <p>Antivirus är inte värdelöst, det fångar massor av känd malware. Men det har två stora hål:</p>
+
+    <p><strong>Hål 1: ny malware fångas inte direkt.</strong> Antivirus jämför filer mot en databas av kända signaturer. När en angripare gör en ny variant tar det timmar till dagar innan signaturen är i databasen. Under tiden går malwaret förbi.</p>
+
+    <p><strong>Hål 2: legitima program kan användas illa.</strong> PowerShell, Windows Script Host, Office-makron, allt är "legitima" Windows-verktyg som antivirus inte tar bort. En angripare kan be PowerShell ladda ner och köra ondsint kod helt i minnet, utan att en enda fil skrivs till disk. Antivirus ser inget.</p>
+
+    <p>Modern malware är "fileless", den lever i RAM och försvinner vid omstart, men skapar permanenta uppgifter i Windows Task Scheduler så den kommer tillbaka.</p>
+
+    <h2><span class="section-num">04</span>Vad du faktiskt kan göra</h2>
+
+    <div class="defense">
+      <ul>
+        <li><strong>Visa filändelser i Windows.</strong> Slå på "Filändelser" i Utforskaren. Då ser du direkt att <code>foto.jpg.exe</code> är en exe-fil, inte en bild.</li>
+        <li><strong>Ladda inte ner crackade program.</strong> 99% av "free crack" på Google är malware. Om du behöver något, köp det, eller använd open source-alternativ.</li>
+        <li><strong>Uppdatera browsern.</strong> Chrome, Edge, Firefox släpper säkerhetsuppdateringar varje vecka. Att klicka bort dem är hur drive-by-attacker funkar.</li>
+        <li><strong>Slå av Office-makron.</strong> 90% av ransomware kommer in via makron i Word- eller Excel-bilagor. Inställningar → Säkerhetscenter → Inställningar för makron → "Inaktivera alla utan meddelande".</li>
+        <li><strong>Använd Linux för känsligt arbete.</strong> Mycket malware är skriven för Windows och fungerar inte alls på Linux. Se lektion 19 om alternativ.</li>
+        <li><strong>Ha backups.</strong> Om datorn ändå blir infekterad är en clean install + restore från backup det enda säkra svaret. Antivirus-städning räcker inte mot rootkits.</li>
+      </ul>
+    </div>
+
+    <h2><span class="section-num">05</span>Vad du lärt dig</h2>
+    <ul>
+      <li>Malware är samlingsnamnet för all kod som körs mot din vilja</li>
+      <li>Tre vanligaste vägarna in: mejl-bilaga, crackad mjukvara, drive-by från browser</li>
+      <li>Antivirus är hjälpsamt men inte tillräckligt, modern malware kringgår det</li>
+      <li>Bästa försvaret är vanor: visa filändelser, uppdatera browsern, slå av makron, ladda inte ner cracks</li>
+    </ul>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Du förstår nu hur <em>malware sprider sig</em>.</h3>
+      <p>Nästa lektion: ransomware, den absolut värsta varianten av malware. Den krypterar alla dina filer och kräver Bitcoin för att låsa upp dem.</p>
+      <a class="btn" href="/akademi/lektion-21">
+        Nästa: Ransomware
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>SakerkollLesson.init({});</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

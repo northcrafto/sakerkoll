@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 10 | Vad är hashcat? | Säkerkoll Akademi</title>
+<meta name="description" content="Världens snabbaste verktyg för att knäcka lösenordshashar. Lär dig vad hashcat är, hur du kör det, och knäck din första hash på 0,01 sekunder.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.pro-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--mono); font-size: 0.62rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  margin-right: 8px;
+}
+
+/* Terminal-block */
+.term {
+  background: #0e1419;
+  color: #d6d6d6;
+  padding: 22px 26px;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  border-radius: 2px;
+  margin: 22px 0;
+  overflow-x: auto;
+  border-left: 3px solid var(--accent);
+  position: relative;
+}
+.term::before {
+  content: 'mrrobot$';
+  position: absolute;
+  top: 10px; right: 16px;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: rgba(214, 214, 214, 0.35);
+}
+.term .prompt { color: var(--accent); user-select: none; }
+.term .prompt::before { content: '$ '; }
+.term .comment { color: #6b7a8f; font-style: italic; }
+.term .out { color: #a8b0bc; }
+.term .ok { color: #6fb37f; }
+.term .danger { color: #d68b6e; }
+.term .blue { color: #8ab4d8; }
+.term pre { font-family: inherit; font-size: inherit; line-height: inherit; margin: 0; white-space: pre-wrap; }
+
+.try-this {
+  background: rgba(199, 106, 74, 0.06);
+  border: 1.5px solid var(--accent);
+  padding: 24px 28px;
+  margin: 28px 0;
+  border-radius: 2px;
+  position: relative;
+}
+.try-this::before {
+  content: 'prova själv';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent-deep); padding: 0 10px;
+}
+.try-this h3 {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.2rem; color: var(--ink);
+  margin-top: 0; margin-bottom: 10px;
+}
+.try-this p { font-size: 0.96rem; color: var(--ink-soft); margin-bottom: 12px; }
+.try-this code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--bg-alt); padding: 2px 6px; border-radius: 2px;
+}
+
+.locked-cta {
+  margin-top: 60px;
+  padding: 38px 36px;
+  background: var(--bg-deep);
+  border-top: 2px solid var(--ink);
+  text-align: center;
+}
+.locked-cta h3 {
+  font-size: 1.7rem;
+  font-style: italic;
+  margin-bottom: 12px;
+}
+.locked-cta p {
+  color: var(--ink-soft);
+  max-width: 50ch;
+  margin: 0 auto 22px;
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 10, hashcat</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 10 · cracking</span>
+    <h1 style="margin-top:18px;">Vad är <em>hashcat?</em></h1>
+    <p class="sub">Världens snabbaste och mest använda verktyg för att knäcka lösenordshashar. Den här lektionen visar exakt vad det gör, hur du kör det, och din första krackade hash, på 0,01 sekunder.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">Du har redan lärt dig (lektion 4 i gratis-akademin) att brute force är möjligt och att GPU-riggar kan göra 10 miljarder gissningar per sekund. Hashcat är verktyget som faktiskt gör det. Den här kursen lär dig att använda det själv, först för att förstå, sen som ett riktigt försvars-tankesätt.</p>
+
+    <h2><span class="section-num">01</span>Vad hashcat egentligen är</h2>
+    <p>Hashcat är ett kommandoradsverktyg som tar in <strong>en lista med hashar</strong> + <strong>en strategi</strong> + <strong>en kandidatkälla</strong> (ordlista, mask, regler) och försöker hitta klartext som matchar varje hash.</p>
+
+    <p>Det stöder ~300 olika hash-typer (MD5, SHA-1, bcrypt, NTLM, WPA-handshake, Office-dokument, Bitcoin wallets, ZIP-arkiv...). Att lära sig hashcat = att förstå hela attack-ytan kring lösenord och credentials.</p>
+
+    <p>Hashcat är inte olagligt, det är ett verktyg, samma sak som en bultsax. Vad du gör med det är vad som gör det lagligt eller olagligt. Vi kommer alltid jobba mot:</p>
+    <ul>
+      <li>Hashar du själv genererat (av lösenord du valt)</li>
+      <li>Övnings-hashar vi förbereder åt dig</li>
+      <li>System du har <strong>skriftligt tillstånd</strong> att testa (CTF, bug bounty med godkänt scope, ditt eget jobb)</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Sätta upp på din maskin</h2>
+    <p>Om du vill köra själv (helt frivilligt, du kan göra hela kursen i vårt labb):</p>
+
+    <p><strong>På Linux (Ubuntu, Debian, Kali):</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>sudo apt install hashcat
+<span class="prompt"></span>hashcat --version
+<span class="out">v6.2.6</span></pre>
+    </div>
+
+    <p><strong>På macOS:</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>brew install hashcat
+<span class="prompt"></span>hashcat --version
+<span class="out">v6.2.6</span></pre>
+    </div>
+
+    <p><strong>På Windows:</strong> ladda ner från <code>hashcat.net/hashcat</code> (ZIP-fil), packa upp, kör <code>hashcat.exe</code> från PowerShell eller cmd.</p>
+
+    <div class="warn">
+      <strong>Tips:</strong> orolig för din GPU? Eller går på Windows utan WSL? Hashcat fungerar på CPU också, bara långsammare. För de här övningarna räcker CPU-läget gott; vi använder små hashar och tiny wordlists.
+    </div>
+
+    <h2><span class="section-num">03</span>Förstå <em>en</em> kommandorad</h2>
+    <p>Hashcats grundsyntax ser ut såhär:</p>
+    <div class="callout code">
+      hashcat -m &lt;hashtyp&gt; -a &lt;attacktyp&gt; &lt;hashfil&gt; &lt;källa&gt;
+    </div>
+
+    <p>Tre saker du behöver veta för varje krack:</p>
+    <ul>
+      <li><strong><code>-m</code> hash-typ</strong>: vilken algoritm är hashen i? <code>-m 0</code> = MD5, <code>-m 100</code> = SHA-1, <code>-m 3200</code> = bcrypt, <code>-m 1000</code> = NTLM. (Lektion 2 lär dig identifiera typen.)</li>
+      <li><strong><code>-a</code> attack-typ</strong>: vilken strategi? <code>-a 0</code> = ordbok, <code>-a 3</code> = mask, <code>-a 6/-a 7</code> = hybrid. (Lektion 3-6 går igenom dem.)</li>
+      <li><strong>Hashfil</strong>: en textfil med en hash per rad.</li>
+      <li><strong>Källa</strong>: ordlistans sökväg, eller masken, beroende på attack-typ.</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Din första krackning</h2>
+    <p>Här är en faktisk demo, körd nyss på vår server. Vi har tre MD5-hashar och en mini-ordlista:</p>
+
+    <div class="term">
+      <pre><span class="comment"># hashar att knäcka</span>
+<span class="prompt"></span>cat demo.hash
+<span class="out">5f4dcc3b5aa765d61d8327deb882cf99
+c454085df514ce66b7d124ee8d60fb85
+b1999637949ed135b2ca03f3a38460cc</span>
+
+<span class="comment"># vår mini-ordlista</span>
+<span class="prompt"></span>cat tiny-wordlist.txt
+<span class="out">hej
+password
+123456
+kanin
+hund
+sverige
+qwerty
+admin</span>
+
+<span class="comment"># kör attacken: MD5 (-m 0), ordbok (-a 0)</span>
+<span class="prompt"></span>hashcat -m 0 -a 0 demo.hash tiny-wordlist.txt</pre>
+    </div>
+
+    <p>Resultatet på ~0,01 sekunder (notera "Recovered: 3/3"):</p>
+
+    <div class="term">
+      <pre><span class="out">hashcat (v6.2.6) starting
+
+</span><span class="ok">c454085df514ce66b7d124ee8d60fb85:kanin
+5f4dcc3b5aa765d61d8327deb882cf99:password
+b1999637949ed135b2ca03f3a38460cc:sverige</span>
+
+<span class="out">Session..........: hashcat
+Status...........: Cracked
+Hash.Mode........: 0 (MD5)
+Hash.Target......: demo.hash
+Time.Started.....: Tue May 19 18:18:03 2026
+Time.Estimated...: Tue May 19 18:18:03 2026 (0 secs)
+Speed.#1.........:      160 H/s
+</span><span class="ok">Recovered........: 3/3 (100.00%) Digests</span>
+<span class="out">Progress.........: 8/8 (100.00%)
+Hardware.Mon.#1..: Temp: 33c Util: 24%</span></pre>
+    </div>
+
+    <p>Knäckta. På noll sekunder. Det här är vad som händer på riktigt när en sajt har dåligt hashade lösenord och de hamnar i en angripares ordlista.</p>
+
+    <h2><span class="section-num">05</span>Förstå utdatan</h2>
+    <ul>
+      <li><strong>Recovered: 3/3</strong>: hur många hashar som knäcktes. Alla tre här.</li>
+      <li><strong>Time.Estimated</strong>: uppskattning av hur länge det skulle ha tagit att gå igenom hela ordlistan. Här: noll, för ordlistan var pytteliten.</li>
+      <li><strong>Speed</strong>: gissningar per sekund. 160 H/s är bara för att ordlistan slut innan hashcat hunnit varma upp. Mot en stor ordlista och samma hash-typ på samma CPU: ~315 MH/s (315 miljoner per sekund).</li>
+      <li><strong>Hardware.Mon</strong>: temperatur och CPU/GPU-användning. 33°C är ingen stress.</li>
+    </ul>
+
+    <h2><span class="section-num">06</span>Vad du lärt dig i den här lektionen</h2>
+    <ul>
+      <li>Hashcat är ett kommandoradsverktyg som testar gissningar mot hashar tills något matchar</li>
+      <li>Grundsyntax: <code>hashcat -m &lt;typ&gt; -a &lt;strategi&gt; &lt;hashfil&gt; &lt;källa&gt;</code></li>
+      <li>Med en bra ordlista och svaga hashar är knäckning <em>omedelbar</em></li>
+      <li>Du måste alltid veta hash-typen, fel <code>-m</code> ger noll träffar (vi tar det i lektion 2)</li>
+      <li>Du kan köra själv lokalt eller i vårt labb, båda funkar</li>
+    </ul>
+
+    <div class="try-this">
+      <h3>Övning: krack din egen hash</h3>
+      <p>1. Välj ett enkelt lösenord (t.ex. ditt husdjurs namn).</p>
+      <p>2. Generera md5: <code>echo -n "kanin" | md5sum</code> (Linux/Mac) eller <code>CertUtil -hashfile (echo "kanin" 1) MD5</code> (Windows).</p>
+      <p>3. Spara hashen i en fil <code>min.hash</code>.</p>
+      <p>4. Skapa en ordlista <code>min-ord.txt</code> med 5 ord, en av dem ska vara ditt lösenord.</p>
+      <p>5. Kör <code>hashcat -m 0 -a 0 min.hash min-ord.txt</code>.</p>
+      <p>När du gjort den här övningen själv förstår du redan grunderna i vad ett cracking-verktyg gör, och varför ett 8-tecken-lösenord faller på sekunder mot en wordlist.</p>
+    </div>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Bra jobbat, du har <em>krackat din första hash</em>.</h3>
+      <p>Du förstår nu grunden i hur cracking fungerar. Nästa lektion: Nmap, hur du hittar öppna portar på ett nätverk innan du ens börjar tänka på att attackera det.</p>
+      <a class="btn" href="/akademi/lektion-11">
+        Nästa: Nmap
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+SakerkollLesson.init({});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

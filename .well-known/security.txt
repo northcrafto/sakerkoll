@@ -1,0 +1,8 @@
+# Säkerkoll — säkerhetspolicy / responsible disclosure
+# Hittat ett säkerhetsproblem? Hör av dig innan du publicerar.
+
+Contact: mailto:ssakerkoll@gmail.com
+Contact: https://www.xn--skerkoll-0za.se/om
+Expires: 2027-06-08T00:00:00.000Z
+Preferred-Languages: sv, en
+Canonical: https://www.xn--skerkoll-0za.se/.well-known/security.txt

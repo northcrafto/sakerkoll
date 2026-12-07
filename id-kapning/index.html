@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Identiteten kapad? Så tar du tillbaka kontrollen | Säkerkoll</title>
+<meta name="description" content="Någon har kapat ditt personnummer eller din identitet. Steg-för-steg-guide: spärra BankID, lägg bedrägerispärr, polisanmäl, bestrid avtal, med rätt telefonnummer och länkar.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --bg-deep: #e5ddc9;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --warn: #b8935a;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  opacity: 0.35; z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+.guides { position: fixed; inset: 0; pointer-events: none; z-index: 0; max-width: 1280px; margin: 0 auto; }
+.guides::before, .guides::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.guides::before { left: 40px; }
+.guides::after { right: 40px; }
+
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+h2 { font-variation-settings: 'opsz' 72; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--ink-soft); }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+.container-narrow { max-width: 760px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+section { padding: 90px 0; position: relative; }
+section + section { border-top: 1px solid var(--line); }
+
+/* --- Nav --- */
+nav.top {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner { max-width: 1200px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-mark { width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 50%; position: relative; }
+.logo-mark::after { content: ''; position: absolute; inset: 4px; background: var(--ink); border-radius: 50%; }
+.nav-links { display: flex; gap: 26px; align-items: center; }
+.nav-links a { text-decoration: none; font-size: 0.85rem; color: var(--ink-soft); transition: color 0.2s; }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle { display: none; background: transparent; border: none; padding: 10px; cursor: pointer; margin: -10px; }
+.nav-toggle span { display: block; width: 24px; height: 2px; background: var(--ink); margin: 5px 0; transition: transform 0.3s, opacity 0.3s; border-radius: 1px; }
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --- Hero --- */
+.hero { padding: 110px 0 70px; }
+.hero h1 {
+  font-size: clamp(2.6rem, 6.5vw, 5.2rem);
+  line-height: 1.0; letter-spacing: -0.03em;
+  max-width: 18ch;
+}
+.hero-sub {
+  max-width: 60ch;
+  margin-top: 28px;
+  font-size: 1.13rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.hero-meta { margin-top: 40px; display: flex; gap: 48px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.hero-meta .item { display: flex; flex-direction: column; gap: 4px; }
+.hero-meta .label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
+.hero-meta .val { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--ink); }
+
+/* --- Emergency numbers card --- */
+.numbers {
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.numbers::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(199, 106, 74, 0.05) 14px 15px); pointer-events: none; }
+.numbers .container { position: relative; z-index: 1; }
+.numbers .eyebrow { color: rgba(250, 246, 237, 0.55); }
+.numbers .eyebrow::before { background: rgba(250, 246, 237, 0.55); }
+.numbers h2 { color: var(--paper); font-size: clamp(1.7rem, 3.4vw, 2.4rem); margin-top: 14px; font-style: italic; }
+.numbers .lead { color: rgba(250, 246, 237, 0.72); max-width: 58ch; margin-top: 16px; font-size: 1.02rem; }
+.num-grid {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(250, 246, 237, 0.14);
+  border: 1px solid rgba(250, 246, 237, 0.14);
+}
+.num-cell {
+  background: var(--ink);
+  padding: 24px 26px;
+  position: relative;
+}
+.num-cell .num-label {
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(250, 246, 237, 0.5);
+}
+.num-cell .num-big {
+  font-family: var(--serif);
+  font-size: 2.1rem;
+  line-height: 1.05;
+  margin-top: 10px;
+  color: var(--paper);
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 144;
+}
+.num-cell .num-desc { font-size: 0.86rem; color: rgba(250, 246, 237, 0.62); margin-top: 8px; line-height: 1.45; }
+.num-cell.is-emergency .num-big { color: var(--accent); }
+
+/* --- Signs / threat model --- */
+.threat {
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--line);
+}
+.threat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+.threat-grid h2 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-style: italic; }
+.threat-list { list-style: none; display: flex; flex-direction: column; gap: 18px; margin-top: 8px; }
+.threat-list li {
+  padding: 16px 18px;
+  background: var(--paper);
+  border-left: 2px solid var(--accent);
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+}
+.threat-list li strong { color: var(--ink); font-weight: 500; }
+
+/* --- Steps --- */
+.steps-head { margin-bottom: 50px; }
+.steps-head h2 { font-size: clamp(2.2rem, 4.5vw, 3.4rem); margin-top: 14px; }
+.steps-sub { color: var(--ink-soft); max-width: 60ch; margin-top: 16px; font-size: 1.05rem; }
+
+.step {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 32px;
+  padding: 50px 0;
+  border-bottom: 1px solid var(--line);
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  font-family: var(--serif); font-style: italic;
+  font-size: 3.6rem; line-height: 1;
+  color: var(--accent);
+  font-variation-settings: 'opsz' 144;
+}
+.step-meta { display: flex; flex-direction: column; gap: 14px; }
+.step-title {
+  font-family: var(--serif); font-size: 1.9rem;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.step-title em { color: var(--accent); font-style: italic; }
+.step-body { font-size: 1rem; color: var(--ink-soft); }
+.step-body p { margin-bottom: 14px; }
+.step-body p strong { color: var(--ink); font-weight: 500; }
+.step-body ul { margin: 14px 0; padding-left: 22px; }
+.step-body ul li { margin-bottom: 8px; }
+.step-body code { font-family: var(--mono); font-size: 0.88em; background: var(--bg-alt); padding: 2px 6px; border-radius: 2px; color: var(--ink); }
+.step-body a { color: var(--accent-deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.callout {
+  background: rgba(199, 106, 74, 0.06);
+  border: 1.5px solid var(--accent);
+  padding: 18px 22px;
+  margin: 18px 0;
+  border-radius: 2px;
+  font-size: 0.94rem;
+  position: relative;
+}
+.callout::before {
+  content: 'viktigt';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.64rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent-deep); padding: 0 10px;
+}
+.callout.warn { background: rgba(214, 139, 110, 0.08); border-color: #d68b6e; }
+.callout.warn::before { content: 'varning'; color: #b85b3a; }
+.callout.note { background: rgba(78, 122, 94, 0.06); border-color: var(--safe); }
+.callout.note::before { content: 'notera'; color: var(--safe-deep); }
+
+/* --- Mistakes --- */
+.mistakes {
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.mistakes::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(199, 106, 74, 0.04) 14px 15px); pointer-events: none; }
+.mistakes .container-narrow { position: relative; z-index: 1; }
+.mistakes .eyebrow { color: rgba(250, 246, 237, 0.5); }
+.mistakes .eyebrow::before { background: rgba(250, 246, 237, 0.5); }
+.mistakes h2 { font-size: clamp(2rem, 4vw, 2.9rem); margin-top: 14px; color: var(--paper); }
+.mistakes h2 em { color: var(--accent); }
+.mistakes p.lead { color: rgba(250, 246, 237, 0.75); max-width: 56ch; margin-top: 22px; font-size: 1.05rem; }
+.mistake-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 36px; }
+.mistake-list li {
+  padding: 18px 22px;
+  background: rgba(250, 246, 237, 0.04);
+  border-left: 2px solid var(--accent);
+}
+.mistake-list .h {
+  font-family: var(--serif); font-style: italic; font-size: 1.15rem;
+  color: var(--paper); margin-bottom: 4px;
+}
+.mistake-list .p { font-size: 0.94rem; color: rgba(250, 246, 237, 0.7); line-height: 1.55; }
+
+/* --- Final --- */
+.final {
+  background: var(--bg-deep);
+}
+.final h2 { font-size: clamp(2rem, 4vw, 2.8rem); font-style: italic; }
+.final .lead { color: var(--ink-soft); font-size: 1.08rem; max-width: 56ch; margin-top: 20px; }
+.final .resources {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.res-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 22px 24px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.res-card:hover { transform: translateY(-2px); border-color: var(--ink-soft); }
+.res-card .label {
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.res-card h4 { font-size: 1.2rem; font-style: italic; margin-top: 6px; }
+.res-card p { font-size: 0.92rem; color: var(--ink-soft); margin-top: 8px; }
+
+footer {
+  padding: 50px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.foot-row {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px;
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.08em; color: var(--ink-mute);
+}
+.foot-row a { color: var(--ink-soft); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+
+/* --- Reveal --- */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* --- Mobile --- */
+@media (max-width: 880px) {
+  section { padding: 70px 0; }
+  .container, .container-narrow { padding: 0 24px; }
+  .nav-inner { padding: 16px 24px; }
+  .guides { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: fixed; top: 60px; left: 0; right: 0;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    flex-direction: column; gap: 0; padding: 0;
+    max-height: 0; overflow: hidden; transition: max-height 0.3s;
+  }
+  .nav-links.open { max-height: 600px; padding: 12px 0; }
+  .nav-links a { padding: 14px 24px; border-bottom: 1px solid var(--line); width: 100%; font-size: 0.95rem; }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links a.active { color: var(--accent); }
+  .step { grid-template-columns: 1fr; gap: 14px; }
+  .step-num { font-size: 2.4rem; }
+  .threat-grid { grid-template-columns: 1fr; gap: 30px; }
+  .final .resources { grid-template-columns: 1fr; }
+  .hero-meta { gap: 24px; }
+  .num-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 540px) {
+  .num-grid { grid-template-columns: 1fr; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container-narrow">
+    <span class="eyebrow">säkerkoll / id-kapning / 2026</span>
+    <h1 class="reveal" style="margin-top:24px;">Någon har kapat din <em>identitet</em>. Så tar du tillbaka kontrollen.</h1>
+    <p class="hero-sub reveal">Ett brev om ett lån du aldrig tagit. Ett inkassokrav för en mobil du aldrig köpt. Post som plötsligt slutar komma. ID-kapning känns övermäktigt, men det finns en exakt ordning att jobba i, det mesta är gratis, och nästan inget av skulden landar på dig om du agerar. Den här guiden är skriven för att läsas när du redan är stressad: börja högst upp, gå nedåt, hoppa inte över steg.</p>
+
+    <div class="hero-meta reveal">
+      <div class="item">
+        <span class="label">Brådska</span>
+        <span class="val">Agera idag</span>
+      </div>
+      <div class="item">
+        <span class="label">Steg</span>
+        <span class="val">Sju stycken</span>
+      </div>
+      <div class="item">
+        <span class="label">Kostnad</span>
+        <span class="val">Oftast gratis</span>
+      </div>
+      <div class="item">
+        <span class="label">Polisanmälan</span>
+        <span class="val">Krävs</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="numbers">
+  <div class="container">
+    <span class="eyebrow">spärrlista, ring först, läs sedan</span>
+    <h2 style="margin-top:14px;">Numren du behöver <em>nu</em>.</h2>
+    <p class="lead">Om du bara hinner med en sak idag: spärra det som blöder. Här är de viktigaste numren samlade, spara sidan och ring i tur och ordning. Detaljerna om varje steg står längre ner.</p>
+
+    <div class="num-grid reveal">
+      <div class="num-cell is-emergency">
+        <div class="num-label">Pågår just nu / akut</div>
+        <div class="num-big">112</div>
+        <div class="num-desc">Bara om brottet pågår i stunden, t.ex. någon använder ditt BankID medan du ser det.</div>
+      </div>
+      <div class="num-cell">
+        <div class="num-label">Polisen, anmäl</div>
+        <div class="num-big">114 14</div>
+        <div class="num-desc">Gör polisanmälan och be om ärendenumret (K-numret). Du behöver det i alla bestridanden.</div>
+      </div>
+      <div class="num-cell">
+        <div class="num-label">Spärrlinjen, alla kort</div>
+        <div class="num-big">08-411 10 10</div>
+        <div class="num-desc">Öppet dygnet runt. Spärrar dina bank- och kreditkort hos de flesta svenska banker i ett samtal.</div>
+      </div>
+      <div class="num-cell">
+        <div class="num-label">Din bank, BankID</div>
+        <div class="num-big">Ring banken</div>
+        <div class="num-desc">Numret står på baksidan av kortet eller på bankens sajt. Spärra Mobilt BankID direkt.</div>
+      </div>
+      <div class="num-cell">
+        <div class="num-label">Skatteverket</div>
+        <div class="num-big">0771-567 567</div>
+        <div class="num-desc">Spärra obehörig adressändring i folkbokföringen.</div>
+      </div>
+      <div class="num-cell">
+        <div class="num-label">Brottsofferjouren</div>
+        <div class="num-big">116 006</div>
+        <div class="num-desc">Kostnadsfritt stöd om det känns tungt. De hjälper dig också reda ut vad du ska göra.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="threat">
+  <div class="container-narrow">
+    <div class="threat-grid">
+      <div>
+        <span class="eyebrow">01, känns det igen?</span>
+        <h2 style="margin-top:14px;">Tecknen på att du blivit <em>kapad</em></h2>
+        <p style="color:var(--ink-soft);margin-top:18px;">ID-kapning betyder att någon använder ditt personnummer och dina uppgifter för att ta lån, beställa varor eller öppna konton i ditt namn. Du märker det sällan i stunden, utan när räkningen kommer. Misstänker du bara att något är fel: <em>agera ändå</em>. Det kostar inget att spärra, och det går alltid att ta bort spärren sen.</p>
+      </div>
+      <ul class="threat-list">
+        <li><strong>Brev om lån, krediter eller abonnemang</strong> du aldrig ansökt om.</li>
+        <li><strong>Inkasso eller Kronofogden</strong> hör av sig om köp du inte gjort.</li>
+        <li><strong>Posten slutar komma</strong>: ett tecken på att någon flyttat din adress för att fånga koder och kort.</li>
+        <li><strong>BankID-notiser eller sms-koder</strong> du inte själv startat.</li>
+        <li><strong>Okända konton eller förfrågningar</strong> dyker upp när du tar en kreditupplysning på dig själv.</li>
+        <li><strong>Fakturor för varor</strong> du aldrig beställt, ofta från postorder eller mobiloperatörer.</li>
+      </ul>
+    </div>
+    <p style="margin-top:40px;color:var(--ink-mute);font-size:0.94rem;font-style:italic;">Viktigast av allt: det här är inte ditt fel, och du blir nästan aldrig betalningsskyldig för lån och köp som någon annan gjort i ditt namn, så länge du anmäler och bestrider. Skammen är bedragarens, inte din.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container-narrow">
+    <div class="steps-head">
+      <span class="eyebrow">02, så här gör du</span>
+      <h2 style="margin-top:14px;">Sju steg, i den <em>här</em> ordningen.</h2>
+      <p class="steps-sub">Ordningen är vald för att stoppa blödningen först och städa sen. Spärra det akuta innan du börjar skriva brev. Och spara allt, varje samtal, datum och referensnummer blir ditt bevis.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-meta">
+        <h3 class="step-title">Spärra <em>BankID</em> och dina kort, direkt</h3>
+        <div class="step-body">
+          <p>BankID är nyckeln till nästan allt: lån, Swish, dina bankkonton och inloggning hos myndigheter. Har en bedragare kommit åt det, eller misstänker du det, ska det stängas <strong>först av allt</strong>.</p>
+          <ul>
+            <li><strong>Ring din bank</strong> och be dem spärra ditt Mobila BankID och se över dina konton. Numret står på baksidan av ditt kort eller på bankens sajt.</li>
+            <li><strong>Spärra korten via Spärrlinjen, <code>08-411 10 10</code></strong>: öppet dygnet runt, spärrar bank- och kreditkort hos de flesta svenska banker i ett samtal.</li>
+          </ul>
+          <div class="callout note">
+            <strong>Bra att veta:</strong> ett spärrat BankID och kort går alltid att få utfärdat på nytt. Det är gratis och tar oftast bara några minuter när det väl är dags. Att spärra i onödan kostar dig ingenting, att vänta kan kosta mycket.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-meta">
+        <h3 class="step-title">Lägg en <em>bedrägerispärr</em> hos kreditupplysningsföretagen</h3>
+        <div class="step-body">
+          <p>Det här är det enskilt viktigaste steget för att stoppa nya lån. När ett företag funderar på att ge någon en kredit i ditt namn frågar de ett kreditupplysningsföretag först. En <strong>bedrägerispärr</strong> gör att den förfrågan stoppas, ingen kan ta lån eller krediter i ditt namn medan spärren ligger.</p>
+          <p>Kontakta vart och ett av dessa och be om en bedrägerispärr. Det är kostnadsfritt:</p>
+          <ul>
+            <li><a href="https://www.uc.se" target="_blank" rel="noopener">UC</a>, störst i Sverige, de flesta banker frågar dem.</li>
+            <li><a href="https://www.creditsafe.com/se/sv/" target="_blank" rel="noopener">Creditsafe</a></li>
+            <li><a href="https://www.dnb.com/sv-se/" target="_blank" rel="noopener">Dun &amp; Bradstreet</a> (tidigare Bisnode)</li>
+            <li><a href="https://www.syna.se" target="_blank" rel="noopener">Syna</a></li>
+          </ul>
+          <div class="callout">
+            <strong>Varför alla fyra?</strong> Olika långivare frågar olika företag. En spärr hos bara UC hindrar inte ett bolag som frågar Creditsafe. Ta dig igenom hela listan, det tar en kvart totalt.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-meta">
+        <h3 class="step-title">Polisanmäl, och få ditt <em>K-nummer</em></h3>
+        <div class="step-body">
+          <p>En polisanmälan är inte bara en formalitet. Det är ditt bevis på att du är drabbad, och <strong>varje bank och företag kommer att kräva ärendenumret</strong>: det så kallade K-numret, innan de river ett avtal eller stryker en skuld.</p>
+          <ul>
+            <li>Ring <code>114 14</code> eller anmäl på <a href="https://polisen.se" target="_blank" rel="noopener">polisen.se</a>.</li>
+            <li>Pågår brottet i stunden, t.ex. du ser ditt BankID användas just nu, ring <code>112</code>.</li>
+            <li><strong>Skriv ner K-numret</strong> och spara det lättillgängligt. Du kommer hänvisa till det många gånger.</li>
+          </ul>
+          <p>Beskriv så konkret du kan vad som hänt: vilka avtal, vilka belopp, vilka datum. Ju mer du har samlat, desto lättare blir resten.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-meta">
+        <h3 class="step-title">Spärra din <em>adress</em></h3>
+        <div class="step-body">
+          <p>Ett vanligt trick är att bedragaren ändrar din folkbokförings- eller postadress. Då hamnar nya kort, koder och fakturor hos dem i stället för dig, och du märker det genom att posten tystnar. Stäng den dörren:</p>
+          <ul>
+            <li><strong>Skatteverket, <code>0771-567 567</code></strong>: be om en markering mot obehörig adressändring i folkbokföringen.</li>
+            <li><strong><a href="https://www.adressandring.se" target="_blank" rel="noopener">Svensk Adressändring</a></strong>: där kan du spärra så att ingen kan eftersända din post utan din bekräftelse.</li>
+          </ul>
+          <div class="callout warn">
+            <strong>Har posten redan slutat komma?</strong> Då är det här akut, kontrollera direkt med Skatteverket om din adress ändrats, och be att den återställs. Allt som skickas hem till "dig" hamnar annars hos bedragaren.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-meta">
+        <h3 class="step-title"><em>Bestrid</em> varje avtal och faktura, skriftligt</h3>
+        <div class="step-body">
+          <p>Nu tar du tag i det bedragaren redan hunnit göra. För varje lån, abonnemang eller faktura du inte känns vid: kontakta företaget och säg att avtalet är resultatet av en id-kapning och därför ogiltigt.</p>
+          <ul>
+            <li><strong>Gör det skriftligt</strong>: mejl eller brev, inte bara telefon. Då finns ett spår.</li>
+            <li><strong>Hänvisa till K-numret</strong> från polisanmälan i varje kontakt.</li>
+            <li><strong>Betala inte fakturan</strong> för att "slippa krångel". Bestrid den i stället. Betalar du kan det tolkas som att du erkänner skulden.</li>
+            <li>Får du krav från <strong>inkasso eller Kronofogden</strong>, bestrid även där, och hänvisa till polisanmälan. Ett bestritt krav får inte drivas vidare hur som helst.</li>
+          </ul>
+          <div class="callout note">
+            <strong>Spara allt.</strong> Skapa en mapp, fysisk eller digital, med polisanmälan, alla brev du skickar och får, datum och namn på vem du pratat med. Det är den mappen som gör att du vinner om något skulle överklagas.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-meta">
+        <h3 class="step-title"><em>Bevaka</em>, i flera månader framåt</h3>
+        <div class="step-body">
+          <p>ID-kapningar kommer ofta i vågor. Bedragaren kan ha sålt dina uppgifter vidare, så nya försök kan dyka upp veckor eller månader senare. Håll koll ett tag:</p>
+          <ul>
+            <li><strong>Ta en kreditupplysning på dig själv</strong> med jämna mellanrum (du kan be att få se vad som registrerats om dig hos UC och de andra, det är kostnadsfritt en gång om året).</li>
+            <li><strong>Logga in på "Mina sidor"</strong> hos din bank och kolla efter konton eller överföringar du inte känner igen.</li>
+            <li><strong>Håll koll på Kivra och din fysiska post</strong>: nya fakturor är första tecknet på ett nytt försök.</li>
+            <li><strong>Behåll spärrarna</strong> tills du är trygg. De stör inte din vardag nämnvärt, du kan tillfälligt lyfta dem de gånger du själv ska ta ett lån.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">07</div>
+      <div class="step-meta">
+        <h3 class="step-title">Säkra dina <em>konton</em> så det inte upprepas</h3>
+        <div class="step-body">
+          <p>Ofta börjar en id-kapning med att ett av dina konton, särskilt mejlen, kommit på vift via en dataläcka eller ett läckt lösenord. Täpp igen källan:</p>
+          <ul>
+            <li><strong>Börja med mejlen.</strong> Den återställer allt annat, så den ska ha ett unikt lösenord och 2FA. Byt det först.</li>
+            <li><strong>Kolla om dina lösenord läckt</strong>: det gör du här på <a href="/#kolla">Säkerkolls lösenordskoll</a>, och om din e-post dykt upp i kända läckor med <a href="/#email">email-kollen</a>.</li>
+            <li><strong>Skaffa en lösenordshanterare</strong> och låt den skapa ett unikt lösenord per konto. Vår <a href="/generator">generator</a> hjälper dig komma igång.</li>
+            <li><strong>Sätt på tvåfaktor (2FA)</strong> överallt det går, särskilt mejl, bank och sociala konton. Hur och varför står i <a href="/akademi/lektion-8">akademins lektion om 2FA</a>.</li>
+          </ul>
+          <div class="callout note">
+            <strong>Tänk källa, inte bara symptom.</strong> Att riva de falska avtalen löser dagens problem. Att säkra dina konton löser nästa. Gör båda.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="mistakes">
+  <div class="container-narrow">
+    <span class="eyebrow">03, undvik det här</span>
+    <h2 style="margin-top:14px;">Misstagen som <em>förlänger</em> mardrömmen.</h2>
+    <p class="lead">De flesta som drar ut på en id-kapning gör det inte för att de är vårdslösa, utan för att de är stressade och vill att det ska försvinna. Det här är fällorna som gör det värre.</p>
+
+    <ul class="mistake-list">
+      <li>
+        <div class="h">Att vänta, "det löser sig nog"</div>
+        <div class="p">Varje dag utan spärr är en dag till för bedragaren att ta fler lån. Det löser sig inte av sig självt; det löser sig när du spärrar och anmäler.</div>
+      </li>
+      <li>
+        <div class="h">Att betala en faktura för att slippa krångel</div>
+        <div class="p">Betalar du en skuld du inte ådragit dig kan det tolkas som ett erkännande. Bestrid i stället, skriftligt, med hänvisning till polisanmälan.</div>
+      </li>
+      <li>
+        <div class="h">Att bara ringa, aldrig skriva</div>
+        <div class="p">Telefonsamtal lämnar inga spår. Bekräfta alltid bestridanden skriftligt och spara kopian. Det är pappret som gäller om det blir tvist.</div>
+      </li>
+      <li>
+        <div class="h">Att spärra hos bara ett kreditupplysningsföretag</div>
+        <div class="p">Olika långivare frågar olika företag. En spärr hos enbart UC stoppar inte den som frågar Creditsafe. Ta hela listan.</div>
+      </li>
+      <li>
+        <div class="h">Att glömma adressen</div>
+        <div class="p">Om bedragaren styrt om din post fortsätter nya kort och koder hamna hos dem, oavsett hur mycket annat du spärrar. Återställ och spärra adressen.</div>
+      </li>
+      <li>
+        <div class="h">Att skämmas och inte berätta</div>
+        <div class="p">Id-kapning drabbar tusentals svenskar varje år, och det är aldrig offrets fel. Hör av dig till Brottsofferjouren på 116 006 om det känns tungt, stödet är kostnadsfritt.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="final">
+  <div class="container-narrow">
+    <span class="eyebrow">04, vart du vänder dig</span>
+    <h2 style="margin-top:14px;">Du behöver inte fixa det här <em>ensam</em>.</h2>
+    <p class="lead">Den här guiden ger dig ordningen och numren. När du behöver mer, officiella instruktioner, hjälp att bestrida, eller någon att prata med, finns det myndigheter och organisationer vars hela uppgift är just det här.</p>
+
+    <div class="resources">
+      <a class="res-card" href="https://polisen.se/utsatt-for-brott/skydda-dig-mot-brott/id-kapning/" target="_blank" rel="noopener">
+        <div class="label">myndighet</div>
+        <h4>Polisen, om ID-kapning</h4>
+        <p>Officiell information om vad id-kapning är och hur du anmäler. Här gör du också din anmälan.</p>
+      </a>
+      <a class="res-card" href="https://www.hallakonsument.se" target="_blank" rel="noopener">
+        <div class="label">vägledning</div>
+        <h4>Hallå konsument</h4>
+        <p>Konsumentverkets upplysningstjänst. Hjälper dig förstå dina rättigheter och hur du bestrider krav.</p>
+      </a>
+      <a class="res-card" href="https://www.skatteverket.se" target="_blank" rel="noopener">
+        <div class="label">myndighet</div>
+        <h4>Skatteverket, folkbokföring</h4>
+        <p>Spärra obehörig adressändring och kontrollera att din folkbokföringsadress är rätt.</p>
+      </a>
+      <a class="res-card" href="https://www.brottsofferjouren.se" target="_blank" rel="noopener">
+        <div class="label">stöd</div>
+        <h4>Brottsofferjouren</h4>
+        <p>Kostnadsfritt och anonymt stöd, 116 006. De lyssnar och hjälper dig reda ut nästa steg.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Mobile nav
+const toggle = document.getElementById('nav-toggle');
+const links = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = links.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+});
+
+// Reveal on scroll
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

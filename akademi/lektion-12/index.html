@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 12 | Vad är Nikto? | Säkerkoll Akademi</title>
+<meta name="description" content="Nikto skannar webbservrar efter kända säkerhetsproblem, gamla versioner, glömda admin-sidor, dåliga inställningar. Lär dig köra ditt första scan.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.term { background: #0e1419; color: #d6d6d6; padding: 22px 26px; font-family: var(--mono); font-size: 0.9rem; line-height: 1.55; border-radius: 2px; margin: 22px 0; overflow-x: auto; border-left: 3px solid var(--accent); position: relative; }
+.term::before { content: 'mrrobot$'; position: absolute; top: 10px; right: 16px; font-size: 0.62rem; letter-spacing: 0.16em; color: rgba(214, 214, 214, 0.35); }
+.term .prompt { color: var(--accent); user-select: none; }
+.term .prompt::before { content: '$ '; }
+.term .comment { color: #6b7a8f; font-style: italic; }
+.term .out { color: #a8b0bc; }
+.term .ok { color: #6fb37f; }
+.term .danger { color: #d68b6e; }
+.term .blue { color: #8ab4d8; }
+.term pre { font-family: inherit; font-size: inherit; line-height: inherit; margin: 0; white-space: pre-wrap; }
+.warn-strong { background: rgba(214, 139, 110, 0.08); border: 1.5px solid #d68b6e; padding: 18px 22px; margin: 24px 0; border-radius: 2px; font-size: 0.96rem; color: var(--ink); position: relative; }
+.warn-strong::before { content: 'varning'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #b85b3a; padding: 0 10px; }
+.try-this { background: rgba(199, 106, 74, 0.06); border: 1.5px solid var(--accent); padding: 24px 28px; margin: 28px 0; border-radius: 2px; position: relative; }
+.try-this::before { content: 'prova själv'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-deep); padding: 0 10px; }
+.try-this h3 { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--ink); margin-top: 0; margin-bottom: 10px; }
+.try-this p { font-size: 0.96rem; color: var(--ink-soft); margin-bottom: 12px; }
+.try-this code { font-family: var(--mono); font-size: 0.88em; background: var(--bg-alt); padding: 2px 6px; border-radius: 2px; }
+.locked-cta { margin-top: 60px; padding: 38px 36px; background: var(--bg-deep); border-top: 2px solid var(--ink); text-align: center; }
+.locked-cta h3 { font-size: 1.7rem; font-style: italic; margin-bottom: 12px; }
+.locked-cta p { color: var(--ink-soft); max-width: 50ch; margin: 0 auto 22px; }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 12, Nikto</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 12 · web</span>
+    <h1 style="margin-top:18px;">Vad är <em>Nikto?</em></h1>
+    <p class="sub">När Nmap har hittat en öppen webbserver, vad gör du med den informationen? Nikto skannar själva webbservern efter kända säkerhetsproblem: gamla versioner, glömda admin-sidor, default-lösenord och dåliga inställningar.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">Nmap berättar att <em>en webbserver finns</em>. Nikto berättar <em>vad som är fel med den</em>. Det är ett av de äldsta open source-verktygen inom websäkerhet, och fortfarande standardvalet för "snabb första titt" på en webbtjänst.</p>
+
+    <div class="warn-strong">
+      <strong>Bara för utbildning.</strong> Nikto bullrar, det skickar tusentals förfrågningar och syns tydligt i en webbservers loggar. Använd det aldrig mot system du inte äger eller har tillstånd att testa. Lagliga övningsmål: <code>testphp.vulnweb.com</code> (Acunetix officiella demo), <code>juice-shop.herokuapp.com</code>, OWASP Juice Shop i en lokal Docker-container, eller din egen test-webbserver.
+    </div>
+
+    <h2><span class="section-num">01</span>Vad Nikto egentligen är</h2>
+    <p>Nikto är ett kommandoradsverktyg som testar en webbserver mot en databas på ~7000 kända problem. Det är inte smart, det är som en checklista som körs igenom snabbt. Men checklistan är gigantisk och täcker:</p>
+    <ul>
+      <li><strong>Server-versioner</strong> som är kända för sårbarheter</li>
+      <li><strong>Default-filer</strong> som inte borde vara online (<code>/phpinfo.php</code>, <code>/test.html</code>, <code>/admin/</code>, <code>/.git/</code>)</li>
+      <li><strong>Default-konton</strong> på vanliga produkter (Tomcat manager, phpMyAdmin)</li>
+      <li><strong>Felkonfigurerade headers</strong> (missar CSP, X-Frame-Options, etc.)</li>
+      <li><strong>Kända CGI-skript</strong> med dokumenterade sårbarheter</li>
+    </ul>
+
+    <p>Nikto har funnits sedan 2001, om något verktyg är "battle-tested" så är det det här.</p>
+
+    <h2><span class="section-num">02</span>Installation</h2>
+
+    <p><strong>Linux:</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>sudo apt install nikto
+<span class="prompt"></span>nikto -Version
+<span class="out">Nikto v2.5.0</span></pre>
+    </div>
+
+    <p><strong>macOS:</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>brew install nikto</pre>
+    </div>
+
+    <p><strong>Windows:</strong> Nikto är ett Perl-script. Du behöver först installera Strawberry Perl från <code>strawberryperl.com</code>, sedan klona repot:</p>
+    <div class="term">
+      <pre><span class="prompt"></span>git clone https://github.com/sullo/nikto
+<span class="prompt"></span>cd nikto/program
+<span class="prompt"></span>perl nikto.pl -h http://example.com</pre>
+    </div>
+
+    <h2><span class="section-num">03</span>Ditt första scan</h2>
+    <p><code>testphp.vulnweb.com</code> drivs av Acunetix som ett offentligt övningsmål, du har deras tillstånd att skanna det:</p>
+
+    <div class="term">
+      <pre><span class="prompt"></span>nikto -h http://testphp.vulnweb.com
+
+<span class="out">- Nikto v2.5.0
++ Target IP:          18.192.172.30
++ Target Hostname:    testphp.vulnweb.com
++ Target Port:        80
++ Start Time:         2026-05-21 14:22:10
+
++ Server: nginx/1.19.0</span>
+<span class="danger">+ /: The anti-clickjacking X-Frame-Options header is not present.
++ /: The X-Content-Type-Options header is not set.
++ Server may leak inodes via ETags, header found with file /
++ Cookie login created without the httponly flag.
++ /admin/: This might be interesting.
++ /search.php?test=query: XSS could be detected in search field.
++ /login.php: Admin login page/section found.</span>
+<span class="out">+ 7964 requests: 0 error(s) and 24 item(s) reported
++ End Time:           2026-05-21 14:27:43 (333 seconds)</span></pre>
+    </div>
+
+    <p>Vad utdatan säger:</p>
+    <ul>
+      <li><strong>Server: nginx/1.19.0</strong>: vilken webbserver, vilken version (kan slås upp mot CVE-databaser)</li>
+      <li><strong>X-Frame-Options not present</strong>: sajten kan klistras in i en iframe = klickjacking-risk</li>
+      <li><strong>Cookie without httponly</strong>: JavaScript kan läsa cookien = XSS-attacker blir farligare</li>
+      <li><strong>/admin/ might be interesting</strong>: det finns en admin-sida som inte borde vara publik</li>
+      <li><strong>XSS could be detected</strong>: sökrutan ekar input utan filter</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Vanliga flaggor</h2>
+
+    <p><code>-h</code>, host att skanna (URL eller IP)</p>
+    <p><code>-p</code>, port (default 80)</p>
+    <p><code>-ssl</code>, tvinga HTTPS</p>
+    <p><code>-Tuning</code>, vilka typer av tester (1=interesting files, 2=misconfiguration, 9=SQLi, x=alla utom)</p>
+    <p><code>-output</code>, spara till fil (HTML, CSV, XML, txt)</p>
+    <p><code>-id</code>, basic auth om sajten kräver det (<code>användare:lösenord</code>)</p>
+
+    <div class="term">
+      <pre><span class="comment"># HTTPS-scan med rapport som HTML</span>
+<span class="prompt"></span>nikto -h https://din-test.local -ssl -output rapport.html
+
+<span class="comment"># bara intressanta filer + misconfig (snabbare)</span>
+<span class="prompt"></span>nikto -h http://10.0.0.5 -Tuning 12
+
+<span class="comment"># skanna en specifik port</span>
+<span class="prompt"></span>nikto -h 10.0.0.5 -p 8080</pre>
+    </div>
+
+    <h2><span class="section-num">05</span>Vad du gör med resultatet</h2>
+    <p>Nikto är bullrigt och rapporterar mycket. Inte allt är farligt. Sortera så här:</p>
+    <ul>
+      <li><strong>Hög prio:</strong> öppna admin-paneler, kända sårbara versioner, exponerade <code>.git</code>/<code>.env</code>/<code>backup.zip</code>-filer</li>
+      <li><strong>Mellan:</strong> saknade security headers (X-Frame-Options, CSP, HSTS), default-filer</li>
+      <li><strong>Låg:</strong> informationsläckage (server-version, ETag-info)</li>
+    </ul>
+    <p>I bug bounty och pentest använder folk Nikto som en första sopkvast, sen följer man upp manuellt på det som ser intressant ut.</p>
+
+    <h2><span class="section-num">06</span>Vad du lärt dig</h2>
+    <ul>
+      <li>Nikto skannar en webbserver mot en databas på ~7000 kända problem</li>
+      <li>Det är bullrigt, syns i webbloggar; använd bara där du har tillstånd</li>
+      <li><code>nikto -h http://mål</code> är hela startkommandot</li>
+      <li>Resultatet är inte slutet, det är en checklista att gå igenom manuellt</li>
+      <li>Bra övningsmål: <code>testphp.vulnweb.com</code></li>
+    </ul>
+
+    <div class="try-this">
+      <h3>Övning: skanna ett lagligt mål</h3>
+      <p>1. Kör <code>nikto -h http://testphp.vulnweb.com</code> och vänta ut hela scanet (~5 minuter).</p>
+      <p>2. Spara output till HTML: lägg till <code>-output testphp.html -Format htm</code>.</p>
+      <p>3. Öppna HTML-rapporten i webbläsaren, så får du Niktos output på ett mycket lättare läsbart sätt.</p>
+      <p>4. Plocka ut 3 fynd som låter farliga, googla på dem (t.ex. "X-Frame-Options missing risk") så du förstår vad de betyder.</p>
+      <p>5. Bonus: kör Nikto mot din egen router, många routrar har webbadmin på <code>http://192.168.1.1</code> och du kommer få ut intressant info om vad den exponerar mot dig.</p>
+    </div>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Du kan nu <em>granska en webbserver</em>.</h3>
+      <p>Nästa lektion: Recon-ng, innan du ens vidrör målets nätverk, vad kan du samla in från publika källor? Mejladresser, anställda, subdomäner, läckta lösenord, allt.</p>
+      <a class="btn" href="/akademi/lektion-13">
+        Nästa: Recon-ng
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+SakerkollLesson.init({});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

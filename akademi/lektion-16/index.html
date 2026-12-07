@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 16 | Vad är John the Ripper? | Säkerkoll Akademi</title>
+<meta name="description" content="John the Ripper är den klassiska lösenordskrackaren från 1996. Lär dig vad som skiljer den från hashcat, hur du kör 'single mode', och varför båda fortfarande används.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.term { background: #0e1419; color: #d6d6d6; padding: 22px 26px; font-family: var(--mono); font-size: 0.9rem; line-height: 1.55; border-radius: 2px; margin: 22px 0; overflow-x: auto; border-left: 3px solid var(--accent); position: relative; }
+.term::before { content: 'mrrobot$'; position: absolute; top: 10px; right: 16px; font-size: 0.62rem; letter-spacing: 0.16em; color: rgba(214, 214, 214, 0.35); }
+.term .prompt { color: var(--accent); user-select: none; }
+.term .prompt::before { content: '$ '; }
+.term .comment { color: #6b7a8f; font-style: italic; }
+.term .out { color: #a8b0bc; }
+.term .ok { color: #6fb37f; }
+.term .danger { color: #d68b6e; }
+.term pre { font-family: inherit; font-size: inherit; line-height: inherit; margin: 0; white-space: pre-wrap; }
+.warn-strong { background: rgba(214, 139, 110, 0.08); border: 1.5px solid #d68b6e; padding: 18px 22px; margin: 24px 0; border-radius: 2px; font-size: 0.96rem; color: var(--ink); position: relative; }
+.warn-strong::before { content: 'varning'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #b85b3a; padding: 0 10px; }
+.try-this { background: rgba(199, 106, 74, 0.06); border: 1.5px solid var(--accent); padding: 24px 28px; margin: 28px 0; border-radius: 2px; position: relative; }
+.try-this::before { content: 'prova själv'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-deep); padding: 0 10px; }
+.try-this h3 { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--ink); margin-top: 0; margin-bottom: 10px; }
+.try-this p { font-size: 0.96rem; color: var(--ink-soft); margin-bottom: 12px; }
+.try-this code { font-family: var(--mono); font-size: 0.88em; background: var(--bg-alt); padding: 2px 6px; border-radius: 2px; }
+.locked-cta { margin-top: 60px; padding: 38px 36px; background: var(--bg-deep); border-top: 2px solid var(--ink); text-align: center; }
+.locked-cta h3 { font-size: 1.7rem; font-style: italic; margin-bottom: 12px; }
+.locked-cta p { color: var(--ink-soft); max-width: 50ch; margin: 0 auto 22px; }
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 24px 0;
+}
+.compare .col {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 22px;
+}
+.compare .col h4 {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.2rem; margin-bottom: 10px;
+}
+.compare .col ul { font-size: 0.92rem; color: var(--ink-soft); padding-left: 18px; }
+.compare .col li { margin-bottom: 6px; }
+@media (max-width: 720px) { .compare { grid-template-columns: 1fr; } }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 16, John the Ripper</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 16 · cracking</span>
+    <h1 style="margin-top:18px;">Vad är <em>John the Ripper?</em></h1>
+    <p class="sub">John (eller "JtR") är den klassiska lösenordskrackaren. Skriven 1996, fortfarande utvecklad, och oslagbar på en sak: att knäcka lösenord som är <em>variationer av användarnamnet</em>.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">Lektion 10 gav dig hashcat. John fyller en annan funktion. Båda kan testa ordlistor och masker, men John är smartare på "single mode": den läser användarnamn och full name från en lösenordsfil och genererar kandidater baserade på dem (annaandersson, Anna1!, anders123, ...).</p>
+
+    <div class="warn-strong">
+      <strong>Bara för utbildning.</strong> Använd John bara på hashar du själv genererat, övningshashar (CTF, HackTheBox), eller system du har skriftligt tillstånd att testa. Att krackra hashar från en läcka, även om de redan är publika, kan strida mot dataskyddslagar.
+    </div>
+
+    <h2><span class="section-num">01</span>Vad John egentligen är</h2>
+    <p>John the Ripper är ett kommandoradsverktyg som tar in:</p>
+    <ul>
+      <li>En fil med hashar (en per rad, eventuellt med användarnamn före)</li>
+      <li>En strategi (single, wordlist, incremental, mask)</li>
+      <li>Eventuellt en ordlista</li>
+    </ul>
+    <p>...och försöker lista ut klartexten för varje hash. Den auto-detekterar oftast hash-typen, du behöver inte säga "det här är MD5". Den jobbar primärt på CPU (även om det finns OpenCL-versioner) och är effektivast på <em>klassiska Unix-format</em>: /etc/shadow, NTLM, ZIP, RAR, SSH-nycklar med lösenord, KeePass-databaser.</p>
+
+    <h2><span class="section-num">02</span>John vs hashcat</h2>
+
+    <div class="compare">
+      <div class="col">
+        <h4>John the Ripper</h4>
+        <ul>
+          <li>Stark på <strong>single mode</strong>: använder användarnamn som hint</li>
+          <li>Auto-detekterar hash-typer</li>
+          <li>Inbyggda konverteringsverktyg (<code>zip2john</code>, <code>ssh2john</code>...)</li>
+          <li>Snabbast på CPU, bra för enskilda hashar</li>
+          <li>Klassiskt val för Unix-system, CTF-utmaningar</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>hashcat</h4>
+        <ul>
+          <li>Stark på <strong>GPU-acceleration</strong>: miljarder gissningar/sek</li>
+          <li>Du måste säga <code>-m hash-typ</code> själv</li>
+          <li>Bästa för <strong>stora batchar</strong> av hashar</li>
+          <li>Mer flexibel regelmotor</li>
+          <li>Standard i bug bounty och pentesting när du har många hashar</li>
+        </ul>
+      </div>
+    </div>
+
+    <p>Många pentestare använder båda: John för snabb första-attack på enstaka hashar, hashcat när det är dags att slå hårt mot en stor läcka.</p>
+
+    <h2><span class="section-num">03</span>Installation</h2>
+
+    <p><strong>Linux:</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>sudo apt install john
+<span class="prompt"></span>john --version
+<span class="out">John the Ripper 1.9.0-jumbo-1 OMP [linux-gnu 64-bit x86_64 AVX2 AC]</span></pre>
+    </div>
+
+    <p><strong>macOS:</strong></p>
+    <div class="term">
+      <pre><span class="prompt"></span>brew install john-jumbo</pre>
+    </div>
+
+    <p><strong>Windows:</strong> ladda ner från <code>openwall.com/john</code>, välj "John the Ripper 1.9.0-jumbo-1 (Windows binaries)". Packa upp och kör <code>john.exe</code> från en cmd-prompt.</p>
+
+    <p>Notera: "<strong>jumbo</strong>" är community-versionen med stöd för 250+ hash-typer. Det är den du vill ha.</p>
+
+    <h2><span class="section-num">04</span>Din första krackning</h2>
+
+    <div class="term">
+      <pre><span class="comment"># skapa en MD5-hash av lösenordet "kanin"</span>
+<span class="prompt"></span>echo -n "kanin" | md5sum
+<span class="out">c454085df514ce66b7d124ee8d60fb85  -</span>
+
+<span class="comment"># spara i en fil med användarnamn före</span>
+<span class="prompt"></span>echo "anna:c454085df514ce66b7d124ee8d60fb85" &gt; hash.txt
+
+<span class="comment"># låt John auto-detektera och attackera</span>
+<span class="prompt"></span>john --format=raw-md5 hash.txt
+
+<span class="out">Using default input encoding: UTF-8
+Loaded 1 password hash (Raw-MD5 [MD5 256/256 AVX2 8x3])
+Press 'q' or Ctrl-C to abort, almost any other key for status</span>
+<span class="ok">kanin            (anna)</span>
+<span class="out">1g 0:00:00:01 DONE 2/3 (2026-05-21 14:32) 0.7142g/s</span>
+
+<span class="comment"># visa knäckta lösenord</span>
+<span class="prompt"></span>john --show --format=raw-md5 hash.txt
+<span class="ok">anna:kanin</span>
+<span class="out">1 password hash cracked, 0 left</span></pre>
+    </div>
+
+    <p>John knäckte det utan att du gett någon ordlista. Den körde "single mode" först, vilket inkluderade variationer av användarnamnet och vanliga default-lösenord.</p>
+
+    <h2><span class="section-num">05</span>Attack-lägen</h2>
+
+    <p><strong>Single mode</strong> (default first pass), använder användarnamn och GECOS-fältet:</p>
+    <div class="term">
+      <pre><span class="prompt"></span>john --single hash.txt</pre>
+    </div>
+
+    <p><strong>Wordlist mode</strong>: med rockyou eller annan ordlista:</p>
+    <div class="term">
+      <pre><span class="prompt"></span>john --wordlist=/usr/share/wordlists/rockyou.txt hash.txt</pre>
+    </div>
+
+    <p><strong>Wordlist + rules</strong>: modifierar varje ord (kapitalisera, lägg till siffra, etc.):</p>
+    <div class="term">
+      <pre><span class="prompt"></span>john --wordlist=rockyou.txt --rules hash.txt</pre>
+    </div>
+
+    <p><strong>Incremental</strong>: brute force, alla kombinationer:</p>
+    <div class="term">
+      <pre><span class="prompt"></span>john --incremental hash.txt</pre>
+    </div>
+
+    <h2><span class="section-num">06</span>Konverteringsverktyg</h2>
+    <p>En av Johns styrkor är att det finns scripts för att extrahera hashar från olika filtyper:</p>
+    <div class="term">
+      <pre><span class="comment"># hash från ZIP-fil med lösenord</span>
+<span class="prompt"></span>zip2john secret.zip &gt; zip.hash
+
+<span class="comment"># hash från SSH-privatnyckel med lösenfras</span>
+<span class="prompt"></span>ssh2john id_rsa &gt; ssh.hash
+
+<span class="comment"># hash från PDF</span>
+<span class="prompt"></span>pdf2john report.pdf &gt; pdf.hash
+
+<span class="comment"># sen vanlig john-körning</span>
+<span class="prompt"></span>john --wordlist=rockyou.txt zip.hash</pre>
+    </div>
+
+    <p>Det här används i CTF-utmaningar konstant, du får en fil med lösenord och måste krackra det med John.</p>
+
+    <h2><span class="section-num">07</span>Vad du lärt dig</h2>
+    <ul>
+      <li>John är klassisk lösenordskrackare; "jumbo"-versionen är den du vill ha</li>
+      <li>Single mode = smart attack baserad på användarnamn</li>
+      <li>Wordlist + rules = ordlista med modifieringar (utöka 1000 ord till miljoner)</li>
+      <li>Konverteringsverktyg (<code>zip2john</code>, <code>ssh2john</code>) extraherar hashar från filtyper</li>
+      <li>John och hashcat kompletterar varandra; båda är bra att ha</li>
+    </ul>
+
+    <div class="try-this">
+      <h3>Övning: knäck en ZIP-fil med eget lösenord</h3>
+      <p>1. Skapa en lösenordsskyddad zip: <code>zip -e test.zip filerna_du_vill_packa</code>, välj ett enkelt lösenord som finns i rockyou.txt (t.ex. <code>password123</code>).</p>
+      <p>2. Extrahera hashen: <code>zip2john test.zip &gt; test.hash</code>.</p>
+      <p>3. Knäck den: <code>john --wordlist=/usr/share/wordlists/rockyou.txt test.hash</code>.</p>
+      <p>4. Visa resultatet: <code>john --show test.hash</code>.</p>
+      <p>5. Reflektion: hur lång tid tog det? Det här är samma teknik som används mot läckta KeePass-databaser, PGP-nycklar och Office-dokument, varför starka lösenord på dina filer faktiskt spelar roll.</p>
+    </div>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Du kan nu <em>krackra hashar med John</em>.</h3>
+      <p>Sista lektionen i verktygsserien: Metasploit. Det stora exploit-frameworket som har en modul för i princip varje publicerad sårbarhet sedan 2003.</p>
+      <a class="btn" href="/akademi/lektion-17">
+        Nästa: Metasploit
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+SakerkollLesson.init({});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

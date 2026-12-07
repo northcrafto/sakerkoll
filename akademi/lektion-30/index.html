@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 30 | TLS-handshake: vad händer när du ser hänglåset | Säkerkoll Akademi</title>
+<meta name="description" content="HTTPS är HTTP plus TLS. Den 200-millisekunder långa dansen mellan din browser och servern som gör allt du läst om hittills omöjligt att avlyssna. Här är exakt hur.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --bg-deep: #e5ddc9;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --warn: #b8935a;
+  --danger: #a85336;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+.guides {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.guides::before, .guides::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.guides::before { left: 40px; }
+.guides::after { right: 40px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+h2 { font-variation-settings: 'opsz' 72; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--ink-soft);
+}
+.mono { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+.container-narrow { max-width: 760px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+
+/* --- Nav --- */
+nav.top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 18px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  position: relative;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  margin: -10px;
+}
+.nav-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  margin: 5px 0;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --- Nav login button --- */
+.nav-login {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; background: var(--ink); color: var(--paper);
+  border-radius: 2px;
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 500;
+  text-decoration: none; letter-spacing: 0.02em;
+  transition: background 0.2s, color 0.2s;
+  margin-left: 22px; white-space: nowrap;
+}
+.nav-login:hover { background: var(--accent-deep); }
+.nav-login.logged {
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--ink); padding: 7.5px 16px;
+}
+.nav-login.logged:hover { background: var(--ink); color: var(--paper); }
+.nav-login.logged:hover .nl-dot { background: var(--paper); box-shadow: none; }
+.nav-login .nl-dot {
+  width: 7px; height: 7px; background: var(--safe); border-radius: 50%;
+  display: inline-block; box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.18);
+}
+.nav-login .nl-pill {
+  font-family: var(--mono); font-size: 0.78rem;
+  letter-spacing: 0.1em; font-weight: 500;
+}
+@media (max-width: 820px) {
+  .nav-login { margin-left: 0; margin-top: 12px; align-self: stretch; justify-content: center; }
+}
+
+/* --- Account strip --- */
+.account-strip {
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.account-strip .inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 40px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.account-strip .left { display: inline-flex; align-items: center; gap: 12px; }
+.account-strip .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink-faint); display: inline-block;
+}
+.account-strip.logged .dot { background: var(--safe); box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.15); }
+.account-strip a {
+  color: var(--ink); text-decoration: none;
+  border-bottom: 1px solid var(--ink-faint); padding-bottom: 1px;
+}
+.account-strip a:hover { border-color: var(--ink); }
+.account-strip .pill { color: var(--ink); font-weight: 500; letter-spacing: 0.1em; }
+.account-strip .progress { font-size: 0.7rem; color: var(--ink-mute); }
+@media (max-width: 720px) {
+  .account-strip .inner { padding: 0 24px; gap: 10px; }
+  .account-strip .progress { display: none; }
+}
+
+/* --- Done state on next-block --- */
+.next-block.done {
+  background: rgba(78, 122, 94, 0.08);
+  border-top-color: var(--safe);
+}
+.next-block .done-stamp {
+  display: none;
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--safe-deep);
+  border: 1px dashed var(--safe);
+  padding: 4px 9px; margin-bottom: 8px;
+  background: rgba(78, 122, 94, 0.05);
+  align-self: flex-start;
+}
+.next-block.done .done-stamp { display: inline-block; }
+
+/* --- Breadcrumb --- */
+.crumb {
+  padding: 28px 0 0;
+}
+.crumb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.crumb-row a { color: var(--ink-soft); text-decoration: none; }
+.crumb-row a:hover { color: var(--ink); }
+.crumb-row .sep { color: var(--ink-faint); }
+.crumb-row .here { color: var(--ink); }
+
+/* --- Lesson hero --- */
+.lesson-hero {
+  padding: 50px 0 60px;
+}
+.lesson-hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+}
+.lesson-hero .sub {
+  margin-top: 28px;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  max-width: 54ch;
+}
+
+/* --- Track toggle --- */
+.track-section {
+  padding: 24px 0 40px;
+}
+.track-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 26px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.track-card-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.track-card-label .small {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.track-card-label .big {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.track-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.track-toggle button {
+  background: transparent;
+  border: none;
+  padding: 11px 26px;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+  letter-spacing: 0.02em;
+}
+.track-toggle button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.track-toggle button:not(.on):hover { background: var(--bg-alt); }
+
+/* --- Track content --- */
+.track-pane { display: none; }
+.track-pane.on { display: block; }
+
+article.lesson-body {
+  padding: 20px 0 60px;
+}
+article.lesson-body h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin-top: 56px;
+  margin-bottom: 20px;
+}
+article.lesson-body h2:first-child { margin-top: 0; }
+article.lesson-body h3 {
+  font-size: 1.25rem;
+  font-style: italic;
+  margin-top: 36px;
+  margin-bottom: 14px;
+}
+article.lesson-body p {
+  font-size: 1.06rem;
+  color: var(--ink);
+  margin-bottom: 18px;
+  max-width: 64ch;
+}
+article.lesson-body p.lead {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin-bottom: 30px;
+  line-height: 1.45;
+  max-width: 56ch;
+}
+article.lesson-body strong { font-weight: 600; color: var(--ink); }
+article.lesson-body code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--bg-alt);
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+}
+
+.section-num {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.callout {
+  background: var(--paper);
+  border-left: 3px solid var(--accent);
+  padding: 22px 26px;
+  margin: 28px 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink);
+  line-height: 1.45;
+  max-width: 64ch;
+}
+
+.warn {
+  background: rgba(184, 147, 90, 0.1);
+  border-left: 3px solid var(--warn);
+  padding: 18px 22px;
+  margin: 24px 0;
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+  max-width: 64ch;
+}
+.warn strong { color: var(--ink); }
+
+/* --- Live hash demo --- */
+.demo {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 32px 32px 28px;
+  margin: 36px 0;
+  position: relative;
+}
+.demo::before {
+  content: 'prova själv';
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 0 10px;
+}
+.demo-label {
+  display: block;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+.demo-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 1.15rem;
+  padding: 10px 0;
+  outline: none;
+  color: var(--ink);
+}
+.demo-input::placeholder {
+  color: var(--ink-faint);
+  font-style: italic;
+  font-family: var(--serif);
+}
+.demo-arrow {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin: 22px 0 12px;
+}
+.demo-arrow::before { content: '↓ '; }
+.demo-arrow::after { content: ' ↓'; }
+.demo-output {
+  background: var(--bg);
+  border: 1px dashed var(--line-strong);
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--ink);
+  word-break: break-all;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  min-height: 76px;
+}
+.demo-output.muted { color: var(--ink-faint); font-style: italic; }
+.demo-meta {
+  margin-top: 14px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.demo-meta strong { color: var(--ink); font-weight: 500; }
+
+.demo .salt-row {
+  margin-top: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo .salt-row label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.demo .salt-row .salt-value {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--bg-alt);
+  padding: 4px 10px;
+  border-radius: 2px;
+}
+.demo .salt-row button {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  padding: 6px 12px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  border-radius: 2px;
+}
+.demo .salt-row button:hover { border-color: var(--ink); color: var(--ink); }
+
+/* --- Quiz --- */
+.quiz-section {
+  padding: 40px 0 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+}
+.quiz-section h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  margin-bottom: 28px;
+}
+.q {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 26px 28px;
+  margin-bottom: 18px;
+}
+.q-text {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+.q-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.q-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-align: left;
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  color: var(--ink);
+  border-radius: 2px;
+  line-height: 1.4;
+}
+.q-opt:hover { border-color: var(--ink-soft); }
+.q-opt .letter {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-mute);
+  min-width: 18px;
+  margin-top: 3px;
+}
+.q-opt.right {
+  border-color: var(--safe);
+  background: rgba(78, 122, 94, 0.08);
+}
+.q-opt.right .letter { color: var(--safe-deep); }
+.q-opt.wrong {
+  border-color: var(--danger);
+  background: rgba(168, 83, 54, 0.08);
+}
+.q-opt.wrong .letter { color: var(--danger); }
+.q-opt.disabled { cursor: default; opacity: 0.6; }
+.q-explain {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--bg-alt);
+  border-left: 2px solid var(--accent);
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  display: none;
+}
+.q-explain.show { display: block; }
+
+/* --- Next --- */
+.next-block {
+  margin-top: 60px;
+  padding: 38px 36px;
+  background: var(--bg-deep);
+  border-top: 2px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.next-block .small {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.next-block h3 {
+  font-size: 1.6rem;
+  font-style: italic;
+  margin-top: 4px;
+}
+.btn {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 13px 26px;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn:hover { background: var(--accent-deep); }
+.btn:active { transform: scale(0.98); }
+.btn.disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.btn.ghost:hover { background: var(--ink); color: var(--paper); }
+.btn .arrow { display: inline-block; transition: transform 0.2s; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+footer {
+  padding: 50px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+}
+.foot-row a { color: var(--ink-soft); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+
+@media (max-width: 820px) {
+  .container, .container-narrow { padding: 0 24px; }
+  .nav-inner { padding: 16px 24px; }
+  .guides { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: fixed;
+    top: 60px; left: 0; right: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s;
+  }
+  .nav-links.open { max-height: 500px; padding: 12px 0; }
+  .nav-links a { padding: 14px 24px; border-bottom: 1px solid var(--line); width: 100%; }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links a.active { color: var(--accent); }
+  .track-card { flex-direction: column; align-items: flex-start; }
+  .track-toggle button { padding: 10px 18px; font-size: 0.84rem; }
+  .next-block { flex-direction: column; align-items: flex-start; }
+  .demo { padding: 24px 22px 22px; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå VI · Fundament</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 30</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 30 · fundament</span>
+    <h1 style="margin-top:18px;">Vad <em>hänglåset</em> betyder.</h1>
+    <p class="sub">Det lilla låset i adressfältet är resultatet av en 200 millisekunder lång dans mellan din webbläsare och servern, varje gång du laddar en HTTPS-sida. Det är denna dans som gör allt vi pratat om i fundamentet omöjligt att avlyssna.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================== -->
+<!-- ============== EASY TRACK ================ -->
+<!-- =========================================== -->
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">HTTP själv är klartext. Vem som helst på café-WiFi:t kunde läsa dina lösenord, cookies, hela sidor, om det inte vore för TLS. Det är lagret under HTTP som krypterar allt. Hänglåset i adressfältet är beviset på att det fungerar.</p>
+
+    <h2><span class="section-num">01</span>HTTP + S = TLS</h2>
+    <p>HTTPS är HTTP som körs ovanpå en krypterad tunnel. Tunneln heter <strong>TLS</strong> (Transport Layer Security). Innan ett enda HTTP-request kan skickas måste din browser och servern göra ett <em>handshake</em>, en kort dialog där de:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li>Verifierar att servern är vem den säger (via ett certifikat)</li>
+      <li>Kommer överens om en hemlig nyckel som bara de två känner till</li>
+      <li>Använder den nyckeln för att kryptera all följande trafik</li>
+    </ul>
+    <p>Hela dansen tar ungefär 200 millisekunder. Du märker den aldrig.</p>
+
+    <h2><span class="section-num">02</span>Vad certifikatet bevisar</h2>
+    <p>När din browser ansluter till <code>säkerkoll.se</code> skickar servern ett dokument, ett certifikat, som säger:</p>
+    <div class="callout" style="font-family: var(--mono); font-size: 0.86rem; font-style: normal; line-height: 1.6;">
+      "Jag är säkerkoll.se. Signerat: Let's Encrypt."
+    </div>
+    <p>Let's Encrypt är en <em>certifikat-myndighet</em>. Browsern litar på den, för att Let's Encrypt har bevisat sin trovärdighet. När browsern ser signaturen vet den: en pålitlig instans har bekräftat att den här servern verkligen är säkerkoll.se.</p>
+    <p>Utan certifikat, eller med ett certifikat browsern inte litar på, får du varningen "Anslutningen är inte privat". Det är inte krångligt. Det är browsern som vägrar prata med någon som inte kan bevisa vem den är.</p>
+
+    <h2><span class="section-num">03</span>Hela handshaken på fyra steg</h2>
+    <p>Tryck på "starta handshake" för att se hur det går till:</p>
+
+    <div class="demo">
+      <span class="demo-label">TLS-handshake mot säkerkoll.se</span>
+
+      <div class="salt-row">
+        <button id="easy-start" type="button">starta handshake →</button>
+        <button id="easy-reset" type="button">rensa</button>
+      </div>
+
+      <div id="easy-steps" style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;"></div>
+
+      <div class="demo-meta">
+        <span>Tid i verkligheten: <strong>~200 ms</strong></span>
+        <span>Antal nätverks-rundor: <strong>2</strong> (TLS 1.3)</span>
+      </div>
+    </div>
+
+    <h2><span class="section-num">04</span>Varför det skyddar dig</h2>
+    <p>Allt vi pratat om i fundamentet, lösenord (lektion 27), cookies (lektion 28), JWT (lektion 29), alla headers (lektion 26), hela HTTP-trafiken (lektion 25), färdas över wiren <em>i klartext</em> utan TLS. Det är café-WiFi:t som lyssnar. Internet-leverantören som spårar. Hotellet som loggar. Reklam-injektorerna som modifierar dina sidor.</p>
+    <div class="warn">
+      <strong>Praktisk regel:</strong> Logga aldrig in på en sajt som visar <code>http://</code> istället för <code>https://</code>. Och om du ser browser-varningen "inte privat", backa, gå tillbaka. Sajten är antingen felkonfigurerad eller någon mannen-i-mitten försöker fejka den.
+    </div>
+
+    <h2><span class="section-num">05</span>Vad det betyder för dig</h2>
+    <p>Du har nu sex lektioner under bältet om hur webben faktiskt fungerar, HTTP, headers, auth, cookies, JWT och TLS. Det är fundamentet som alla andra säkerhetsämnen vilar på. Lektion 31 och framåt kommer att utnyttja exakt detta för att förklara CSRF, IDOR, SSRF och de andra sårbarhets-klasserna ovanpå webbens grundlager.</p>
+
+  </div>
+</article>
+
+<!-- =========================================== -->
+<!-- ============== DEEP TRACK ================ -->
+<!-- =========================================== -->
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">TLS 1.3 (RFC 8446) ersatte TLS 1.2 år 2018. Handshake komprimerades från två round-trips till en, gamla osäkra ciphersuites togs bort, och Perfect Forward Secrecy blev obligatoriskt. Allt under hänglåset hanteras nu på 1-RTT, och med 0-RTT för återanslutningar.</p>
+
+    <h2><span class="section-num">01</span>TLS 1.3-handshake i detalj</h2>
+    <p>Hela handshake består av två meddelanden var från klient och server, parallellt:</p>
+    <ol style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>ClientHello</strong>: klient skickar: TLS-version, supported ciphersuites, supported groups (kurvor), random nonce, sin del av key share (ECDHE public key)</li>
+      <li><strong>ServerHello</strong>: server svarar: vald ciphersuite, sin del av key share, sitt random</li>
+      <li>Nu kan båda räkna ut <em>shared secret</em> via ECDHE, utan att skicka det över wiren</li>
+      <li><strong>Server skickar:</strong> EncryptedExtensions, Certificate (certifikatkedjan), CertificateVerify (signatur av handshake-historiken med privata nyckeln), Finished</li>
+      <li><strong>Klient verifierar:</strong> certifikatkedjan mot inbyggda CA-roots, CertificateVerify-signaturen, Finished-MAC</li>
+      <li><strong>Klient skickar:</strong> Finished</li>
+      <li>Krypterad applikationstrafik börjar</li>
+    </ol>
+
+    <h2><span class="section-num">02</span>Ciphersuites i TLS 1.3</h2>
+    <p>I TLS 1.2 fanns över 300 ciphersuites, många trasiga. TLS 1.3 har bara fem, alla AEAD-baserade:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><code>TLS_AES_128_GCM_SHA256</code></li>
+      <li><code>TLS_AES_256_GCM_SHA384</code></li>
+      <li><code>TLS_CHACHA20_POLY1305_SHA256</code>, föredragen på mobil (snabbare på CPU utan AES-NI)</li>
+      <li><code>TLS_AES_128_CCM_SHA256</code></li>
+      <li><code>TLS_AES_128_CCM_8_SHA256</code></li>
+    </ul>
+    <p>Notera vad som <em>saknas</em>: RSA-key exchange (ingen PFS), CBC-mode, RC4, 3DES, MD5, SHA-1. Allt det togs bort.</p>
+
+    <h2><span class="section-num">03</span>Perfect Forward Secrecy (PFS)</h2>
+    <p>Den viktigaste egenskapen i TLS 1.3. Shared secret härleds via <strong>ECDHE</strong>: en efemär (engångs) Diffie-Hellman där båda parter genererar nya nycklar för varje session.</p>
+    <p>Konsekvens: även om någon spelar in all krypterad trafik <em>och</em> senare stjäl serverns privata nyckel, kan de inte dekryptera de historiska sessionerna. Privata nyckeln användes bara för signaturer, inte för nyckelutbyte. Det är därför PFS är avgörande för långsiktig integritet.</p>
+
+    <h2><span class="section-num">04</span>Certifikatkedjan</h2>
+    <p>Ett TLS-certifikat står inte själv, det är del av en kedja:</p>
+    <div class="callout" style="font-family: var(--mono); font-size: 0.88rem; font-style: normal; line-height: 1.6;">
+      Root CA (ISRG Root X1, i din browser)<br>
+      &nbsp;&nbsp;↓ signerar<br>
+      Intermediate CA (Let's Encrypt R3)<br>
+      &nbsp;&nbsp;↓ signerar<br>
+      Leaf cert (säkerkoll.se)
+    </div>
+    <p>Browsern har ~150 root-certifikat förinstallerade. Kedjan måste leda från sajtens certifikat upp till en root browsern litar på. Bryts kedjan någonstans, varning. Är någon CA komprometterad, hela kedjan misstänkliggörs.</p>
+
+    <h2><span class="section-num">05</span>HSTS, pinning, och CAA</h2>
+    <p>Tre lager av extra skydd ovanpå basala TLS:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>HSTS (HTTP Strict-Transport-Security)</strong>: sajten säger till browsern: "kom alltid till mig via HTTPS, i N år framöver". Hindrar SSL stripping-attacker.</li>
+      <li><strong>HSTS preload</strong>: sajter på preload-listan har HSTS inbakat i browsern, så <em>första</em> besöket är skyddat.</li>
+      <li><strong>CAA-records</strong>: DNS-poster som säger vilka CAs som får utfärda certifikat för domänen. Hindrar oseriösa CAs från att utfärda fake certs.</li>
+      <li><strong>Certificate Transparency</strong>: alla utfärdade certifikat loggas publikt. Du kan se vilka cert som finns för din domän, och upptäcka utfärdande du inte autoriserat.</li>
+    </ul>
+
+    <h2><span class="section-num">06</span>MitM via fake cert, när det fungerar</h2>
+    <p>Tre scenarier där en angripare kan se igenom TLS:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>Comprometterad CA</strong>: sker historiskt (DigiNotar 2011, Symantec 2017). Browser-tillverkare svartlistar då hela CA:n.</li>
+      <li><strong>Lokal cert-installation</strong>: företags-AV och proxies som "TLS-inspection" kräver att man installerar deras root på klienten. Då kan de signera fake certs som klienten litar på.</li>
+      <li><strong>Statliga aktörer</strong>: i några länder krävs lokala CA-installationer för att kunna inspektera all trafik.</li>
+    </ul>
+    <p>Försvar: certificate pinning (hårdkoda förväntade certs i appen, vanligt i mobilappar) och Certificate Transparency-bevakning.</p>
+
+    <h2><span class="section-num">07</span>Prova själv, denna sidas TLS</h2>
+    <p>Här är vad din browser säger om anslutningen till säkerkoll just nu, direkt från Performance API och window-objektet.</p>
+
+    <div class="demo">
+      <span class="demo-label">Live: din nuvarande TLS-anslutning</span>
+      <div id="deep-info" class="demo-output" style="font-size: 0.84rem;">läser...</div>
+      <div class="demo-meta">
+        <span>För mer detalj: <strong>F12 → Security-fliken</strong></span>
+        <span>Inspekt cert: <strong>klicka hänglåset → Certifikat</strong></span>
+      </div>
+    </div>
+
+    <h2><span class="section-num">08</span>Avslutning på fundamentet</h2>
+    <p>Sex lektioner. Du kan nu:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li>Läsa ett HTTP-request rå (lektion 25)</li>
+      <li>Identifiera vad varje header avslöjar (lektion 26)</li>
+      <li>Förstå varför Basic Auth utan HTTPS är ett brott (lektion 27)</li>
+      <li>Konfigurera cookies med rätt säkerhetsattribut (lektion 28)</li>
+      <li>Spotta JWT-fallgropar (lektion 29)</li>
+      <li>Förklara vad hänglåset faktiskt gör (denna)</li>
+    </ul>
+    <p>Allt resten, CSRF, IDOR, SSRF, XSS i detalj, SAML/OAuth, WebSocket-säkerhet, bygger på det här. Du har fundamentet.</p>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp" id="done-stamp">lektion 30 · klarad ✓, fundamentet klart</span>
+        <span class="small">Tillbaka</span>
+        <h3>Du har klarat hela <em>fundamentet</em></h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">Sex lektioner om webbens grundbultar, HTTP, headers, auth, cookies, JWT och TLS. Fler lektioner i nivå VI kommer löpande.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Tillbaka till akademin
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script>
+const Auth = window.SakerkollAuth;
+
+// ---- Nav login button ----
+(function () {
+  const el = document.getElementById('nav-login');
+  if (!el) return;
+  const data = Auth && Auth.get();
+  if (data) {
+    el.classList.add('logged');
+    el.innerHTML = '<span class="nl-dot"></span> Kontonummer <span class="nl-pill">•••• ' + data.account.slice(-4) + '</span>';
+  } else {
+    el.textContent = 'Logga in';
+  }
+})();
+
+// ---- Account strip ----
+(function () {
+  const TOTAL = 9;
+  const strip = document.getElementById('account-strip');
+  const label = document.getElementById('acc-label');
+  const progress = document.getElementById('acc-progress');
+  const action = document.getElementById('acc-action');
+  const data = Auth && Auth.get();
+  if (data) {
+    const last4 = data.account.slice(-4);
+    const done = Object.keys(data.lessons || {}).length;
+    strip.classList.add('logged');
+    label.innerHTML = 'Inloggad · kontonummer <span class="pill">•••• ' + last4 + '</span>';
+    progress.textContent = '· ' + done + ' av ' + TOTAL + ' lektioner klara';
+    action.textContent = 'se konto →';
+  } else {
+    action.textContent = 'skapa kontonummer →';
+  }
+})();
+
+// ---- Pre-mark next-block if lesson already done ----
+if (Auth && Auth.isLessonComplete('30')) {
+  document.getElementById('next-block').classList.add('done');
+}
+
+// ---- Mobile nav ----
+const toggle = document.getElementById('nav-toggle');
+const navLinks = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+});
+
+// ---- Track switcher ----
+const btnEasy = document.getElementById('btn-easy');
+const btnDeep = document.getElementById('btn-deep');
+const paneEasy = document.getElementById('pane-easy');
+const paneDeep = document.getElementById('pane-deep');
+
+function setTrack(track) {
+  const easy = track === 'easy';
+  btnEasy.classList.toggle('on', easy);
+  btnDeep.classList.toggle('on', !easy);
+  btnEasy.setAttribute('aria-selected', easy);
+  btnDeep.setAttribute('aria-selected', !easy);
+  paneEasy.classList.toggle('on', easy);
+  paneDeep.classList.toggle('on', !easy);
+  try { sessionStorage.setItem('akademi-track', track); } catch (e) {}
+}
+btnEasy.addEventListener('click', () => setTrack('easy'));
+btnDeep.addEventListener('click', () => setTrack('deep'));
+
+try {
+  const saved = sessionStorage.getItem('akademi-track');
+  if (saved === 'deep') setTrack('deep');
+} catch (e) {}
+
+// ---- Easy demo: animated TLS handshake walkthrough ----
+const easyStartBtn = document.getElementById('easy-start');
+const easyResetBtn = document.getElementById('easy-reset');
+const easyStepsEl = document.getElementById('easy-steps');
+
+const HANDSHAKE_STEPS = [
+  {
+    who: 'klient → server',
+    title: '1. ClientHello',
+    body: 'Browsern säger hej och listar: "Jag pratar TLS 1.3, jag stödjer dessa krypteringsmetoder, här är ett slumpat nummer, och här är min del av nyckelutbytet."',
+  },
+  {
+    who: 'server → klient',
+    title: '2. ServerHello + Certifikat',
+    body: 'Servern svarar: "Vi använder TLS 1.3. Här är mitt slumpade nummer, min del av nyckelutbytet, och mitt certifikat — utfärdat av Let\'s Encrypt."',
+  },
+  {
+    who: 'klient (lokalt)',
+    title: '3. Verifiering',
+    body: 'Browsern kollar certifikatet mot sin lista över betrodda myndigheter. Verifierar att signaturen är giltig. Räknar ut den delade hemligheten från båda nycklarna.',
+  },
+  {
+    who: 'krypterad tunnel',
+    title: '4. Klart — encrypted',
+    body: 'Båda har nu samma hemliga nyckel. All vidare HTTP-trafik krypteras med den. Vem som lyssnar på wiren ser bara obegripligt brus.',
+  },
+];
+
+function clearSteps() {
+  easyStepsEl.innerHTML = '';
+}
+function appendStep(s, i) {
+  const div = document.createElement('div');
+  div.style.cssText = 'padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--bg-alt); opacity: 0; transition: opacity 0.4s;';
+  div.innerHTML =
+    '<div style="font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 6px;">' + s.who + '</div>' +
+    '<div style="font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--ink); margin-bottom: 4px;">' + s.title + '</div>' +
+    '<div style="font-size: 0.94rem; color: var(--ink-soft); line-height: 1.5;">' + s.body + '</div>';
+  easyStepsEl.appendChild(div);
+  requestAnimationFrame(() => { div.style.opacity = '1'; });
+}
+let easyTimers = [];
+function clearTimers() {
+  easyTimers.forEach(t => clearTimeout(t));
+  easyTimers = [];
+}
+easyStartBtn.addEventListener('click', () => {
+  clearTimers();
+  clearSteps();
+  easyStartBtn.disabled = true;
+  HANDSHAKE_STEPS.forEach((s, i) => {
+    easyTimers.push(setTimeout(() => {
+      appendStep(s, i);
+      if (i === HANDSHAKE_STEPS.length - 1) easyStartBtn.disabled = false;
+    }, i * 900));
+  });
+});
+easyResetBtn.addEventListener('click', () => {
+  clearTimers();
+  clearSteps();
+  easyStartBtn.disabled = false;
+});
+
+// ---- Deep demo: read live TLS info ----
+const deepInfo = document.getElementById('deep-info');
+function readTlsInfo() {
+  const rows = [];
+  rows.push(['URL-protokoll', location.protocol]);
+  rows.push(['Host', location.host]);
+  rows.push(['Säker context', window.isSecureContext ? 'ja (HTTPS eller localhost)' : 'nej']);
+
+  let nav = null;
+  try {
+    const entries = performance.getEntriesByType('navigation');
+    if (entries && entries.length) nav = entries[0];
+  } catch (e) {}
+  if (nav) {
+    rows.push(['Protokoll-version', nav.nextHopProtocol || 'okänd']);
+    const handshakeMs = nav.connectEnd - nav.secureConnectionStart;
+    if (handshakeMs > 0 && nav.secureConnectionStart > 0) {
+      rows.push(['TLS-handshake-tid', handshakeMs.toFixed(1) + ' ms']);
+    } else if (nav.secureConnectionStart === 0) {
+      rows.push(['TLS-handshake', 'cachad/återanvänd (0-RTT eller session resumption)']);
+    }
+  }
+  rows.push(['Crypto-API tillgängligt', (typeof crypto !== 'undefined' && crypto.subtle) ? 'ja (Web Crypto)' : 'nej']);
+  rows.push(['Mixed content tillåtet', 'nej — alla resurser måste vara HTTPS']);
+
+  deepInfo.classList.remove('muted');
+  deepInfo.innerHTML = rows
+    .map(([k, v]) => '<div style="display:flex; gap:12px; padding:5px 0; border-bottom:1px dotted var(--line);"><span style="min-width:200px; color:var(--ink-soft); font-family:var(--mono); font-size:0.78rem; letter-spacing:0.06em;">' + k + '</span><span style="flex:1; word-break:break-all;">' + String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span></div>')
+    .join('');
+}
+readTlsInfo();
+
+// ---- Mini-quiz ----
+const questions = [
+  {
+    q: 'Vad bevisar TLS-certifikatet?',
+    opts: [
+      { t: 'Att sajten är säker att använda — den har inte sårbarheter.', ok: false, why: 'Certifikatet säger inget om sajtens kod-säkerhet. En sårbar sajt kan ha perfekt TLS.' },
+      { t: 'Att sajten verkligen är vem den säger — verifierat av en pålitlig certifikat-myndighet.', ok: true, why: 'Just det. Certifikatet är en attest från en CA om att den här servern verkligen kontrollerar säkerkoll.se. Det skyddar mot att någon låtsas vara sajten.' },
+      { t: 'Att din browser är uppdaterad.', ok: false, why: 'Browser-version är separat. Certifikatet handlar om serverns identitet.' },
+      { t: 'Att data du skickar krypteras på din egen dator.', ok: false, why: 'Kryptering är handshake-resultatet, inte certifikatet. Certifikatet bidrar med identitetsbevis.' },
+    ]
+  },
+  {
+    q: 'Du sitter på café-WiFi och loggar in på en sajt med "http://" istället för "https://". Vad blir konsekvensen?',
+    opts: [
+      { t: 'Inget — browsern krypterar automatiskt.', ok: false, why: 'Browsern krypterar inte HTTP. Det är HTTPS som ger kryptering.' },
+      { t: 'Ditt lösenord skickas i klartext och kan läsas av alla på samma nätverk.', ok: true, why: 'Just det. HTTP är klartext. Vem som helst med en nätverkssniffer (Wireshark, tcpdump) på samma nätverk kan se ditt lösenord direkt.' },
+      { t: 'Sajten skickas via en alternativ säker tunnel.', ok: false, why: 'Det finns ingen sådan automatisk tunnel. Säkerheten kräver TLS — eller VPN/Tor som extra lager.' },
+      { t: 'Lösenordet hashas innan det skickas.', ok: false, why: 'Hashning sker på serverns sida vid lagring, inte i transit. Lösenordet skickas i klartext.' },
+    ]
+  },
+  {
+    q: 'Vad är "Perfect Forward Secrecy" (PFS) bra för?',
+    opts: [
+      { t: 'Det gör handshaken snabbare.', ok: false, why: 'PFS handlar om säkerhet, inte hastighet. (TLS 1.3 är snabbare av andra skäl.)' },
+      { t: 'Det gör att gamla, redan-skickade krypterade sessioner förblir säkra — även om någon senare stjäl serverns privata nyckel.', ok: true, why: 'Just det. Med PFS härleds nyckeln för varje session från en efemär nyckel som genereras på flygande fot. Stjäl någon den långa nyckeln i framtiden kan de inte dekryptera gammal trafik de spelat in.' },
+      { t: 'Det krypterar lösenordet två gånger.', ok: false, why: 'Det är inte hur kryptografi fungerar. PFS handlar om hur nyckeln genereras.' },
+      { t: 'Det signerar certifikatet med två CAs istället för en.', ok: false, why: 'Inte alls. PFS handlar om nyckel-utbyte, inte signering.' },
+    ]
+  }
+];
+
+const quizDiv = document.getElementById('quiz');
+const nextBtn = document.getElementById('next-btn');
+let answered = 0;
+
+questions.forEach((qData, qi) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'q';
+
+  const qText = document.createElement('p');
+  qText.className = 'q-text';
+  qText.textContent = (qi + 1) + '. ' + qData.q;
+  wrap.appendChild(qText);
+
+  const opts = document.createElement('div');
+  opts.className = 'q-opts';
+
+  const explain = document.createElement('div');
+  explain.className = 'q-explain';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  qData.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'q-opt';
+    btn.innerHTML = '<span class="letter">' + letters[oi] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', () => {
+      if (wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      Array.from(opts.children).forEach(c => c.classList.add('disabled'));
+      btn.classList.add(opt.ok ? 'right' : 'wrong');
+      if (!opt.ok) {
+        const correctIdx = qData.opts.findIndex(o => o.ok);
+        opts.children[correctIdx].classList.add('right');
+      }
+      explain.innerHTML = '<strong>' + (opt.ok ? 'Rätt.' : 'Inte riktigt.') + '</strong> ' + opt.why;
+      explain.classList.add('show');
+      answered++;
+      if (answered === questions.length) {
+        nextBtn.classList.remove('disabled');
+        nextBtn.href = '/akademi';
+        const block = document.getElementById('next-block');
+        block.classList.add('done');
+        if (Auth && Auth.isLoggedIn()) {
+          Auth.markLessonComplete('30');
+        }
+      }
+    });
+    opts.appendChild(btn);
+  });
+
+  wrap.appendChild(opts);
+  wrap.appendChild(explain);
+  quizDiv.appendChild(wrap);
+});
+
+nextBtn.addEventListener('click', (e) => {
+  if (nextBtn.classList.contains('disabled')) {
+    e.preventDefault();
+  }
+});
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

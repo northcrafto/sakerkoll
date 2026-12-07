@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 09 | Passkeys & framtiden utan lösenord | Säkerkoll Akademi</title>
+<meta name="description" content="Sista lektionen. Vad passkeys är, varför de ersätter lösenord, hur de tekniskt fungerar, och var du kan börja använda dem redan idag.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+/* Two-flow comparison */
+.flows {
+  margin: 30px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.flow {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 24px 26px;
+}
+.flow.bad { border-color: var(--danger); }
+.flow.good { border-color: var(--safe); }
+.flow-title {
+  font-family: var(--serif);
+  font-style: italic; font-size: 1.25rem;
+  color: var(--ink);
+  margin-bottom: 14px;
+  display: flex; align-items: baseline; gap: 10px;
+}
+.flow-title .tag {
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 2px;
+}
+.flow.bad .flow-title .tag { background: rgba(168, 83, 54, 0.1); color: var(--danger); }
+.flow.good .flow-title .tag { background: rgba(78, 122, 94, 0.1); color: var(--safe-deep); }
+
+.flow-step {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--line);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.flow-step:last-child { border-bottom: none; }
+.flow-step .num {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.1em; color: var(--ink-mute);
+  min-width: 20px; padding-top: 2px;
+}
+.flow-step .what { flex: 1; }
+.flow-step .what .secret {
+  display: inline-block;
+  font-family: var(--mono); font-size: 0.85em;
+  padding: 1px 6px; border-radius: 2px;
+  background: rgba(168, 83, 54, 0.12); color: var(--danger);
+}
+.flow-step .what .safe {
+  display: inline-block;
+  font-family: var(--mono); font-size: 0.85em;
+  padding: 1px 6px; border-radius: 2px;
+  background: rgba(78, 122, 94, 0.1); color: var(--safe-deep);
+}
+
+@media (max-width: 720px) {
+  .flows { grid-template-columns: 1fr; }
+}
+
+/* Final celebration block */
+.complete-block {
+  margin-top: 60px;
+  padding: 50px 40px;
+  background: linear-gradient(135deg, var(--bg-deep) 0%, rgba(78, 122, 94, 0.12) 100%);
+  border-top: 2px solid var(--safe);
+  position: relative;
+  text-align: center;
+}
+.complete-block::before {
+  content: '✓';
+  display: block;
+  font-family: var(--serif); font-style: italic;
+  font-size: 4rem;
+  color: var(--safe-deep);
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.complete-block h3 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin-bottom: 16px;
+}
+.complete-block p {
+  color: var(--ink-soft);
+  max-width: 48ch;
+  margin: 0 auto 24px;
+  font-size: 1.05rem;
+}
+.complete-block.locked { background: var(--bg-deep); border-top-color: var(--ink); }
+.complete-block.locked::before { color: var(--ink-faint); }
+
+.support-list {
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.support-item {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 14px 18px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.support-item.yes::after { content: '✓'; color: var(--safe-deep); font-weight: 600; }
+.support-item.partial::after { content: '~'; color: var(--warn); font-weight: 600; }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå III</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 09, sista</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 09 · försvaret · sista</span>
+    <h1 style="margin-top:18px;"><em>Passkeys</em> &amp; framtiden utan lösenord.</h1>
+    <p class="sub">Lösenord har varit en suboptimal lösning i 60 år. Passkeys är vad som ersätter dem, ingen text att läcka, ingen text att stjäla, inget att phisha. Det är inte hype. Det fungerar redan på Google, Apple, Microsoft, Amazon och hundratals andra.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">Föreställ dig en inloggning utan lösenord. Du klickar "logga in", din telefon bekräftar att det är du (Face ID, Touch ID eller PIN), och du är inne. Det finns inget lösenord, för det finns inget att stjäla. Det är passkeys.</p>
+
+    <h2><span class="section-num">01</span>Vad en passkey är (kort sagt)</h2>
+    <p>När du skapar en passkey för t.ex. Google: din enhet genererar två digitala nycklar som hör ihop matematiskt. Den ena (<strong>privat</strong>) stannar för alltid på enheten, krypterad bakom Face ID / PIN. Den andra (<strong>publik</strong>) skickas till Google.</p>
+    <p>När du sen ska logga in: Google säger "bevisa att du har den privata nyckeln". Din enhet använder den privata nyckeln för att signera en utmaning, skickar signaturen. Google verifierar med den publika. Klart.</p>
+
+    <div class="callout safe">
+      Den privata nyckeln <em>lämnar aldrig din enhet</em>. Google har bara den publika. Det finns inget lösenord någonstans, varken hos dig eller hos Google. Inget att läcka, inget att stjäla, inget att gissa.
+    </div>
+
+    <h2><span class="section-num">02</span>Lösenord vs passkey, vad skickas?</h2>
+    <p>Den största skillnaden är vad som faktiskt passerar nätverket vid inloggning.</p>
+
+    <div class="flows">
+
+      <div class="flow bad">
+        <div class="flow-title">
+          <span>Lösenord</span>
+          <span class="tag">så fungerar det</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">01</span>
+          <span class="what">Sajt frågar efter <span class="secret">lösenord</span></span>
+        </div>
+        <div class="flow-step">
+          <span class="num">02</span>
+          <span class="what">Du skriver in det</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">03</span>
+          <span class="what">Lösenordet skickas till sajten</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">04</span>
+          <span class="what">Sajten hashar och jämför med sparat värde</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">05</span>
+          <span class="what">Om läcka: <span class="secret">alla lösenord finns hos anfallaren</span></span>
+        </div>
+      </div>
+
+      <div class="flow good">
+        <div class="flow-title">
+          <span>Passkey</span>
+          <span class="tag">framtiden</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">01</span>
+          <span class="what">Sajt skickar utmaning (en slumpsträng)</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">02</span>
+          <span class="what">Din enhet ber dig bevisa: Face ID / PIN</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">03</span>
+          <span class="what">Enheten <span class="safe">signerar utmaningen</span> lokalt</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">04</span>
+          <span class="what">Bara signaturen skickas, aldrig privat nyckel</span>
+        </div>
+        <div class="flow-step">
+          <span class="num">05</span>
+          <span class="what">Om läcka: <span class="safe">inget brukbart finns att läcka</span></span>
+        </div>
+      </div>
+
+    </div>
+
+    <h2><span class="section-num">03</span>Vad det betyder konkret</h2>
+    <ul>
+      <li><strong>Phishing-immunt:</strong> passkeyn binder sig till exakt domän. En phishing-sajt på "google-secure.com" kan inte be om en passkey som är registrerad för "google.com", den finns helt enkelt inte där.</li>
+      <li><strong>Inget lösenord att läcka:</strong> sajten har bara din publika nyckel. Den är värdelös för en angripare.</li>
+      <li><strong>Inget att brute-forca:</strong> det finns ingen hash att gissa mot.</li>
+      <li><strong>Snabbare i vardagen:</strong> ingen att skriva. En tryckning, en blick, du är inne.</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Var finns passkeys redan? (maj 2026)</h2>
+    <p>Stöd är överallt nu, och listan växer snabbt. Stora sajter där du kan slå på passkey idag:</p>
+
+    <div class="support-list">
+      <div class="support-item yes">Google</div>
+      <div class="support-item yes">Apple ID</div>
+      <div class="support-item yes">Microsoft</div>
+      <div class="support-item yes">Amazon</div>
+      <div class="support-item yes">PayPal</div>
+      <div class="support-item yes">eBay</div>
+      <div class="support-item yes">GitHub</div>
+      <div class="support-item yes">X (Twitter)</div>
+      <div class="support-item yes">TikTok</div>
+      <div class="support-item yes">Adobe</div>
+      <div class="support-item yes">Best Buy</div>
+      <div class="support-item yes">Shopify</div>
+      <div class="support-item partial">Swedbank · på väg</div>
+      <div class="support-item partial">Nordea · på väg</div>
+      <div class="support-item partial">Klarna · på väg</div>
+    </div>
+
+    <h2><span class="section-num">05</span>Hur kommer du igång?</h2>
+    <ul>
+      <li><strong>Google:</strong> gå till <em>myaccount.google.com → Security → Passkeys</em>. Klicka "Create a passkey". Använd Face ID/Touch ID/PIN för att bekräfta.</li>
+      <li><strong>Apple:</strong> nästa gång du loggar in på en sajt som stöder det får du frågan "Save passkey?", säg ja. Synkas via iCloud Keychain mellan dina Apple-enheter.</li>
+      <li><strong>Microsoft:</strong> gå till <em>account.microsoft.com → Security</em>. Skapa passkey, välj autentiseringssätt.</li>
+      <li><strong>Bitwarden:</strong> sedan 2024 kan Bitwarden vara passkey-leverantör på alla dina enheter. Bra om du vill ha cross-platform synk (Windows ↔ iPhone).</li>
+    </ul>
+
+    <h2><span class="section-num">06</span>"Vad om jag tappar telefonen?"</h2>
+    <p>Bra fråga. Två sätt det löses på:</p>
+    <ul>
+      <li><strong>Synkade passkeys</strong> (vanligaste typen): din passkey finns inte bara på telefonen utan på alla dina enheter via iCloud Keychain / Google Password Manager / Bitwarden. Tappar du telefonen kommer du åt passkeyen från datorn.</li>
+      <li><strong>Enhets-bundna passkeys</strong>: vissa sajter låter dig registrera flera passkeys (t.ex. telefon + laptop + USB-nyckel). Tappar du en finns de andra kvar.</li>
+    </ul>
+    <p>Och om du tappar <em>alla</em> dina enheter samtidigt: du har fortfarande ditt vanliga konto-återställning (recovery email, backup codes från lektion 8).</p>
+
+    <h2><span class="section-num">07</span>Tar passkeys över? När?</h2>
+    <p>Förmodligen ja, men gradvis. FIDO Alliance (som bygger standarden) räknar med att passkeys är default-inloggning hos stora sajter runt 2027-2028. Lösenord försvinner inte över en natt, men de blir mer och mer som faxar: existerar, men för folk som "inte fixat passkey än".</p>
+
+    <div class="warn">
+      <strong>Min praktiska rekommendation 2026:</strong> aktivera passkey på Google, Apple ID, Microsoft, och GitHub om du har det. Sätt 2FA-app som backup. Behåll lösenordshanterare för allt som inte stöder passkeys än.
+    </div>
+
+  </div>
+</article>
+
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">Passkeys är konsument-rebranding av <strong>WebAuthn</strong> + <strong>FIDO2 CTAP2</strong>: protokoll för publik-nyckel-autentisering på webben. Tekniskt: discoverable credentials med multi-device synk, byggt på samma origin-binding som gör hardware security keys phishing-resistenta.</p>
+
+    <h2><span class="section-num">01</span>Komponenterna</h2>
+    <ul>
+      <li><strong>WebAuthn</strong> (W3C Recommendation, mars 2019): browser-API för publik-nyckel-autentisering. Exponerar <code>navigator.credentials.create()</code> och <code>navigator.credentials.get()</code>.</li>
+      <li><strong>CTAP2</strong> (Client-to-Authenticator Protocol): låter browsern prata med externa autentikatorer (USB, NFC, BLE).</li>
+      <li><strong>FIDO2:</strong> paraplyterm för WebAuthn + CTAP2 + tillhörande spec.</li>
+      <li><strong>Passkey:</strong> branding för en specifik subset av FIDO2, <em>discoverable</em> (kan användas utan användarnamn först) och oftast <em>multi-device</em> (synkad mellan användarens enheter).</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Registreringsflödet</h2>
+    <div class="callout code">
+      1. Site → Browser: credentials.create({user, rp, challenge})<br>
+      2. Browser → Authenticator (Secure Enclave / TPM): genererar keypair, binder till rp.id<br>
+      3. Authenticator: lokalt user-verification (biometric / PIN)<br>
+      4. Authenticator → Browser: { publicKey, credentialId, attestation }<br>
+      5. Browser → Site: skickar publicKey och credentialId<br>
+      6. Site sparar: { user_id, credentialId, publicKey }
+    </div>
+    <p>Den privata nyckeln genereras inuti enhetens säkra hårdvara (Secure Enclave på Apple, StrongBox/TEE på Android, TPM på Windows) och <em>extraheras aldrig</em>, alla signaturoperationer sker inuti säkerhets-chippet.</p>
+
+    <h2><span class="section-num">03</span>Authentication flow &amp; origin binding</h2>
+    <p>Vid inloggning skickar sajten en slumpmässig <em>challenge</em>. Browsern berikar med <code>origin</code> (protocol + hostname + port) och <code>type</code> (webauthn.get) och skickar till authenticator. Authenticator skapar:</p>
+    <div class="callout code">
+      authData = rpIdHash || flags || signCount || (clientDataJSON.hashed)<br>
+      signature = sign(privateKey, authData)
+    </div>
+    <p><code>rpIdHash</code> är hashen av sajtens domän, så signaturen är <em>specifik för origin</em>. En phishing-sajt på annan domän kan inte få authenticator att signera för rätt domän, även om användaren själv tillåter det.</p>
+    <p>Det här är kärnan i phishing-resistens: nyckeln <em>vet</em> vilken sajt den registrerats för och vägrar att signera för andra. Implementerat i hårdvara, inte mjukvara, kan inte bypassas av kompromissad browser.</p>
+
+    <h2><span class="section-num">04</span>Device-bound vs synced passkeys</h2>
+    <ul>
+      <li><strong>Device-bound (också kallad <em>non-portable</em>):</strong> nyckeln existerar bara på en specifik enhet (typiskt hardware tokens som YubiKey). Maximal säkerhet, om enheten tappas, är det förlorat (registrera flera).</li>
+      <li><strong>Synced passkeys:</strong> nyckeln är kapslad i en E2E-krypterad keychain (iCloud Keychain, Google Password Manager, Bitwarden) och tillgänglig på alla användarens enheter. Bättre UX, marginellt mindre säkert (men fortfarande mycket mer än lösenord).</li>
+    </ul>
+    <p>Vissa relying parties tillåter bara device-bound passkeys för hög-värde-konton (finans, statligt). Discoverable credentials har en <em>residentKey</em>-flagga som indikerar om credentialen är synkbar.</p>
+
+    <h2><span class="section-num">05</span>Attestation</h2>
+    <p>Vid registrering kan authenticator skicka med <strong>attestation</strong>: ett certifikat som bevisar vilken modell av authenticator det är. Sajter kan välja att bara acceptera vissa modeller (FIPS-certifierade, hardware-bound, specifik tillverkare).</p>
+    <p>Synced passkeys (Apple/Google) använder typiskt <em>none</em>-attestation eller självsignerat, för att skydda användarens integritet (annars skulle sajter kunna spåra användare mellan konton via attestation-cert).</p>
+
+    <h2><span class="section-num">06</span>Recovery &amp; account linking</h2>
+    <p>Den största praktiska utmaningen är inte säkerhet, utan recovery. Om alla användarens enheter försvinner samtidigt och de inte har backup-mekanism:</p>
+    <ul>
+      <li><strong>Synced passkeys räddar 95 % av fallen</strong>: så länge användaren har sitt iCloud/Google-konto är passkeyn återställbar.</li>
+      <li><strong>Email + 2FA fallback</strong> är fortfarande standard i de flesta implementationer. Detta är en survival-vektor som behåller en del av phishing-risken.</li>
+      <li><strong>Verifierade kontakter / family recovery</strong> kommer som standard 2026+ för att eliminera fallback-lösenord.</li>
+    </ul>
+
+    <h2><span class="section-num">07</span>Vad krävs på sajt-sidan</h2>
+    <p>Implementera passkey-support är en kvällsuppgift för en backend-utvecklare med modernt språk:</p>
+    <ul>
+      <li><strong>SimpleWebAuthn</strong> (Node.js): mest använd JS-implementation.</li>
+      <li><strong>WebAuthn4J</strong> (Java), <strong>py_webauthn</strong> (Python), <strong>fido2-net-lib</strong> (.NET).</li>
+      <li><strong>Auth0, Clerk, Stytch, Hanko</strong>: managed auth-leverantörer som hanterar det åt dig.</li>
+    </ul>
+    <p>Datalagring per användare: array av credentials, varje med <code>{credentialId, publicKey, signCount, transports}</code>. Ingen "lösenordshash"-tabell, för det finns ingenting hemligt på sajt-sidan.</p>
+
+    <h2><span class="section-num">08</span>Vad kommer härnäst</h2>
+    <ul>
+      <li><strong>Cross-platform cred portability:</strong> Apple ↔ Google passkey-export 2025+. Reducerar lock-in.</li>
+      <li><strong>Hybrid transport over BLE:</strong> logga in på datorn med passkey som finns på telefonen, via QR + BLE. Funkar redan idag.</li>
+      <li><strong>Conditional UI:</strong> autofyll-stil prompts som inte avbryter användarens flöde. Spridning under 2025-2026.</li>
+      <li><strong>FIDO Alliance Levels:</strong> standardiserad bedömning av authenticator-säkerhet (L1/L2/L3), relying parties kan välja minimum-nivå.</li>
+    </ul>
+
+    <p>Den största förändringen är inte teknisk utan kulturell: passkeys är förmodligen den första autentiserings-teknik som är <em>både</em> säkrare och enklare än vad den ersätter. Lösenord var en kompromiss mellan säkerhet och UX. Passkeys behöver inte kompromissa, vilket är varför adoptionen går snabbare än vad kryptografi-projekt normalt gör.</p>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; sista tre frågorna</h2>
+    <div id="quiz"></div>
+
+    <div class="complete-block locked" id="complete-block">
+      <h3>Klart med <em>akademin?</em></h3>
+      <p id="complete-msg">Svara på frågorna ovan för att avsluta sista lektionen och se din slutsumma.</p>
+      <a class="btn" id="finish-btn" href="/akademi">
+        Till akademin
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+const Auth = window.SakerkollAuth;
+
+// Override the default next-block behavior: this is the last lesson.
+// We use the standard quiz builder but the "next-block" doesn't exist —
+// instead we have complete-block that activates on quiz finish.
+const questions = [
+  {
+    q: 'Vad sparas på sajt-sidan när du har en passkey för t.ex. Google?',
+    opts: [
+      { t: 'En hash av ditt lösenord, som vanligt.', ok: false, why: 'Det finns inget lösenord med passkeys. Hela poängen — inget hemligt på sajt-sidan.' },
+      { t: 'Den publika halvan av ditt nyckelpar. Den privata stannar för alltid på din enhet.', ok: true, why: 'Just det. Sajten har bara den publika nyckeln (oanvändbar för en angripare). Privata nyckeln genereras i din enhets säkerhetshårdvara och extraheras aldrig.' },
+      { t: 'Båda nycklarna, krypterade.', ok: false, why: 'Privat nyckel lämnar aldrig din enhet. Det är inte krypterad transport — den existerar bara där.' },
+      { t: 'Ingenting — sajten litar bara på din enhet.', ok: false, why: 'Sajten behöver publika nyckeln för att kunna verifiera dina signaturer. Annars vet den inte att det är du som signerade.' },
+    ]
+  },
+  {
+    q: 'Varför är passkeys phishing-immuna även om användaren själv "går på" en falsk sajt?',
+    opts: [
+      { t: 'För att passkeys är så långa att de inte kan kopieras.', ok: false, why: 'Längd är inte mekanismen.' },
+      { t: 'För att webbläsaren känner igen kända phishing-sajter och varnar.', ok: false, why: 'Det är en separat skyddslager. Inte vad som gör passkeys phishing-immuna.' },
+      { t: 'För att den privata nyckeln är bunden till sajtens exakta domän — den vägrar signera för annan domän även om användaren tillåter det.', ok: true, why: 'Just det. Origin binding sker i enhetens säkerhetshårdvara, inte i mjukvaran. Phishing-sajt = ny domän = enheten har ingen passkey för den = inget att signera med.' },
+      { t: 'För att passkeys inte fungerar utan internet.', ok: false, why: 'De fungerar lika bra för phishing-sajter som har internet — men de fungerar bara mot rätt domän.' },
+    ]
+  },
+  {
+    q: 'Du har skapat en passkey för din Google-konto på din iPhone. Du köper en ny laptop. Hur loggar du in på Google på laptopen?',
+    opts: [
+      { t: 'Du kan inte — du måste skapa en till passkey på laptopen.', ok: false, why: 'Det är ett alternativ men inte enda. Synkade passkeys räcker oftast.' },
+      { t: 'Passkeyn synkas via iCloud Keychain till alla dina Apple-enheter automatiskt; för icke-Apple-enheter kan du logga in via QR-kod + BLE genom din telefon.', ok: true, why: 'Just det. Synkade passkeys distribueras till alla dina enheter i samma ekosystem. För cross-platform: QR-kod-flowet (Hybrid Transport) använder din telefon för att bekräfta inloggning på datorn.' },
+      { t: 'Du återanvänder lösenordet du hade förut.', ok: false, why: 'Vissa sajter behåller lösenord som backup, men det är inte hur passkeys är designade att fungera.' },
+      { t: 'Du behöver Apples support för att överföra.', ok: false, why: 'Synkning är automatisk. Apple support behövs inte.' },
+    ]
+  }
+];
+
+const quizDiv = document.getElementById('quiz');
+const completeBlock = document.getElementById('complete-block');
+const completeMsg = document.getElementById('complete-msg');
+let answered = 0;
+let correct = 0;
+
+const letters = ['A', 'B', 'C', 'D'];
+
+questions.forEach((qData, qi) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'q';
+
+  const qText = document.createElement('p');
+  qText.className = 'q-text';
+  qText.innerHTML = (qi + 1) + '. ' + qData.q;
+  wrap.appendChild(qText);
+
+  const opts = document.createElement('div');
+  opts.className = 'q-opts';
+  const explain = document.createElement('div');
+  explain.className = 'q-explain';
+
+  qData.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'q-opt';
+    btn.innerHTML = '<span class="letter">' + letters[oi] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', () => {
+      if (wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      Array.from(opts.children).forEach(c => c.classList.add('disabled'));
+      btn.classList.add(opt.ok ? 'right' : 'wrong');
+      if (opt.ok) correct++;
+      if (!opt.ok) {
+        const ci = qData.opts.findIndex(o => o.ok);
+        if (ci >= 0) opts.children[ci].classList.add('right');
+      }
+      explain.innerHTML = '<strong>' + (opt.ok ? 'Rätt.' : 'Inte riktigt.') + '</strong> ' + opt.why;
+      explain.classList.add('show');
+      answered++;
+      if (answered === questions.length) {
+        completeBlock.classList.remove('locked');
+        const total = Auth && Auth.isLoggedIn() ? (Object.keys(Auth.get().lessons || {}).length + 1) : 9;
+        completeMsg.innerHTML = 'Du klarade ' + correct + ' av ' + questions.length + ' frågor i sista lektionen — och har gått igenom alla nio. Du är nu klar med <em>Säkerkolls akademi</em>. Förmodligen vet du nu mer om lösenord än 99 % av personer omkring dig.';
+        if (Auth && Auth.isLoggedIn()) {
+          Auth.markLessonComplete('9');
+        }
+      }
+    });
+    opts.appendChild(btn);
+  });
+
+  wrap.appendChild(opts);
+  wrap.appendChild(explain);
+  quizDiv.appendChild(wrap);
+});
+
+// Pre-check: if already complete, show unlocked state
+if (Auth && Auth.isLessonComplete('9')) {
+  completeBlock.classList.remove('locked');
+  completeMsg.innerHTML = 'Du har redan klarat alla nio lektioner. Lika bra att repetera då och då — det här är saker som mutterar dig om du inte håller dem fräscha.';
+}
+
+SakerkollLesson.init({
+  lessonId: '9',
+});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

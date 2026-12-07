@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 08 | 2FA & MFA | Säkerkoll Akademi</title>
+<meta name="description" content="Varför ett lösenord aldrig räcker, och vilken typ av andra-faktor du faktiskt ska använda. SMS, app, eller fysisk nyckel?">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.matrix {
+  margin: 26px 0;
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+}
+.matrix table {
+  width: 100%; border-collapse: collapse;
+  font-family: var(--sans);
+  background: var(--paper);
+}
+.matrix th, .matrix td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  text-align: center;
+  font-size: 0.92rem;
+}
+.matrix th {
+  background: var(--bg-alt);
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-mute); font-weight: 500;
+}
+.matrix th.attack { text-align: left; min-width: 180px; }
+.matrix td.attack {
+  text-align: left;
+  font-family: var(--serif); font-style: italic;
+  font-size: 1rem; color: var(--ink);
+  background: var(--bg);
+}
+.matrix .mark {
+  font-family: var(--mono); font-size: 1.1rem;
+  font-weight: 500;
+}
+.matrix .ok { color: var(--safe-deep); }
+.matrix .partial { color: var(--warn); }
+.matrix .bad { color: var(--danger); }
+.matrix tr:last-child td { border-bottom: none; }
+.matrix td:last-child, .matrix th:last-child { border-right: none; }
+
+.totp-demo {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 28px 30px;
+  margin: 30px 0;
+  position: relative;
+}
+.totp-demo::before {
+  content: 'simulerad TOTP-kod';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft); padding: 0 10px;
+}
+.totp-display {
+  font-family: var(--mono);
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  text-align: center;
+  padding: 22px 0 12px;
+}
+.totp-bar {
+  height: 4px;
+  background: var(--bg-alt);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.totp-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 100%;
+  transition: width 1s linear;
+}
+.totp-note {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.08em; color: var(--ink-mute);
+  text-align: center;
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå III</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 08</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 08 · försvaret</span>
+    <h1 style="margin-top:18px;"><em>2FA</em> &amp; MFA, vad, varför, hur.</h1>
+    <p class="sub">Lösenord läcker. 2FA gör läckan oanvändbar för anfallaren, för även med ditt lösenord kommer hen inte in utan en andra faktor som finns på din enhet. Men inte all 2FA är jämställd.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">2FA betyder att du behöver två saker för att logga in: <em>något du vet</em> (lösenordet) plus <em>något du har</em> (telefonen, en fysisk nyckel). Tappar du lösenordet är det inte slut, det andra steget skyddar dig.</p>
+
+    <h2><span class="section-num">01</span>Varför 2FA är så viktigt</h2>
+    <p>Anta att ditt Spotify-lösenord läckte 2018. En credential stuffing-bot testar det idag mot 1000 sajter. Med 2FA aktiverat: även när botten skriver in rätt lösenord får den prompten <em>"verifiera med koden i din app"</em>, som finns på din telefon, inte botens. Attacken stoppas.</p>
+    <p>Microsoft rapporterar att <strong>2FA blockerar 99,9 % av automatiserade account-takeover-attacker</strong>. Det är inte ett perfekt skydd (mer om det nedan), men det är den största procentuella förbättringen ett enskilt steg kan ge dig.</p>
+
+    <h2><span class="section-num">02</span>De fyra vanligaste typerna</h2>
+    <ul>
+      <li><strong>SMS-kod:</strong> sajten skickar SMS med 6-siffrig kod. Mest använt, sämst säkerhet.</li>
+      <li><strong>Authenticator-app (TOTP):</strong> en app (Google Authenticator, Authy, Bitwarden, 1Password) genererar en 6-siffrig kod som ändras var 30:e sekund. Bra balans.</li>
+      <li><strong>Push-notis:</strong> sajten skickar en notis till en app du redan loggat in på, du trycker "godkänn". Enklast i vardagen.</li>
+      <li><strong>Fysisk säkerhetsnyckel (YubiKey, FIDO2):</strong> en USB-pinne du har på nyckelringen. Du sätter i den eller håller den mot telefonen. Mest säkert.</li>
+    </ul>
+    <p>I Sverige tillkommer <strong>BankID</strong>: som faktiskt är en form av 2FA (något du vet: PIN, något du har: telefonen med BankID-app). Ett bra system, men har sina egna problem (vishing-bedrägerier, se lektion 5).</p>
+
+    <h2><span class="section-num">03</span>Vilken är säkrast?</h2>
+    <p>Inte all 2FA är lika. Den här tabellen visar vilken typ som stoppar vilken typ av attack.</p>
+
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th class="attack">Attack ↓ &nbsp;/&nbsp; 2FA-typ →</th>
+            <th>SMS</th>
+            <th>App (TOTP)</th>
+            <th>Push-notis</th>
+            <th>FIDO2-nyckel</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="attack">Bara lösenord läcker</td>
+            <td><span class="mark ok">✓</span></td>
+            <td><span class="mark ok">✓</span></td>
+            <td><span class="mark ok">✓</span></td>
+            <td><span class="mark ok">✓</span></td>
+          </tr>
+          <tr>
+            <td class="attack">Phishing (klassisk)</td>
+            <td><span class="mark partial">~</span></td>
+            <td><span class="mark partial">~</span></td>
+            <td><span class="mark partial">~</span></td>
+            <td><span class="mark ok">✓</span></td>
+          </tr>
+          <tr>
+            <td class="attack">Phishing med AiTM-proxy</td>
+            <td><span class="mark bad">✗</span></td>
+            <td><span class="mark bad">✗</span></td>
+            <td><span class="mark bad">✗</span></td>
+            <td><span class="mark ok">✓</span></td>
+          </tr>
+          <tr>
+            <td class="attack">SIM-swap (porting)</td>
+            <td><span class="mark bad">✗</span></td>
+            <td><span class="mark ok">✓</span></td>
+            <td><span class="mark ok">✓</span></td>
+            <td><span class="mark ok">✓</span></td>
+          </tr>
+          <tr>
+            <td class="attack">Push-fatigue (spam av prompts)</td>
+            <td><span class="mark ok">n/a</span></td>
+            <td><span class="mark ok">✓</span></td>
+            <td><span class="mark bad">✗</span></td>
+            <td><span class="mark ok">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.84rem; color:var(--ink-mute); margin-top:-8px;">✓ skyddar &nbsp;·&nbsp; ~ partiellt &nbsp;·&nbsp; ✗ skyddar inte</p>
+
+    <h2><span class="section-num">04</span>Se en TOTP-kod genereras</h2>
+    <p>Här är en simulerad authenticator-kod. Den uppdateras var 30:e sekund, exakt som en riktig.</p>
+
+    <div class="totp-demo">
+      <div class="totp-display" id="totp-display">—, — —, —</div>
+      <div class="totp-bar">
+        <div class="totp-bar-fill" id="totp-fill"></div>
+      </div>
+      <div class="totp-note">Uppdateras var 30:e sekund · genererad lokalt i din webbläsare</div>
+    </div>
+
+    <p>I en riktig authenticator-app finns en hemlig nyckel som delas med sajten när du sätter upp 2FA (oftast genom en QR-kod). Både din app och sajten räknar samtidigt ut samma kod baserat på den hemliga nyckeln + aktuell tid. Koderna matchar i 30 sekunder, sedan rullar de.</p>
+
+    <h2><span class="section-num">05</span>Praktiskt, vad ska du göra?</h2>
+    <ul>
+      <li><strong>Aktivera 2FA på dessa, i ordning:</strong>
+        <ol style="padding-left: 20px;">
+          <li>Din primära mejladress</li>
+          <li>Banken (har du redan via BankID)</li>
+          <li>Lösenordshanterare</li>
+          <li>Sociala medier (Instagram, Facebook, X, TikTok)</li>
+          <li>Allt annat med pengar eller känsliga data</li>
+        </ol>
+      </li>
+      <li><strong>Använd app eller fysisk nyckel, inte SMS.</strong> SMS är fortfarande bättre än inget, men är sårbart för SIM-swap.</li>
+      <li><strong>Spara dina backup-koder.</strong> De flesta sajter ger dig 6-10 engångskoder när du aktiverar 2FA. Skriv ner eller spara i lösenordshanteraren.</li>
+      <li><strong>Funderar du på en FIDO2-nyckel?</strong> En YubiKey kostar ~400 kr och är värt det om du har mejl eller jobb-konton med högt värde. Köp två, en backup.</li>
+    </ul>
+
+    <div class="warn">
+      <strong>Om någon ringer och ber om din 2FA-kod:</strong> det är phishing. Alltid. Banker, support, ingen seriös aktör ringer och frågar efter koder. Se lektion 5.
+    </div>
+
+  </div>
+</article>
+
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">"2FA" är en familj av tekniker med radikalt olika garantier. TOTP (RFC 6238) skyddar mot offline-attacker men inte AiTM. WebAuthn (W3C, FIDO Alliance) skyddar mot AiTM genom origin binding. Skillnaden i hotmotstånd är två storleksordningar.</p>
+
+    <h2><span class="section-num">01</span>Faktor-kategorier</h2>
+    <ul>
+      <li><strong>Knowledge:</strong> lösenord, PIN, säkerhetsfrågor.</li>
+      <li><strong>Possession:</strong> telefon (TOTP/SMS), hardware token (YubiKey), smart card.</li>
+      <li><strong>Inherence:</strong> fingeravtryck, ansikte, röst. Biometri.</li>
+    </ul>
+    <p>"True MFA" kräver minst två kategorier. Två lösenord = inte MFA. Lösenord + TOTP = MFA (knowledge + possession). Lösenord + fingeravtryck = MFA (knowledge + inherence).</p>
+
+    <h2><span class="section-num">02</span>TOTP, RFC 6238</h2>
+    <p>HMAC-baserad one-time password. När du sätter upp 2FA delar sajten en hemlig nyckel (ofta ~160 bitar, base32-kodad i QR-koden). Klienten beräknar:</p>
+    <div class="callout code">
+      counter = floor(unix_time / 30)<br>
+      hmac = HMAC-SHA1(secret, counter)<br>
+      truncated = ta sista 4 byte av hmac, modulo 10⁶<br>
+      kod = truncated, padda med ledande nollor till 6 siffror
+    </div>
+    <p>Sajten gör samma beräkning. Matchar koderna är det giltigt. <em>Time skew</em>: sajten accepterar normalt ±1 fönster (30 s) för klockors drift.</p>
+    <p>Säkerhet: <strong>offline brute force är inte möjlig</strong>: utan secret kan en angripare inte räkna ut framtida koder. <strong>Live phishing är möjlig</strong>: om användaren skriver in koden på en proxy-sida har anfallaren 30 sekunder att använda den mot äkta sajt.</p>
+
+    <h2><span class="section-num">03</span>SMS, varför det är dåligt</h2>
+    <p>SMS-baserad 2FA har två fundamentala problem:</p>
+    <ul>
+      <li><strong>SIM-swap:</strong> anfallaren social-engineerar telekomoperatören att porta ditt nummer till deras SIM-kort. Tar 30 minuter. Sedan får anfallaren alla dina SMS, inklusive 2FA-koder. Svenska operatörer 2023-2024: ungefär 1-2 incidenter per dag rapporterade.</li>
+      <li><strong>SS7-attacker:</strong> mobil-nätets SS7-protokoll har strukturella sårbarheter. En anfallare med tillgång (statliga aktörer, kriminella med köpt SS7-tillgång) kan avlyssna SMS utan SIM-swap.</li>
+    </ul>
+    <p>NIST tog officiellt bort SMS-OTP som "rekommenderat" i SP 800-63B (2017). Det är fortfarande "tillåtet", och fortfarande mycket bättre än ingen 2FA, men det är inte rekommenderad praxis.</p>
+
+    <h2><span class="section-num">04</span>WebAuthn / FIDO2, phishing-resistens via origin binding</h2>
+    <p>Webbsidans <em>origin</em> (protocol + host + port) bakas in i utmaningen som signeras av nyckeln. En FIDO2-nyckel som registrerats för <code>https://google.com</code> producerar bara giltiga signaturer för utmaningar med den exakta origin. En phishing-sajt på <code>google-secure.com</code> får inte ut något användbart, även om användaren <em>själv</em> trycker på nyckeln.</p>
+    <p>Detta är hela skillnaden: TOTP och SMS skyddar mot <em>offline</em> attacker (cred stuffing, brute force på lösenord). FIDO2 skyddar dessutom mot <em>online phishing</em>.</p>
+    <p>Hardware-implementationer: YubiKey, Google Titan, SoloKey (open hardware), Apple's Secure Enclave (passkeys, se lektion 9).</p>
+
+    <h2><span class="section-num">05</span>Push-fatigue (MFA bombing)</h2>
+    <p>Push-notis-baserad 2FA är bekvämt, användaren godkänner med en knapptryckning. Sårbarheten är just den bekvämligheten:</p>
+    <ul>
+      <li>Anfallaren har ditt lösenord (från läcka)</li>
+      <li>Anfallaren triggar inloggning. Sajten skickar push-notis.</li>
+      <li>Anfallaren upprepar. 10 gånger, 50 gånger, kontinuerligt i timmar.</li>
+      <li>Användaren tröttnar och godkänner, bara för att stoppa notiserna.</li>
+    </ul>
+    <p>Mest känd: <strong>Uber 2022</strong>. En anställd hos Uber accepterade en push-notis efter 1 timmes spammning. Anfallaren fick AWS-tillgång, GCP-tillgång, Slack-tillgång. Hela företaget komprometterades.</p>
+    <p>Försvar: <strong>number matching</strong> (visa en siffra som måste skrivas in i appen) eller <strong>context</strong> (visa "logga in från Bryssel?" med plats/enhet). Microsoft Authenticator default 2023+.</p>
+
+    <h2><span class="section-num">06</span>Recovery codes</h2>
+    <p>Backup-koder genereras vid 2FA-setup, typiskt 6-10 engångskoder. De ÄR alternativa lösenord. Anfallare som får dem kringgår all 2FA. Lagra som:</p>
+    <ul>
+      <li>I lösenordshanteraren (samma valv som lösenordet, men separat post).</li>
+      <li>I papperskuvert i hemmet eller bankfack.</li>
+      <li><em>Inte</em> i ren textfil på desktop, mejl, eller cloud-storage utan E2E.</li>
+    </ul>
+
+    <h2><span class="section-num">07</span>BankID, svensk specifik</h2>
+    <p>BankID är en form av MFA (PIN + telefon med privatnyckel + biometri). Tekniskt bygger det på asymmetrisk kryptografi och är robust mot remote-attacker. Sårbarheten är <strong>användarens beslut att signera</strong>: vishing-bedragare övertalar användaren att klicka "Identifiering" eller "Underskrift" tror dem att det stoppar en attack, när det i själva verket är attacken. Se lektion 5.</p>
+    <p>Strukturellt: BankID ger ingen visuell information om <em>vad</em> som signeras i många implementationer (bara "Identifiering" eller "Underskrift"). Det är användbarhets-vs-säkerhet-trade-off som har kostat svenska konsumenter ~1,2 miljarder kr 2023 enligt Polisens statistik.</p>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp">lektion 08 · klarad ✓</span>
+        <span class="small">Sista lektionen, nivå III</span>
+        <h3>Lektion 09 &mdash; <em>Passkeys</em> &amp; framtiden utan lösenord</h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">Lösenordens efterträdare, vad de är, hur de fungerar, och var de redan finns.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Sista lektionen
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+// Simulerad TOTP-display
+const totpDisplay = document.getElementById('totp-display');
+const totpFill = document.getElementById('totp-fill');
+
+function updateTotp() {
+  const now = Math.floor(Date.now() / 1000);
+  const period = 30;
+  const remaining = period - (now % period);
+  // Deterministisk pseudokod baserad på counter — bara för visualisering
+  const counter = Math.floor(now / period);
+  const seed = (counter * 2654435761) >>> 0;
+  const code = (seed % 1000000).toString().padStart(6, '0');
+  totpDisplay.textContent = code.slice(0, 3) + '  ' + code.slice(3);
+  totpFill.style.width = ((remaining / period) * 100) + '%';
+}
+updateTotp();
+setInterval(updateTotp, 1000);
+
+SakerkollLesson.init({
+  lessonId: '8',
+  nextHref: '/akademi/lektion-9',
+  questions: [
+    {
+      q: 'Vilken typ av 2FA stoppar phishing-attacker som använder en realtidsproxy (AiTM)?',
+      opts: [
+        { t: 'SMS-kod.', ok: false, why: 'En AiTM-sajt vidarebefordrar koden till äkta sajt i realtid. Stoppar inte.' },
+        { t: 'Authenticator-app (TOTP).', ok: false, why: 'Samma problem — koden funkar på äkta sajt i 30 sek, så anfallaren plockar den och loggar in.' },
+        { t: 'Push-notis ("godkänn").', ok: false, why: 'Den autentiserar dig mot äkta sajt — men anfallaren sitter mellan och tar sessionen.' },
+        { t: 'FIDO2-säkerhetsnyckel (YubiKey eller motsv.).', ok: true, why: 'Just det. FIDO2-nycklar binder signaturen till exakt domän. Anfallarens proxy får ingen giltig signatur för sin egen domän.' },
+      ]
+    },
+    {
+      q: 'Du får en ström av push-notiser "godkänn inloggning?" som inte slutar i 30 minuter. Vad har troligen hänt?',
+      opts: [
+        { t: 'En bugg i appen.', ok: false, why: 'Möjligt men osannolikt mönster.' },
+        { t: 'Någon har ditt lösenord och kör push-fatigue mot dig — hoppas du tröttnar och trycker godkänn.', ok: true, why: 'Just det. Klassisk MFA-bombing. Tryck <em>aldrig</em> godkänn. Byt lösenord omedelbart, kolla aktiva sessioner.' },
+        { t: 'Sajten är hackad.', ok: false, why: 'Sajten skickar bara notiser när någon försöker logga in — så det är inloggningsförsök.' },
+        { t: 'Dina inställningar har återställts.', ok: false, why: 'Skulle inte trigga push-notiser.' },
+      ]
+    },
+    {
+      q: 'Du sätter upp 2FA på ditt mejl och får 8 "backup-koder" att skriva ner. Hur ska du lagra dem?',
+      opts: [
+        { t: 'I en textfil på skrivbordet, döpt till "backup koder.txt".', ok: false, why: 'Bara om du vill att alla med tillgång till din dator också ska ha full access. Backup-koder är alternativa lösenord — behandla som sådana.' },
+        { t: 'Skicka dem till dig själv via mejl.', ok: false, why: 'Då finns de i samma inkorg vars 2FA de skulle skydda. Cirkulär logik.' },
+        { t: 'I din lösenordshanterare som en separat post, eller på papper i ett säkert ställe.', ok: true, why: 'Just det. Antingen krypterat i lösenordshanteraren eller fysiskt utom räckhåll. Inte i klartext på enheter som annars kan komprometteras.' },
+        { t: 'I kommentarsfältet på din Spotify-profil.', ok: false, why: 'Hoppas det här bara är ett skämt-alternativ.' },
+      ]
+    }
+  ]
+});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

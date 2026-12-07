@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 07 | Lösenordshanterare | Säkerkoll Akademi</title>
+<meta name="description" content="Verktyget som gör unika starka lösenord praktiskt möjligt. Vad en lösenordshanterare är, hur den fungerar tekniskt, och vilken du bör välja.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.recos {
+  margin: 24px 0;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.reco {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 24px 26px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: center;
+}
+.reco-mark {
+  width: 48px; height: 48px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--serif); font-style: italic; font-size: 1.4rem;
+  color: var(--ink);
+}
+.reco-info { display: flex; flex-direction: column; gap: 6px; }
+.reco-info .name {
+  font-family: var(--serif); font-style: italic; font-size: 1.25rem;
+  color: var(--ink);
+}
+.reco-info .tagline { font-size: 0.95rem; color: var(--ink-soft); }
+.reco-info .meta {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.1em; color: var(--ink-mute);
+  margin-top: 4px;
+}
+.reco-cta {
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none;
+  padding: 10px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+.reco-cta:hover { background: var(--ink); color: var(--paper); }
+.reco.primary {
+  background: rgba(78, 122, 94, 0.04);
+  border-color: var(--safe);
+}
+.reco.primary .reco-mark { border-color: var(--safe); color: var(--safe-deep); }
+.reco.primary .reco-cta { border-color: var(--safe-deep); color: var(--safe-deep); }
+.reco.primary .reco-cta:hover { background: var(--safe-deep); color: var(--paper); }
+
+.reco-stamp {
+  position: relative;
+  font-family: var(--mono); font-size: 0.6rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--safe-deep);
+  border: 1px dashed var(--safe);
+  padding: 3px 7px;
+  background: rgba(78, 122, 94, 0.05);
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.aff-disclosure {
+  margin-top: 18px;
+  font-size: 0.82rem;
+  color: var(--ink-mute);
+  font-style: italic;
+}
+
+/* Generator */
+.gen {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 28px 30px;
+  margin: 30px 0;
+  position: relative;
+}
+.gen::before {
+  content: 'lösenord-generator';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft); padding: 0 10px;
+}
+.gen-output {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 22px 24px;
+  font-family: var(--mono);
+  font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+  letter-spacing: 0.04em;
+  word-break: break-all;
+  border-radius: 2px;
+  position: relative;
+  min-height: 60px;
+  margin-bottom: 18px;
+}
+.gen-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.gen-field { display: flex; flex-direction: column; gap: 6px; }
+.gen-field label {
+  font-family: var(--mono); font-size: 0.68rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute);
+}
+.gen-field .range-row { display: flex; gap: 12px; align-items: center; }
+.gen-field input[type=range] { flex: 1; }
+.gen-field .v {
+  font-family: var(--mono); font-size: 1rem;
+  color: var(--ink); min-width: 32px; text-align: right;
+}
+.gen-checks {
+  display: flex; flex-wrap: wrap; gap: 18px; padding: 8px 0;
+}
+.gen-checks label {
+  display: inline-flex; gap: 8px; align-items: center;
+  font-size: 0.92rem; color: var(--ink); cursor: pointer;
+}
+.gen-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.gen-actions .btn { padding: 11px 22px; font-size: 0.88rem; }
+.gen-strength {
+  margin-top: 12px;
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.1em; color: var(--ink-mute);
+}
+.gen-strength strong { color: var(--safe-deep); font-weight: 500; }
+
+@media (max-width: 640px) {
+  .gen-controls { grid-template-columns: 1fr; }
+  .reco { grid-template-columns: 1fr; text-align: left; }
+  .reco-cta { justify-self: start; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå III</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 07</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 07 · försvaret</span>
+    <h1 style="margin-top:18px;"><em>Lösenordshanterare</em>, varför alla borde ha en.</h1>
+    <p class="sub">Du kan inte memorera 200 unika starka lösenord. Ingen kan. Lösenordshanterare löser det problemet, och är förmodligen den enskilda största säkerhetsförbättringen du kan göra i ditt online-liv.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">En lösenordshanterare är ett krypterat valv. Du har <em>ett</em> starkt huvudlösenord som du kommer ihåg. Det låser upp valvet, och valvet kommer ihåg alla andra. Detta är inte avancerat, det är fundamentalt. Och de flesta människor använder det fortfarande inte.</p>
+
+    <h2><span class="section-num">01</span>Hur en lösenordshanterare löser allt</h2>
+    <p>Tidigare lektioner har visat tre saker du måste göra:</p>
+    <ul>
+      <li>Långa lösenord (lektion 2)</li>
+      <li>Unika per sajt (lektion 6)</li>
+      <li>Inte återanvända efter läcka (lektion 3)</li>
+    </ul>
+    <p>Att göra alla tre samtidigt, manuellt, är omöjligt. Du har 50–200 konton. Du kan inte komma ihåg 200 olika 20-tecken-lösenord. Du kommer återanvända eller skriva ner.</p>
+    <p>Lösenordshanteraren <em>är</em> det skrivna stället. Krypterat, synkat mellan dina enheter, och med ett enda lösenord att komma ihåg (huvudlösenordet).</p>
+
+    <div class="callout safe">
+      Du går från att försöka memorera 200 hemligheter till att memorera 1. Resten är ett verktyg som har det åt dig.
+    </div>
+
+    <h2><span class="section-num">02</span>Vad du faktiskt får</h2>
+    <ul>
+      <li><strong>Auto-fyll på sajter:</strong> du klickar på inloggning, hanteraren fyller i. Snabbare än att skriva själv.</li>
+      <li><strong>Auto-generera vid registrering:</strong> ny sajt → hanteraren föreslår ett 20-tecken slumpmässigt lösenord. Du behöver aldrig hitta på ett.</li>
+      <li><strong>Skydd mot phishing:</strong> hanteraren fyller bara i på <em>rätt domän</em>. Om Bitwarden inte föreslår ditt sparade lösenord på "google-secure.com", då är det inte Google.</li>
+      <li><strong>Synk mellan enheter:</strong> samma valv på datorn, telefonen, surfplattan. Krypterad mellan dem.</li>
+      <li><strong>Säker delning:</strong> dela en specifik inloggning med familjen utan att skicka i klartext.</li>
+      <li><strong>Notiser om läckor:</strong> jämför dina sparade lösenord mot HIBP-läckor och varnar.</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>Vår rekommendation</h2>
+    <p>Det finns gott om bra alternativ. Här är de tre vi rekommenderar mest, i ordning.</p>
+
+    <div class="recos">
+
+      <div class="reco primary">
+        <div class="reco-mark">B</div>
+        <div class="reco-info">
+          <div class="name">Bitwarden</div>
+          <div class="tagline">Gratis-version täcker 95 % av användare. Open source. Granskat av oberoende säkerhetsbyrå. Synk mellan obegränsat antal enheter.</div>
+          <div class="meta">gratis · open source · audited 2023</div>
+          <span class="reco-stamp">vårt val</span>
+        </div>
+        <a class="reco-cta" href="https://bitwarden.com" target="_blank" rel="noopener">
+          till Bitwarden ↗
+        </a>
+      </div>
+
+      <div class="reco">
+        <div class="reco-mark">1</div>
+        <div class="reco-info">
+          <div class="name">1Password</div>
+          <div class="tagline">Mer polerat gränssnitt. Familjeplaner är bra. Inte gratis (~39 kr/mån). Closed source men välrenommerad.</div>
+          <div class="meta">betald · 39 kr/mån för familj</div>
+        </div>
+        <a class="reco-cta" href="https://1password.com" target="_blank" rel="noopener">
+          till 1Password ↗
+        </a>
+      </div>
+
+      <div class="reco">
+        <div class="reco-mark">P</div>
+        <div class="reco-info">
+          <div class="name">Proton Pass</div>
+          <div class="tagline">Från samma Schweiz-baserade företag som Proton Mail. Bra om du redan använder andra Proton-tjänster. Gratis-tier finns.</div>
+          <div class="meta">gratis tier · schweizisk integritet</div>
+        </div>
+        <a class="reco-cta" href="https://proton.me/pass" target="_blank" rel="noopener">
+          till Proton Pass ↗
+        </a>
+      </div>
+
+    </div>
+
+    <p class="aff-disclosure">Om vi någon gång lägger till affiliate-länkar (där säkerkoll får en liten ersättning om du registrerar dig via vår länk) kommer vi vara tydliga med vilka. För närvarande är dessa rena rekommendationer utan affiliate.</p>
+
+    <h2><span class="section-num">04</span>Vanliga frågor</h2>
+
+    <h3>"Är det inte farligare att lägga alla ägg i en korg?"</h3>
+    <p>Förstå frågan, men svaret är nej. Alternativet är inte "att lägga ägg i flera korgar", alternativet är <em>att inte ha ägg alls</em>, dvs att återanvända samma lösenord eller välja svaga. Och korgen (valvet) är extremt välbyggd: AES-256-kryptering, lokal kryptering innan synk, oberoende säkerhetsgranskningar.</p>
+
+    <h3>"Vad händer om jag tappar huvudlösenordet?"</h3>
+    <p>Då är valvet borta. Det finns inget sätt att återställa, för leverantören kan själv inte se vad som ligger i ditt valv. Skriv ner huvudlösenordet på papper och förvara säkert (kassaskåp, brandsäker box, någon du litar på). Detta är den enda gången "skriv ner på papper" är ett seriöst råd.</p>
+
+    <h3>"Är inte webbläsarens inbyggda lösenord nog?"</h3>
+    <p>Bättre än inget. Men: 1) ofta inte synkat säkert mellan enheter, 2) ofta inget master-lösenord (vem som helst som öppnar din webbläsare ser allt), 3) auto-fyll-säkerhet är ofta sämre (phishing-resistens varierar), 4) ingen säker delning. Använd en dedikerad i stället.</p>
+
+    <h2><span class="section-num">05</span>Prova själv, generera ett starkt lösenord</h2>
+    <p>Här är generatorn vi använder på säkerkoll. Den genererar lösenord med <code>crypto.getRandomValues</code>, samma slumpgenerator som riktiga lösenordshanterare använder. Försök få något du faktiskt skulle vilja använda.</p>
+
+    <div class="gen">
+      <div class="gen-output" id="gen-output">—</div>
+      <div class="gen-controls">
+        <div class="gen-field">
+          <label for="gen-len">Längd</label>
+          <div class="range-row">
+            <input type="range" id="gen-len" min="8" max="48" value="20">
+            <span class="v" id="gen-len-v">20</span>
+          </div>
+        </div>
+        <div class="gen-field">
+          <label>Innehåll</label>
+          <div class="gen-checks">
+            <label><input type="checkbox" id="g-lower" checked> a-z</label>
+            <label><input type="checkbox" id="g-upper" checked> A-Z</label>
+            <label><input type="checkbox" id="g-digit" checked> 0-9</label>
+            <label><input type="checkbox" id="g-sym"> symboler</label>
+          </div>
+        </div>
+      </div>
+      <div class="gen-actions">
+        <button class="btn" id="gen-new">Generera nytt</button>
+        <button class="btn ghost" id="gen-copy">Kopiera</button>
+      </div>
+      <div class="gen-strength" id="gen-strength"></div>
+    </div>
+
+    <h2><span class="section-num">06</span>Konkret första steg</h2>
+    <ul>
+      <li>Installera Bitwarden på din primära enhet (dator eller telefon).</li>
+      <li>Sätt ett starkt huvudlösenord, använd en passphrase, t.ex. tre slumpmässigt valda ord. Skriv ner det på papper.</li>
+      <li>Lägg in dina <em>tre viktigaste</em> konton först: mejl, bank, sociala medier. Generera nytt unikt lösenord till varje.</li>
+      <li>Aktivera 2FA på huvudlösenord-kontot (lektion 8 går djupare).</li>
+      <li>Lägg till andra konton allt eftersom du loggar in på dem.</li>
+    </ul>
+
+  </div>
+</article>
+
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">Lösenordshanterare bygger på en specifik arkitektur som kallas zero-knowledge: tjänsteleverantören kan inte se vad som ligger i ditt valv ens om de vill. Allt krypteras lokalt med en nyckel som härleds från ditt huvudlösenord. Servern hanterar bara krypterad opacitet.</p>
+
+    <h2><span class="section-num">01</span>Zero-knowledge-arkitekturen</h2>
+    <p>När du sätter ett huvudlösenord:</p>
+    <ul>
+      <li>Klienten kör en <strong>key derivation function</strong> (KDF), PBKDF2, Argon2, eller scrypt, som omvandlar lösenordet till en symmetrisk krypteringsnyckel.</li>
+      <li>Denna nyckel <em>lämnar aldrig din enhet</em>. Servern ser bara <em>krypterad chiffertext</em>.</li>
+      <li>När du lägger in ett lösenord i ditt valv krypteras hela posten med AES-256-GCM (eller liknande) <em>i klienten</em>, innan synk till servern.</li>
+      <li>Servern lagrar bara opaque blobs. Den vet inte ens hur många lösenord du har, bara hur stor din krypterade fil är.</li>
+    </ul>
+    <p>Konsekvens: om Bitwarden's servrar blir hackade får anfallaren krypterad data, knäckbar bara genom brute force mot ditt huvudlösenord, vilket är beräkningsmässigt enormt om huvudlösenordet är starkt.</p>
+
+    <h2><span class="section-num">02</span>Trade-off: zero-knowledge vs återställning</h2>
+    <p>Konsekvensen av att leverantören inte kan se ditt valv: de kan inte hjälpa dig om du tappar huvudlösenordet. Det är inte en bugg, det är hela poängen. Återställnings-flöden (svarsfrågor, mejlade reset-länkar) skulle bryta zero-knowledge-egenskapen.</p>
+    <p>Vissa lösenordshanterare erbjuder <strong>family/business recovery</strong>: en annan auktoriserad person i din organisation kan godkänna en återställning. Tekniskt görs det genom att huvudnyckeln är delad via <em>cryptographic key sharing</em> (Shamir's secret sharing eller liknande), fortfarande zero-knowledge mot leverantören, men inte mot din familj/organisation.</p>
+
+    <h2><span class="section-num">03</span>Vad lösenordshanterare INTE skyddar mot</h2>
+    <ul>
+      <li><strong>Keyloggers:</strong> om din enhet är komprometterad kan en keylogger fånga ditt huvudlösenord när du skriver det. Skyddet är generell endpoint-säkerhet (uppdaterad OS, ingen okänd mjukvara).</li>
+      <li><strong>Skärm-readers/clipboard-monitorer:</strong> när hanteraren kopierar ett lösenord till urklipp är det tillgängligt för andra processer. Bra hanterare rensar urklipp efter 30 sek.</li>
+      <li><strong>Komprometterad webbläsare:</strong> en malicious extension kan i teorin extrahera lösenord från auto-fyll. Detta är varför hanterare ofta använder native messaging till en separat process.</li>
+      <li><strong>Phishing där du själv klistrar in:</strong> hanteraren auto-fyller bara på rätt domän, men om du <em>själv</em> kopierar och klistrar in på phishing-sidan är skyddet borta.</li>
+      <li><strong>Svagt huvudlösenord:</strong> hela säkerheten beror på det. Använd minst 4 slumpvalda ord eller 16+ tecken.</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Bitwarden, 1Password, KeePass, tekniska skillnader</h2>
+    <ul>
+      <li><strong>Bitwarden:</strong> open source (server + klient), self-hostable, KDF: PBKDF2 (kontroversiellt, argon2 finns nu som val). AES-256-CBC. Granskat av Cure53 (2023). Gratis tier är funktionellt komplett.</li>
+      <li><strong>1Password:</strong> closed source, men välbevisad. Använder en kombination av <em>Secret Key</em> (lokalt på enheten) + huvudlösenord, vilket gör brute force omöjligt även mot bra huvudlösenord eftersom angriparen också behöver Secret Key. Granskat av Cure53.</li>
+      <li><strong>KeePass / KeePassXC:</strong> lokal fil, ingen molnsynk inbyggd. Du synkar själv via Dropbox/iCloud/sshfs. För dig som inte litar på tredje part. Open source, brett granskat.</li>
+      <li><strong>Apple Passwords / Google Password Manager:</strong> integrerat i ekosystem. Bättre än inget men inte cross-platform, säker delning är begränsad.</li>
+    </ul>
+
+    <h2><span class="section-num">05</span>Threat model i praktiken</h2>
+    <p>Vem hotar dig avgör vad som funkar:</p>
+    <ul>
+      <li><strong>Vanlig user, vanliga hot:</strong> Bitwarden free eller motsvarande. Stort steg upp från återanvändning.</li>
+      <li><strong>Journalist / aktivist / hög-värde-mål:</strong> 1Password (Secret Key adderar lager) eller KeePass med strikt offline-synk. Hardware-baserad 2FA på lösenordshanteraren själv.</li>
+      <li><strong>Företag:</strong> enterprise plan med SSO-integration. Granskning av tillgångar. Recovery-process via admin.</li>
+      <li><strong>Tror inte på molnet:</strong> KeePassXC + manuell synk. Lite mer jobb men ingen tredjepart involverad.</li>
+    </ul>
+
+    <h2><span class="section-num">06</span>Att läsa</h2>
+    <ul>
+      <li><strong>Bitwarden's whitepaper:</strong> bitwarden.com/help/bitwarden-security-white-paper/</li>
+      <li><strong>1Password's white paper:</strong> 1password.com/files/1Password-White-Paper.pdf</li>
+      <li><strong>OWASP password manager guidelines:</strong> OWASP ASVS 4.0, V2 Authentication.</li>
+      <li><strong>Cure53 audit-rapporter:</strong> publika för båda Bitwarden och 1Password. Värda att skumma.</li>
+    </ul>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp">lektion 07 · klarad ✓</span>
+        <span class="small">Nästa upp</span>
+        <h3>Lektion 08 &mdash; <em>2FA</em> &amp; MFA, vad, varför, hur</h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">När lösenordet inte räcker, det andra steget som stoppar de flesta attacker.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Nästa lektion
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+// Password generator
+const SETS = {
+  lower: 'abcdefghijklmnopqrstuvwxyz',
+  upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  digit: '0123456789',
+  sym: '!@#$%&*()-_=+[]{};:,.<>?/',
+};
+
+const lenSlider = document.getElementById('gen-len');
+const lenV = document.getElementById('gen-len-v');
+const output = document.getElementById('gen-output');
+const strength = document.getElementById('gen-strength');
+const cLower = document.getElementById('g-lower');
+const cUpper = document.getElementById('g-upper');
+const cDigit = document.getElementById('g-digit');
+const cSym = document.getElementById('g-sym');
+
+function buildCharset() {
+  let s = '';
+  if (cLower.checked) s += SETS.lower;
+  if (cUpper.checked) s += SETS.upper;
+  if (cDigit.checked) s += SETS.digit;
+  if (cSym.checked) s += SETS.sym;
+  return s;
+}
+
+function generate() {
+  const charset = buildCharset();
+  const len = parseInt(lenSlider.value, 10);
+  if (!charset) {
+    output.textContent = 'välj minst en teckentyp';
+    strength.innerHTML = '';
+    return;
+  }
+  const buf = new Uint32Array(len);
+  crypto.getRandomValues(buf);
+  let out = '';
+  for (let i = 0; i < len; i++) out += charset[buf[i] % charset.length];
+  output.textContent = out;
+  const bits = len * Math.log2(charset.length);
+  strength.innerHTML = 'Entropi: <strong>~' + bits.toFixed(0) + ' bitar</strong> · charset: ' + charset.length + ' tecken';
+}
+
+lenSlider.addEventListener('input', () => { lenV.textContent = lenSlider.value; generate(); });
+[cLower, cUpper, cDigit, cSym].forEach(c => c.addEventListener('change', generate));
+document.getElementById('gen-new').addEventListener('click', generate);
+document.getElementById('gen-copy').addEventListener('click', async (e) => {
+  try {
+    await navigator.clipboard.writeText(output.textContent);
+    e.currentTarget.textContent = 'Kopierat ✓';
+    setTimeout(() => { e.currentTarget.textContent = 'Kopiera'; }, 1500);
+  } catch (err) {
+    e.currentTarget.textContent = 'Misslyckades';
+  }
+});
+
+generate();
+
+SakerkollLesson.init({
+  lessonId: '7',
+  nextHref: '/akademi/lektion-8',
+  questions: [
+    {
+      q: 'Vad är "zero-knowledge" hos en lösenordshanterare?',
+      opts: [
+        { t: 'Leverantören har ingen aning om vilka konton du har eller vilka lösenord du sparat — för att data krypteras lokalt med en nyckel som aldrig lämnar din enhet.', ok: true, why: 'Just det. Servern lagrar bara opaque chiffertext. Detta är hela poängen — och anledningen till att de inte kan hjälpa dig om du tappar huvudlösenordet.' },
+        { t: 'Att leverantören lovar att inte titta.', ok: false, why: 'Det är vad andra tjänster gör. Zero-knowledge är ett tekniskt skydd, inte ett löfte.' },
+        { t: 'Att du loggar in med nyckel utan lösenord.', ok: false, why: 'Det är passkeys/FIDO2 (se lektion 9). Andra koncept.' },
+        { t: 'Att data inte krypteras alls för att den är "noll-kunskap".', ok: false, why: 'Tvärtom — den är krypterad just för att vara noll-kunskap mot leverantören.' },
+      ]
+    },
+    {
+      q: 'Du tappar bort huvudlösenordet till din lösenordshanterare. Vad händer?',
+      opts: [
+        { t: 'Du klickar "glömt huvudlösenord" och får ett mejl med återställning.', ok: false, why: 'Det skulle bryta zero-knowledge. Det finns ingen sådan knapp på riktiga lösenordshanterare.' },
+        { t: 'Du svarar på en säkerhetsfråga.', ok: false, why: 'Skulle också bryta zero-knowledge. Finns inte.' },
+        { t: 'Allt i valvet är förlorat — leverantören kan inte återställa det.', ok: true, why: 'Just det. Skriv ner huvudlösenordet på papper och förvara säkert. Detta är den enda gången "skriv ner på papper" är ett seriöst råd.' },
+        { t: 'Leverantörens support återställer det manuellt.', ok: false, why: 'De har ingen teknisk möjlighet att göra det. Det är hela poängen.' },
+      ]
+    },
+    {
+      q: 'En lösenordshanterare skyddar dig <em>inte</em> mot vilket av följande?',
+      opts: [
+        { t: 'Återanvändning av lösenord mellan sajter.', ok: false, why: 'Det är vad den primärt skyddar mot.' },
+        { t: 'Phishing-sajter som imiterar din bank.', ok: false, why: 'Den auto-fyller bara på rätt domän — vilket är ett bra phishing-skydd.' },
+        { t: 'En keylogger som är installerad på din dator.', ok: true, why: 'Just det. Om din dator redan är komprometterad fångar keylogger ditt huvudlösenord när du skriver det. Lösenordshanterare antar att klientmaskinen är säker. Skyddet ligger någon annanstans (uppdaterad OS, inga sketchy program).' },
+        { t: 'Databasläckor från sajter du använder.', ok: false, why: 'Den skyddar genom unika lösenord per sajt — så även om en sajt läcker exponeras bara den.' },
+      ]
+    }
+  ]
+});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

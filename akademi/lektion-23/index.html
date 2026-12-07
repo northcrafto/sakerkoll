@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 23 | Vad är Man-in-the-Middle? | Säkerkoll Akademi</title>
+<meta name="description" content="Man-in-the-Middle handlar inte om någon som 'lyssnar'. Det är när en angripare placerar sig mellan dig och sajten, så all din trafik går genom dem. Här är hur det går till.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.scenario { background: var(--paper); border: 1px solid var(--line-strong); border-left: 3px solid var(--accent); padding: 26px 28px; margin: 22px 0; border-radius: 2px; position: relative; }
+.scenario::before { content: 'så här händer det'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-deep); padding: 0 10px; }
+.scenario h3 { font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--ink); margin-bottom: 10px; }
+.scenario .steps { list-style: none; padding: 0; margin-top: 10px; counter-reset: step; }
+.scenario .steps li { padding: 10px 0 10px 38px; position: relative; color: var(--ink-soft); font-size: 0.96rem; border-bottom: 1px dashed var(--line); }
+.scenario .steps li:last-child { border-bottom: none; }
+.scenario .steps li::before { content: counter(step); counter-increment: step; position: absolute; left: 0; top: 10px; font-family: var(--mono); font-size: 0.72rem; width: 24px; height: 24px; border: 1px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent-deep); }
+
+.defense { background: rgba(78, 122, 94, 0.06); border: 1.5px solid var(--safe); padding: 20px 24px; margin: 22px 0; border-radius: 2px; position: relative; }
+.defense::before { content: 'försvar'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--safe-deep); padding: 0 10px; }
+.defense ul { margin: 6px 0; padding-left: 22px; }
+.defense ul li { margin-bottom: 6px; font-size: 0.96rem; color: var(--ink-soft); }
+.defense ul li strong { color: var(--ink); }
+
+.viz { background: var(--paper); border: 1px solid var(--line-strong); padding: 26px; margin: 22px 0; border-radius: 2px; font-family: var(--mono); font-size: 0.84rem; line-height: 1.65; color: var(--ink); white-space: pre; overflow-x: auto; }
+
+.locked-cta { margin-top: 60px; padding: 38px 36px; background: var(--bg-deep); border-top: 2px solid var(--ink); text-align: center; }
+.locked-cta h3 { font-size: 1.7rem; font-style: italic; margin-bottom: 12px; }
+.locked-cta p { color: var(--ink-soft); max-width: 50ch; margin: 0 auto 22px; }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo"><span class="logo-mark"></span><span>Säkerkoll</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left"><span class="dot"></span><span id="acc-label">akademin körs anonymt, inget sparas</span><span class="progress" id="acc-progress"></span></div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 23, Man-in-the-Middle</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 23 · attacker</span>
+    <h1 style="margin-top:18px;">Vad är <em>Man-in-the-Middle?</em></h1>
+    <p class="sub">"Någon lyssnar på trafiken", det är inte hela bilden. En Man-in-the-Middle (MITM) är en angripare som <em>placerar sig mellan</em> dig och sajten. Allt du skickar går genom dem först. Och de kan inte bara läsa, de kan också <em>ändra</em>.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">Vanlig förklaring av MITM stannar vid "någon lyssnar". Det fångar inte vad som faktiskt händer. Den här lektionen visar mekaniken: <em>hur</em> en angripare hamnar i mitten, vad de kan göra där, och varför "S" i HTTPS är det enda som faktiskt stoppar dem.</p>
+
+    <h2><span class="section-num">01</span>Hur en normal anslutning ser ut</h2>
+    <p>När du surfar går trafiken så här:</p>
+
+    <div class="viz">[Din dator] ────► [Routern] ────► [Internet] ────► [Sajten]</div>
+
+    <p>Din dator skickar paket till din router. Routern skickar dem vidare ut på internet. Internet får dem till sajtens server. Sajten svarar tillbaka samma väg.</p>
+
+    <h2><span class="section-num">02</span>Hur en MITM ser ut</h2>
+    <p>I en MITM-attack ser kedjan ut såhär:</p>
+
+    <div class="viz">[Din dator] ──► [Angripare] ──► [Routern] ──► [Internet] ──► [Sajten]
+                       ▲
+                       │
+              läser ALLT du skickar
+              kan också ÄNDRA allt</div>
+
+    <p>Angriparen är inte "någon som lyssnar i bakgrunden". Hen är en obligatorisk station på vägen. Din trafik <em>måste</em> gå igenom hen för att nå sin destination. Och eftersom hen sitter i mitten kan hen göra fyra saker:</p>
+    <ul>
+      <li><strong>Läsa</strong>: se exakt vad du skickar (lösenord, mejl, kreditkortsnummer)</li>
+      <li><strong>Ändra</strong>: modifiera det du skickar innan det når sajten (ändra mottagarkonto i en banköverföring)</li>
+      <li><strong>Injicera</strong>: lägga till saker (sätta in malware-länkar i de webbsidor du laddar)</li>
+      <li><strong>Sluta vidare</strong>: blockera vissa requests så de aldrig kommer fram</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>Så hamnar de i mitten, tre vanliga sätt</h2>
+
+    <div class="scenario">
+      <h3>Sätt 1, Evil Twin på caféet</h3>
+      <ol class="steps">
+        <li>Du sitter på "Café Karlsson" och vill kolla mejl. Du letar efter deras WiFi.</li>
+        <li>I listan över WiFi-nät ser du både <code>Cafe_Karlsson_WiFi</code> och <code>Café Karlsson Gratis WiFi</code>. Du väljer den som ser ut att vara cafés.</li>
+        <li>Men den med "Gratis" i namnet är angriparens, hen sitter två bord bort med en bärbar Raspberry Pi som sänder ut ett fejk-WiFi med starkare signal än cafés.</li>
+        <li>Din telefon kopplar upp sig till hens nät. Internet funkar fortfarande, angriparen vidarebefordrar trafiken till sin egen mobildata.</li>
+        <li>Men nu går all din trafik genom angriparens dator först. Hen ser allt.</li>
+      </ol>
+    </div>
+
+    <div class="scenario">
+      <h3>Sätt 2, ARP-spoofing på samma WiFi</h3>
+      <ol class="steps">
+        <li>Du är ansluten till det riktiga café-WiFi:t, inget Evil Twin den här gången.</li>
+        <li>Angriparen är också på samma WiFi (det är offentligt).</li>
+        <li>Med ett verktyg som <code>arpspoof</code> skickar hens dator ut falska "ARP-meddelanden", i princip skriker hen ut till alla på nätet: "Hej, jag är routern, skicka allt till mig."</li>
+        <li>Din dator tror på det (ARP är ett protokoll utan kontroll) och börjar skicka all sin internet-trafik till angriparens dator istället för till den riktiga routern.</li>
+        <li>Angriparen läser det och skickar vidare till riktiga routern. Du märker inget, sajterna funkar lika snabbt som innan.</li>
+      </ol>
+    </div>
+
+    <div class="scenario">
+      <h3>Sätt 3, Komprometterad router</h3>
+      <ol class="steps">
+        <li>Du sitter på hotellet och kopplar upp dig mot deras WiFi. Allt verkar normalt.</li>
+        <li>Vad du inte vet: routern på hotellet är hackad sedan månader. Den var en billig konsumentmodell med ett känt sårbart firmware som aldrig uppdaterades.</li>
+        <li>Angriparen som ligger bakom hacket har modifierat routern att skicka kopior av all trafik till en server hen kontrollerar.</li>
+        <li>Det är inte längre en aktiv attack, det är permanent. Alla hotellgäster i månader får sin trafik avlyssnad utan att veta om det.</li>
+      </ol>
+    </div>
+
+    <h2><span class="section-num">04</span>Vad HTTPS faktiskt gör mot detta</h2>
+    <p>HTTPS (det "S":et och hänglåset i webbläsaren) är specifikt designat för att stoppa MITM. Här är hur:</p>
+
+    <p><strong>1. Kryptering.</strong> Hela kommunikationen är krypterad med en nyckel som bara du och sajten har. Angriparen i mitten ser bara obegriplig text. Hen vet att du surfar till example.com, men inte vad du skickar.</p>
+
+    <p><strong>2. Certifikat.</strong> Innan kryptering startar visar sajten ett certifikat som bevisar "jag är example.com", signerat av en pålitlig myndighet (Let's Encrypt, DigiCert, Sectigo). Din browser kontrollerar signaturen.</p>
+
+    <p>Om angriparen försöker fejka en HTTPS-anslutning till example.com behöver hen ett giltigt certifikat för example.com, och det får hen inte. Browserns reaktion blir då:</p>
+
+    <div class="viz" style="color:#d68b6e;">⚠  Din anslutning är inte privat
+   Angripare kan försöka stjäla din information från
+   example.com (till exempel lösenord, meddelanden, kort).
+   NET::ERR_CERT_AUTHORITY_INVALID</div>
+
+    <p><strong>Klicka aldrig förbi den varningen.</strong> Det är browsern som upptäcker MITM och stoppar dig. Om du klickar "Fortsätt ändå" så ger du angriparen full insyn.</p>
+
+    <h2><span class="section-num">05</span>Var HTTPS inte räcker</h2>
+    <p>HTTPS skyddar <em>innehållet</em> men inte vissa metadata:</p>
+    <ul>
+      <li><strong>DNS-frågor</strong>: angriparen ser att du frågade "vad är IP:n till instagram.com" (om du inte använder DNS-over-HTTPS)</li>
+      <li><strong>SNI (Server Name Indication)</strong>: i början av HTTPS-handskakning skickas sajtens namn i klartext</li>
+      <li><strong>IP-adresser</strong>: angriparen ser vilka IP:er du pratar med</li>
+      <li><strong>Trafikmönster</strong>: när och hur mycket data du skickar är synligt</li>
+    </ul>
+
+    <p>En VPN (eller Tor) lägger ett extra lager och döljer även det här. Se lektion 18 om anonymitet.</p>
+
+    <h2><span class="section-num">06</span>Andra MITM-varianter värd att kunna</h2>
+    <ul>
+      <li><strong>SSL Stripping</strong>: angriparen tvingar din anslutning att downgrad:a från HTTPS till HTTP, så de kan läsa innehållet. Försvar: HSTS (HTTP Strict Transport Security) som många sajter har på.</li>
+      <li><strong>BGP-hijacking</strong>: angriparen påverkar internet-routing så att hela trafiken till en sajt går via deras servrar. Sällsynt men förödande; mest statliga aktörer.</li>
+      <li><strong>Malware-MITM</strong>: malware på din dator agerar som MITM mellan din browser och resten. Den klassiska bank-trojanen Zeus fungerade så.</li>
+    </ul>
+
+    <h2><span class="section-num">07</span>Försvar</h2>
+
+    <div class="defense">
+      <ul>
+        <li><strong>Använd alltid HTTPS.</strong> Tillägget "HTTPS Everywhere" var standard förr; numera tvingar Chrome och Firefox HTTPS automatiskt. Men kolla låset, om det är ett "Inte säkert" i adressfältet, skicka aldrig in något du inte vill ska läsas.</li>
+        <li><strong>Klicka aldrig förbi certifikatvarningar.</strong> "Din anslutning är inte privat" betyder att MITM kan pågå just nu. Gå hem och prova från ett annat nätverk.</li>
+        <li><strong>VPN på offentligt WiFi.</strong> Mullvad, ProtonVPN. VPN krypterar all trafik från din dator till VPN-servern, så även en MITM på café-WiFi ser bara skräp.</li>
+        <li><strong>Använd 4G/5G istället för okänt WiFi</strong> när det är möjligt. Mobil-nät är inte immuna mot MITM, men avsevärt svårare att attackera än ett café-WiFi.</li>
+        <li><strong>Använd DNS-over-HTTPS</strong> i din browser. Inställningar → Sekretess → "Använd säker DNS". Då krypteras även namnuppslagen.</li>
+        <li><strong>Slå på 2FA överallt.</strong> Även om en angripare läser ditt lösenord kan de inte logga in utan din 2FA-kod.</li>
+      </ul>
+    </div>
+
+    <h2><span class="section-num">08</span>Vad du lärt dig</h2>
+    <ul>
+      <li>MITM = någon placerar sig mellan dig och sajten, så trafiken går genom dem</li>
+      <li>De kan både läsa OCH ändra det du skickar</li>
+      <li>Vanliga vägar in: Evil Twin WiFi, ARP-spoofing på samma nät, komprometterade routrar</li>
+      <li>HTTPS stoppar de flesta MITM eftersom innehållet är krypterat och certifikatet bevisar identitet</li>
+      <li>Hänglåset i adressfältet är inte dekor, det är ditt försvar mot exakt detta</li>
+      <li>Klicka aldrig förbi en "Din anslutning är inte privat"-varning</li>
+    </ul>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Du vet nu varför <em>hänglåset</em> är där.</h3>
+      <p>Sista lektionen i den här serien: XSS, när någon kan köra sin egen JavaScript inne i din browser, från en sajt du litar på.</p>
+      <a class="btn" href="/akademi/lektion-24">
+        Nästa: XSS
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>SakerkollLesson.init({});</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

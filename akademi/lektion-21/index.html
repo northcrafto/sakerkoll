@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 21 | Vad är ransomware? | Säkerkoll Akademi</title>
+<meta name="description" content="Ransomware krypterar alla dina filer och kräver Bitcoin. Lär dig hela attack-kedjan från fakturabilagan till lösensumman, och hur du faktiskt skyddar dig.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.term { background: #0e1419; color: #d6d6d6; padding: 22px 26px; font-family: var(--mono); font-size: 0.9rem; line-height: 1.55; border-radius: 2px; margin: 22px 0; overflow-x: auto; border-left: 3px solid var(--accent); position: relative; }
+.term::before { content: 'din-pc$'; position: absolute; top: 10px; right: 16px; font-size: 0.62rem; letter-spacing: 0.16em; color: rgba(214, 214, 214, 0.35); }
+.term .prompt { color: var(--accent); user-select: none; }
+.term .prompt::before { content: '> '; }
+.term .comment { color: #6b7a8f; font-style: italic; }
+.term .out { color: #a8b0bc; }
+.term .danger { color: #d68b6e; }
+.term pre { font-family: inherit; font-size: inherit; line-height: inherit; margin: 0; white-space: pre-wrap; }
+
+.scenario {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  padding: 26px 28px;
+  margin: 22px 0;
+  border-radius: 2px;
+  position: relative;
+}
+.scenario::before {
+  content: 'så här händer det';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent-deep); padding: 0 10px;
+}
+.scenario h3 { font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--ink); margin-bottom: 10px; }
+.scenario .steps { list-style: none; padding: 0; margin-top: 10px; counter-reset: step; }
+.scenario .steps li {
+  padding: 10px 0 10px 38px; position: relative;
+  color: var(--ink-soft); font-size: 0.96rem;
+  border-bottom: 1px dashed var(--line);
+}
+.scenario .steps li:last-child { border-bottom: none; }
+.scenario .steps li::before {
+  content: counter(step); counter-increment: step;
+  position: absolute; left: 0; top: 10px;
+  font-family: var(--mono); font-size: 0.72rem;
+  width: 24px; height: 24px; border: 1px solid var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent-deep);
+}
+
+.defense {
+  background: rgba(78, 122, 94, 0.06);
+  border: 1.5px solid var(--safe);
+  padding: 20px 24px; margin: 22px 0; border-radius: 2px; position: relative;
+}
+.defense::before {
+  content: 'försvar'; position: absolute; top: -10px; left: 22px;
+  background: var(--bg); font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--safe-deep); padding: 0 10px;
+}
+.defense ul { margin: 6px 0; padding-left: 22px; }
+.defense ul li { margin-bottom: 6px; font-size: 0.96rem; color: var(--ink-soft); }
+.defense ul li strong { color: var(--ink); }
+
+.ransom-note {
+  background: #1a0e0e;
+  color: #f5b8a8;
+  border-left: 3px solid #d68b6e;
+  padding: 28px 30px;
+  margin: 26px 0;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  line-height: 1.7;
+  border-radius: 2px;
+  white-space: pre-wrap;
+}
+.ransom-note .red { color: #ff7a5a; font-weight: 500; }
+.ransom-note .yellow { color: #e8c97a; }
+
+.locked-cta { margin-top: 60px; padding: 38px 36px; background: var(--bg-deep); border-top: 2px solid var(--ink); text-align: center; }
+.locked-cta h3 { font-size: 1.7rem; font-style: italic; margin-bottom: 12px; }
+.locked-cta p { color: var(--ink-soft); max-width: 50ch; margin: 0 auto 22px; }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo"><span class="logo-mark"></span><span>Säkerkoll</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left"><span class="dot"></span><span id="acc-label">akademin körs anonymt, inget sparas</span><span class="progress" id="acc-progress"></span></div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 21, Ransomware</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 21 · attacker</span>
+    <h1 style="margin-top:18px;">Vad är <em>ransomware?</em></h1>
+    <p class="sub">Ransomware är ett gisslantagande av dina egna filer. En angripare krypterar alla dina dokument, bilder och databaser så de blir oläsbara, och kräver en lösensumma för att låsa upp dem. För företag är detta den dyraste cyberattacken som finns.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">Globalt betalades över 1 miljard dollar i ransomware-lösensummor under 2024. Svenska kommuner, sjukhus och företag har drabbats, Kalix kommun 2021 var Sveriges mest kända fall, där allt från löneutbetalningar till hemtjänst slutade fungera i flera veckor.</p>
+
+    <h2><span class="section-num">01</span>Vad ransomware egentligen gör</h2>
+    <p>Ransomware är ett program som gör exakt en sak: går igenom alla dina filer och krypterar dem med en stark algoritm (oftast AES-256 + RSA-2048). Krypterade filer är meningslös data, du behöver dekrypteringsnyckeln för att få tillbaka dem. Den nyckeln har bara angriparen.</p>
+
+    <p>Sen visas en lösenkrav. Modern ransomware har två versioner:</p>
+    <ul>
+      <li><strong>"Vanlig" ransomware</strong>: betala för att få tillbaka filerna</li>
+      <li><strong>Double extortion</strong>: angriparen stal också en kopia innan krypteringen. Betalar du inte publiceras dina filer på nätet. Detta är 2026 års standard.</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Hela attack-kedjan, konkret</h2>
+
+    <div class="scenario">
+      <h3>Från fakturabilagan till total katastrof, 12 minuter</h3>
+      <ol class="steps">
+        <li>Du jobbar på företaget. Klockan 09:14 får du ett mejl från "ekonomi@leverantor-ab.se", ser ut som en faktura ni väntat på. Bilaga: <code>Faktura_oktober_2026.docx</code>.</li>
+        <li>Du öppnar dokumentet. Word visar en banner: "Skyddad vy, Aktivera redigering". Du klickar Aktivera redigering eftersom du litar på avsändaren.</li>
+        <li>Dokumentet är tomt förutom texten "Aktivera makron för att visa innehåll". Du klickar Aktivera makron.</li>
+        <li>Makrot kör PowerShell i bakgrunden. PowerShell laddar ner riktiga ransomware-payloaden (typ "LockBit" eller "Conti") från en server och kör den.</li>
+        <li>Ransomware börjar omedelbart skanna din dator och alla mappade nätverksenheter (företagets fildelning, SharePoint, OneDrive).</li>
+        <li>Klockan 09:21 är 240 000 filer krypterade. Excel-ark, Word-dokument, projektmaterial, kontrakt, allt har nu filändelsen <code>.lockbit</code>.</li>
+        <li>På varje krypterad mapp dyker en fil upp: <code>!_README_!.txt</code> med lösenkravet.</li>
+        <li>Klockan 09:26 har samma sak hänt på 14 andra anställdas datorer, ransomware spred sig via det interna nätverket.</li>
+      </ol>
+    </div>
+
+    <p>Så ser en lösenfil ut (förenklad version av en riktig):</p>
+
+    <div class="ransom-note"><span class="red">~~ DINA FILER HAR KRYPTERATS ~~</span>
+
+Alla dina viktiga filer är låsta med AES-256.
+Vi har också kopierat dem till våra servrar.
+
+<span class="yellow">Vad du behöver göra:</span>
+1. Betala 2.4 BTC (~1 200 000 SEK) till adressen:
+   bc1qXX...XX
+2. Skicka transaktions-ID till payment@onion.tor
+3. Du får dekrypteringsnyckeln inom 24 timmar.
+
+<span class="red">Om du inte betalar inom 72 timmar:</span>
+- Lösensumman fördubblas
+- Vi publicerar alla era filer på vår läcksajt
+- Inkluderar kontrakt, kunddata, anställdas personnummer
+
+Försök INTE använda dekrypterings-verktyg från internet.
+De kommer förstöra dina filer permanent.
+
+ID: a8f3b9c2-44e1-...</div>
+
+    <h2><span class="section-num">03</span>Varför "bara betala" inte alltid funkar</h2>
+    <ul>
+      <li><strong>Cirka 8% får aldrig sina filer tillbaka även efter betalning</strong> (Sophos State of Ransomware-rapport)</li>
+      <li><strong>De som får tillbaka filerna får ofta tillbaka 65–70% av dem</strong>: dekrypteringsverktygen är buggiga</li>
+      <li><strong>Du blir ett mål.</strong> Företag som betalar markeras som "betalvilliga" och attackeras igen inom 1–2 år</li>
+      <li><strong>Du finansierar nästa attack.</strong> Pengarna går till organiserad brottslighet, ofta kopplad till rysk eller nordkoreansk statlig verksamhet</li>
+      <li><strong>I vissa länder är det olagligt att betala</strong> om gruppen är sanktionerad (USA, delvis EU)</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Varför företag är primärmål, inte privatpersoner</h2>
+    <p>Privatpersoner drabbas också, men företag är 95% av attackerna. Varför:</p>
+    <ul>
+      <li>Företaget förlorar miljoner per dag i nere-tid → har incitament att betala snabbt</li>
+      <li>Cyberförsäkring → täcker ofta lösensumman → angriparen vet det och anpassar priset</li>
+      <li>Personuppgifter att läcka → GDPR-böter pressar företag att betala för att undvika publicering</li>
+      <li>Sjukhus och kommuner är mjuka mål, gammal mjukvara, knapra IT-budget, kritiska tjänster</li>
+    </ul>
+
+    <h2><span class="section-num">05</span>Hur du faktiskt skyddar dig</h2>
+
+    <div class="defense">
+      <ul>
+        <li><strong>Backups på en separat enhet som INTE är ständigt ansluten.</strong> En extern hårddisk du kopplar in en gång i veckan. Eller en USB-sticka du tar ut efter sync. Om ransomware når en disk som är monterad, krypteras backuperna också.</li>
+        <li><strong>3-2-1-regeln:</strong> 3 kopior av varje fil, på 2 olika typer av media, varav 1 är off-site. Klassisk IT-rådgivning men träffar exakt mot ransomware.</li>
+        <li><strong>Slå av Office-makron.</strong> 70%+ av ransomware kommer in via makro-aktiverade Office-dokument. Inställningar → Säkerhetscenter → Inställningar för makron → Inaktivera alla.</li>
+        <li><strong>Visa filändelser i Windows.</strong> Då ser du att <code>Faktura.pdf.exe</code> är en exe-fil, inte en PDF.</li>
+        <li><strong>Använd inte administratörskonto till vanligt jobb.</strong> Ransomware som körs som vanlig användare kan bara skada det den användaren har åtkomst till. Som administratör, hela maskinen.</li>
+        <li><strong>Patcha allt.</strong> Många ransomware-grupper utnyttjar kända sårbarheter där patch fanns men inte installerats. Aktivera autopatch.</li>
+        <li><strong>Cloud-storage med versionshistorik.</strong> Google Drive och OneDrive sparar gamla versioner av filer i 30 dagar, du kan rulla tillbaka. Inte garanti, men en räddningslina.</li>
+      </ul>
+    </div>
+
+    <h2><span class="section-num">06</span>Om du drabbas, vad du gör nu</h2>
+    <ol>
+      <li><strong>Stäng av datorn från nätverket.</strong> Dra ut nätverkskabeln eller stäng av WiFi. Sluta sprida.</li>
+      <li><strong>Stäng inte av datorn helt</strong>: vissa krypteringsnycklar finns kvar i RAM och kan räddas av forensiker.</li>
+      <li><strong>Anmäl till polisen.</strong> Cybercrime-sektionen, det är ett riktigt brott.</li>
+      <li><strong>Sök på <code>nomoreransom.org</code></strong>: en gratis sajt från Europol som har dekrypteringsverktyg för ~150 ransomware-familjer. Om din variant finns där får du tillbaka filerna gratis.</li>
+      <li><strong>Förhandla aldrig själv.</strong> Om företaget måste betala, anlita en specialist. De vet hur man förhandlar ner summan och verifierar att dekrypteringen funkar.</li>
+      <li><strong>Format om hela datorn.</strong> Återställning från backup är det enda sättet att veta att malwaret är borta.</li>
+    </ol>
+
+    <h2><span class="section-num">07</span>Vad du lärt dig</h2>
+    <ul>
+      <li>Ransomware krypterar alla dina filer och kräver lösensumma</li>
+      <li>Modern ransomware = kryptering + datastöld (double extortion)</li>
+      <li>Vanligaste vägen in: Office-makro i en mejl-bilaga</li>
+      <li>Företag är primärmål, 95% av attackerna; sjukhus och kommuner mjukast</li>
+      <li>Backup på frånkopplad enhet är det enda försvar som faktiskt räddar dig</li>
+      <li><code>nomoreransom.org</code> har gratis dekrypterings-verktyg för många familjer</li>
+    </ul>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Du förstår nu varför <em>backup är inte valfritt</em>.</h3>
+      <p>Nästa lektion: DDoS, när tusentals hackade IoT-prylar tar ner en hel sajt genom att besöka den samtidigt. Och varför din router kan vara del av nästa attack.</p>
+      <a class="btn" href="/akademi/lektion-22">
+        Nästa: DDoS
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>SakerkollLesson.init({});</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

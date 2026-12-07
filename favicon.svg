@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" fill="none">
+  <defs>
+    <path id="t" d="M 7 45 A 38 38 0 1 1 83 45" />
+    <path id="b" d="M 83 45 A 38 38 0 0 1 7 45" />
+  </defs>
+  <circle cx="45" cy="45" r="45" fill="#0e2a47" />
+  <text x="45" y="57" font-family="Fraunces, Georgia, serif" font-size="34" font-weight="900" fill="#f4efe6" text-anchor="middle" letter-spacing="-1.5">SK</text>
+  <text font-family="ui-monospace, 'Geist Mono', 'Courier New', monospace" font-size="5.5" font-weight="700" fill="#c76a4a" letter-spacing="1.8">
+    <textPath href="#t" startOffset="50%" text-anchor="middle">SÄKERKOLL · PRIVAT</textPath>
+  </text>
+  <text font-family="ui-monospace, 'Geist Mono', 'Courier New', monospace" font-size="5.5" font-weight="700" fill="#c76a4a" letter-spacing="1.8">
+    <textPath href="#b" startOffset="50%" text-anchor="middle">MMXXVI · SVERIGE</textPath>
+  </text>
+</svg>

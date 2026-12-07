@@ -1,0 +1,41 @@
+# Säkerkoll — robots.txt
+# Riktiga sökmotorer: respektera disallow nedan.
+# Skadliga scanners: vissa av paths här leder direkt in i en honungsfälla
+# där er IP loggas. Välkomna att försöka.
+
+User-agent: *
+Allow: /
+Disallow: /akademi/logga-in
+Disallow: /akademi/pro/
+
+# Honungs-bete — om något följer dessa länkar är det aldrig en människa
+Disallow: /admin/
+Disallow: /administrator/
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /phpmyadmin/
+Disallow: /pma/
+Disallow: /.env
+Disallow: /.git/
+Disallow: /backup/
+Disallow: /config.php
+Disallow: /api/internal/
+Disallow: /api/v1/users.json
+Disallow: /credentials/
+# Honeytokens — fejk-"läckor". Ingen ärlig anledning att hämta dessa.
+Disallow: /db-backup-2026.sql
+Disallow: /api/admin/export
+Disallow: /internal-keys
+
+# AI-skraper-policy — utbildningsinnehållet får läsas, men inte
+# masstränas på utan kontakt. Hör av dig: ssakerkoll@gmail.com
+User-agent: GPTBot
+Disallow: /akademi/pro/
+
+User-agent: ClaudeBot
+Disallow: /akademi/pro/
+
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://www.xn--skerkoll-0za.se/sitemap.xml

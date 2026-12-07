@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 04 | Brute force, ordbok & rainbow tables | Säkerkoll Akademi</title>
+<meta name="description" content="Hur gissningsangrepp faktiskt går till. Skillnaden mellan brute force, ordboksattacker, och varför rainbow tables nästan är döda.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.calc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0 24px;
+}
+.calc-field { display: flex; flex-direction: column; gap: 8px; }
+.calc-field label {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute);
+}
+.calc-field select, .calc-field input[type=range] {
+  font-family: var(--sans); padding: 10px 12px;
+  border: 1px solid var(--line-strong); background: var(--bg);
+  border-radius: 2px; color: var(--ink); outline: none;
+}
+.calc-field input[type=range] { padding: 0; cursor: pointer; }
+.range-row { display: flex; align-items: center; gap: 12px; }
+.range-row .val {
+  font-family: var(--mono); font-size: 1.1rem;
+  color: var(--ink); min-width: 36px; text-align: right;
+}
+
+.tiers {
+  margin: 24px 0 0;
+  display: flex; flex-direction: column; gap: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+.tier {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+  gap: 18px;
+}
+.tier:last-child { border-bottom: none; }
+.tier .who {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.tier .who .name {
+  font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--ink);
+}
+.tier .who .note {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.08em; color: var(--ink-mute);
+}
+.tier .time {
+  font-family: var(--serif); font-size: 1.1rem;
+  letter-spacing: -0.01em; color: var(--ink);
+  text-align: right;
+}
+.tier .time.danger { color: var(--danger); font-style: italic; }
+.tier .time.warn { color: var(--warn); font-style: italic; }
+.tier .time.safe { color: var(--safe-deep); }
+
+@media (max-width: 640px) {
+  .calc { grid-template-columns: 1fr; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå II</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 04</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 04 · attackerna</span>
+    <h1 style="margin-top:18px;"><em>Brute force</em>, ordbok &amp; rainbow tables.</h1>
+    <p class="sub">Tre typer av gissningsangrepp som låter likadana men är helt olika sorts hot. Den här lektionen visar vad som händer på andra sidan när någon försöker knäcka ditt lösenord.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">Föreställ dig någon framför en dator som testar lösenord, ett i taget. Det är brute force i den naivaste formen. I verkligheten är det inte en person utan en GPU-rigg, och inte ett lösenord per sekund utan tio miljarder.</p>
+
+    <h2><span class="section-num">01</span>Brute force, testa allt</h2>
+    <p>Brute force betyder bokstavligen "rå kraft". Botten testar varenda tänkbar kombination i tur och ordning: <code>aaaa</code>, <code>aaab</code>, <code>aaac</code>, ..., <code>zzzz</code>. Tar tid om lösenordet är långt, men förr eller senare träffas alla.</p>
+    <p>Tiden beror exakt på två saker:</p>
+    <ul>
+      <li><strong>Hur många tecken</strong> lösenordet är (mer = exponentiellt längre)</li>
+      <li><strong>Hur många olika tecken</strong> finns med (siffror? bokstäver? symboler?)</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Ordbok, varför botten är smartare än så</h2>
+    <p>Ingen seriös angripare brute-forcar från <code>aaaa</code>. De börjar med ordlistor. En typisk ordboksattack går igenom:</p>
+    <ul>
+      <li>De 10 000 vanligaste lösenorden globalt (<code>password</code>, <code>123456</code>, <code>qwerty</code>...)</li>
+      <li>Svenska + engelska ordböcker, ~500 000 ord</li>
+      <li>Tidigare läckta lösenord från andra sajter, miljarder unika</li>
+      <li>Varianter: <em>password</em> → <em>P@ssword</em>, <em>password1</em>, <em>password!</em></li>
+    </ul>
+    <p>En modern angripare testar <strong>miljarder kandidater</strong> innan den ens funderar på riktig brute force. För 90 % av lösenorden i världen träffar ordboken, bara de 10 % som är riktigt slumpmässiga kräver det stora artilleriet.</p>
+
+    <h2><span class="section-num">03</span>Rainbow tables, nästan döda</h2>
+    <p>För kanske 20 år sen var rainbow tables hot nummer ett. Idén: <em>förberäkna</em> hashen för alla möjliga lösenord och spara på disk. När du har en stulen lösenordsdatabas slår du bara upp varje hash i tabellen, träff! Lösenordet hittat.</p>
+    <p>Försvaret heter <em>salt</em> (lektion 1, djupare-spår): varje användares lösenord får ett unikt slumpvärde tillagt innan det hashas. Då blir varje användares hash unik, och rainbow tables blir oanvändbara, du skulle behöva en separat tabell per salt-värde.</p>
+
+    <div class="callout">
+      Rainbow tables fungerar fortfarande mot dåliga sajter som använder hash utan salt. De är extinkta mot moderna sajter. Salt-tekniken har funnits sedan 70-talet, den enda anledningen någon inte använder det är slarv.
+    </div>
+
+    <h2><span class="section-num">04</span>Se siffrorna själv</h2>
+    <p>Här kan du leka med två parametrar, hur långt lösenordet är och vilka tecken som ingår, och se hur lång tid det skulle ta för tre olika typer av angripare att brute-forca det.</p>
+
+    <div class="demo">
+      <div class="calc">
+        <div class="calc-field">
+          <label for="pwd-len">Lösenordets längd</label>
+          <div class="range-row">
+            <input type="range" id="pwd-len" min="4" max="24" value="8" style="flex:1;">
+            <span class="val" id="pwd-len-val">8</span>
+          </div>
+        </div>
+        <div class="calc-field">
+          <label for="pwd-set">Teckenuppsättning</label>
+          <select id="pwd-set">
+            <option value="10">Bara siffror (0–9)</option>
+            <option value="26">Bara små bokstäver</option>
+            <option value="36" selected>Små bokstäver + siffror</option>
+            <option value="62">Stora + små bokstäver + siffror</option>
+            <option value="94">Alla tecken (med symboler)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tiers">
+        <div class="tier">
+          <div class="who">
+            <span class="name">Din laptop</span>
+            <span class="note">~ 1 miljon gissningar / sek</span>
+          </div>
+          <span class="time" id="t-laptop">—</span>
+        </div>
+        <div class="tier">
+          <div class="who">
+            <span class="name">En GPU-rigg ($5 000)</span>
+            <span class="note">~ 10 miljarder gissningar / sek</span>
+          </div>
+          <span class="time" id="t-gpu">—</span>
+        </div>
+        <div class="tier">
+          <div class="who">
+            <span class="name">Hyrd cloud-farm</span>
+            <span class="note">~ 10 biljoner gissningar / sek</span>
+          </div>
+          <span class="time" id="t-cloud">—</span>
+        </div>
+      </div>
+
+      <div class="demo-meta">Antar att lösenordet är slumpmässigt (inte ett ord). En ordboksattack skulle träffa vanliga lösenord på sekunder oavsett längd.</div>
+    </div>
+
+    <h2><span class="section-num">05</span>Vad betyder det här för dig?</h2>
+    <ul>
+      <li><strong>Korta lösenord är förlorade.</strong> 6 tecken med vad som helst → cloud-farm knäcker på sekunder.</li>
+      <li><strong>Längd slår allt.</strong> 16 tecken slumpmässiga små bokstäver är säkrare än 8 tecken med "alla teckenklasser".</li>
+      <li><strong>Inga riktiga ord, oavsett längd.</strong> Ordboksattacker är snabba även mot "ovanliga" ord. <em>kanin springer fort i regnet</em> funkar för att <em>kombinationen</em> är unik, inte för att orden är hemliga.</li>
+      <li><strong>Använd unika lösenord per sajt.</strong> Annars är det inte längden som spelar roll, utan vilken sajt som faller först (lektion 6).</li>
+    </ul>
+
+  </div>
+</article>
+
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">Brute force, dictionary, hybrid och mask-attacker är fyra olika strategier på samma sökrymd. Vilken som är effektivast bestäms av hashfunktionens hastighet och vad anfallaren tror om lösenordets fördelning.</p>
+
+    <h2><span class="section-num">01</span>Strategier</h2>
+    <ul>
+      <li><strong>Pure brute force:</strong> generera alla strängar i ordningsföljd, hasha, jämför. Bara meningsfullt för korta lösenord eller när andra metoder uttömts.</li>
+      <li><strong>Dictionary:</strong> ladda en ordlista, eventuellt med mangling rules (lägg till siffror, leet-substituera). Förstaval för 90 %+ av attackerna i praktiken.</li>
+      <li><strong>Mask attack:</strong> brute force-variant där du specificerar mönstret. <code>?u?l?l?l?l?l?d?d?d?d!</code> betyder <em>stor + 5 små + 4 siffror + utropstecken</em>. Sökrymden krymper från 94¹¹ till ~10¹².</li>
+      <li><strong>Hybrid:</strong> kombinera ordlista med brute force-suffix. Testa varje ord + alla 4-siffriga kombinationer.</li>
+      <li><strong>Rule-based:</strong> hashcat har en `best64.rule` som tar varje kandidat och genererar 64 transformationer (capitalize, lägg år, suffix-symboler).</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Hashning-hastighet och kostnad</h2>
+    <p>Avgörande variabel: hur snabbt hashen kan beräknas på en GPU. Praktiska siffror (RTX 4090):</p>
+    <div class="callout code">
+      MD5 · 164 GH/s &nbsp;·&nbsp; SHA-1 · 50 GH/s &nbsp;·&nbsp; NTLM · 290 GH/s<br>
+      bcrypt cost 5 · 105 kH/s &nbsp;·&nbsp; bcrypt cost 12 · 13 kH/s<br>
+      argon2id (default) · ~500 H/s
+    </div>
+    <p>Skillnaden mellan MD5 och argon2id är cirka <strong>10⁹</strong>. Samma maskinkraft, samma elräkning, en angripare som tar en månad mot argon2id-databas skulle ta 30 sekunder mot MD5-databas.</p>
+
+    <h2><span class="section-num">03</span>Rainbow tables, vad är trade-offen?</h2>
+    <p>Rainbow tables är en <em>tids-minne-kompromiss</em> (Hellman 1980, Oechslin 2003). Istället för att lagra alla hash-värden lagras "kedjor": startpunkt → hashning → reduction → hashning → ... → slutpunkt. Tabeller är ~10 000× mindre än naiv lookup men kräver beräkning vid uppslag.</p>
+    <p>En typisk SHA-1 rainbow table för alfanumeriska lösenord upp till 8 tecken: ~600 GB. Större alfabeten eller längre lösenord skalar exponentiellt.</p>
+    <p><strong>Salt dödar dem helt</strong>: eftersom varje användare har ett unikt salt skulle anfallaren behöva en separat tabell per salt-värde. Inget realistiskt om saltet är ≥ 8 byte och slumpmässigt.</p>
+    <p>I dagens läge är GPU-brute-force mot snabba hashar typiskt billigare än att underhålla rainbow tables. Tabellerna lever vidare för historiska osaltade läckor och som curio.</p>
+
+    <h2><span class="section-num">04</span>Memory-hard vs computational-hard</h2>
+    <p>Modern lösenord-hashing försöker försvåra GPU-parallellisering. Två huvudstrategier:</p>
+    <ul>
+      <li><strong>Computational-hard:</strong> bcrypt, PBKDF2. Iterera tusentals gånger. GPU:n kan fortfarande parallellisera men varje försök tar längre tid.</li>
+      <li><strong>Memory-hard:</strong> scrypt, argon2. Varje försök kräver dussintals MB RAM. GPU:er har snabba men <em>små</em> minnen, du kan köra ~10 000 parallella SHA-1 men bara ~100 parallella argon2id. Den ekonomiska kalkylen ändras dramatiskt.</li>
+    </ul>
+    <p>OWASP 2024-rekommendation: <strong>argon2id</strong> som första val, bcrypt som accepterat fallback. PBKDF2-SHA256 bara om FIPS-compliance krävs.</p>
+
+    <h2><span class="section-num">05</span>Distributed cracking</h2>
+    <p>Hashcat stöder distribuerad cracking via <code>brain</code>-server. Cloud-farms (AWS p4d, t.ex.) kan hyras för ~$20/h med ~10⁴ GPU-timmar. För en SHA-1-databas på 10 miljoner hashar:</p>
+    <ul>
+      <li>~80 % av lösenorden faller på <em>ordlistans första pass</em> (timme 1, kostnad ~$20)</li>
+      <li>~15 % på regler + hybridattacker (timme 2–10, kostnad ~$200)</li>
+      <li>~3 % på mask-attacker (timme 10–100, kostnad ~$2000)</li>
+      <li>~2 % motstår, riktigt slumpmässiga lösenord</li>
+    </ul>
+    <p>Notera: detta är mot snabba hashar. Mot argon2id-databaser blir kostnaden ~10⁶ × högre, det skiftar ekonomin från "någon timmes intressant arbete" till "praktiskt ogörbart för enskild angripare".</p>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp">lektion 04 · klarad ✓</span>
+        <span class="small">Nästa upp</span>
+        <h3>Lektion 05 &mdash; <em>Phishing</em> &amp; social engineering</h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">Lösenord knäcks inte alltid, ibland frågas du bara om att lämna ut det.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Nästa lektion
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+// Brute force calculator
+const lenSlider = document.getElementById('pwd-len');
+const lenVal = document.getElementById('pwd-len-val');
+const setSelect = document.getElementById('pwd-set');
+const tLaptop = document.getElementById('t-laptop');
+const tGpu = document.getElementById('t-gpu');
+const tCloud = document.getElementById('t-cloud');
+
+const RATES = {
+  laptop: 1e6,
+  gpu: 1e10,
+  cloud: 1e13,
+};
+
+function format(seconds) {
+  if (seconds <= 0) return '—';
+  if (seconds < 1) return 'omedelbart';
+  if (seconds < 60) return Math.round(seconds) + ' sekunder';
+  if (seconds < 3600) return Math.round(seconds / 60) + ' minuter';
+  if (seconds < 86400) return Math.round(seconds / 3600) + ' timmar';
+  if (seconds < 31536000) return Math.round(seconds / 86400) + ' dagar';
+  const years = seconds / 31536000;
+  if (years < 100) return Math.round(years) + ' år';
+  if (years < 1e6) return Math.round(years / 1000) + ' tusen år';
+  if (years < 1e9) return Math.round(years / 1e6) + ' miljoner år';
+  if (years < 1e12) return Math.round(years / 1e9) + ' miljarder år';
+  return 'praktiskt omöjligt';
+}
+
+function categorize(seconds) {
+  if (seconds < 60) return 'danger';
+  if (seconds < 86400 * 30) return 'warn';
+  return 'safe';
+}
+
+function recalc() {
+  const len = parseInt(lenSlider.value, 10);
+  const charset = parseInt(setSelect.value, 10);
+  lenVal.textContent = len;
+  // search space; average case = half
+  const total = Math.pow(charset, len) / 2;
+  ['laptop', 'gpu', 'cloud'].forEach(tier => {
+    const sec = total / RATES[tier];
+    const el = tier === 'laptop' ? tLaptop : tier === 'gpu' ? tGpu : tCloud;
+    el.textContent = format(sec);
+    el.className = 'time ' + categorize(sec);
+  });
+}
+lenSlider.addEventListener('input', recalc);
+setSelect.addEventListener('change', recalc);
+recalc();
+
+SakerkollLesson.init({
+  lessonId: '4',
+  nextHref: '/akademi/lektion-5',
+  questions: [
+    {
+      q: 'Vad är skillnaden mellan brute force och en ordboksattack?',
+      opts: [
+        { t: 'Brute force testar alla kombinationer; ordbok testar listor av kända/sannolika lösenord.', ok: true, why: 'Just det. Brute force är "rå kraft", ordbok är "smart". Ordbok körs alltid först — för 90 % av lösenord räcker det.' },
+        { t: 'Det är samma sak — bara olika namn.', ok: false, why: 'Strategiskt mycket olika. Ordbok exploaterar mänskliga vanor, brute force ignorerar dem.' },
+        { t: 'Brute force är snabbare än ordboksattacker.', ok: false, why: 'Tvärtom. Ordboksattacker träffar de flesta lösenord på sekunder utan att behöva testa miljarder kombinationer.' },
+        { t: 'Ordboksattacker funkar bara mot engelska lösenord.', ok: false, why: 'Ordlistor finns på alla språk. Svenska ordlistor är standardverktyg.' },
+      ]
+    },
+    {
+      q: 'Varför är rainbow tables nästan döda som hot mot moderna sajter?',
+      opts: [
+        { t: 'För att lösenord är för långa nu.', ok: false, why: 'Längd spelar in men det är inte huvudorsaken.' },
+        { t: 'För att hashfunktioner är för långsamma.', ok: false, why: 'Det stör GPU-brute force, inte rainbow tables specifikt.' },
+        { t: 'För att moderna sajter saltar varje lösenord — du skulle behöva en separat tabell per salt.', ok: true, why: 'Just det. Salt är vad som dödar rainbow tables. Det har funnits sedan 70-talet, men dåliga sajter glömmer fortfarande.' },
+        { t: 'För att GPU:er är så snabba att brute force är bättre.', ok: false, why: 'Delvis sant — men salt är den primära anledningen. Tables blir bara oanvändbara, oavsett om brute force är snabbt eller inte.' },
+      ]
+    },
+    {
+      q: 'En sajt blir hackad och databasen läcker. Vilket är det allra värsta scenariot för dina lösenord?',
+      opts: [
+        { t: 'Sajten använde bcrypt med work factor 12.', ok: false, why: 'Bra säkerhet. Tar ~10⁶ gånger längre att brute-forca jämfört med snabba hashar. Tid att byta lösenord, men inte panik.' },
+        { t: 'Sajten använde argon2id.', ok: false, why: 'Toppen — memory-hard, väldigt motståndskraftig. Byt ändå, men inte akut panik.' },
+        { t: 'Sajten sparade lösenord i klartext (eller MD5 utan salt).', ok: true, why: 'Just det. Klartext = omedelbart exponerat. MD5 utan salt = 90 % knäckta på timmar. Båda är "byt allt nu"-scenarier.' },
+        { t: 'Sajten använde SHA-256 med unikt salt per användare.', ok: false, why: 'Bättre än MD5 men fortfarande för snabb för moderna GPU:er. Byt lösenord, men inte den värsta varianten.' },
+      ]
+    }
+  ]
+});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

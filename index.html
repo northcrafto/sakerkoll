@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Säkerkoll: har ditt lösenord läckt?</title>
+<meta name="description" content="Kolla om ditt lösenord finns i kända dataintrång. Gratis, anonymt, och lösenordet lämnar aldrig din dator.">
+<link rel="canonical" href="https://www.xn--skerkoll-0za.se/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Säkerkoll">
+<meta property="og:title" content="Säkerkoll: har ditt lösenord läckt?">
+<meta property="og:description" content="Kolla om ditt lösenord finns i kända dataintrång. Gratis, anonymt, och lösenordet lämnar aldrig din dator.">
+<meta property="og:url" content="https://www.xn--skerkoll-0za.se/">
+<meta property="og:locale" content="sv_SE">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Säkerkoll: har ditt lösenord läckt?">
+<meta name="twitter:description" content="Kolla om ditt lösenord finns i kända dataintrång. Gratis, anonymt.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.xn--skerkoll-0za.se/#org",
+      "name": "Säkerkoll",
+      "url": "https://www.xn--skerkoll-0za.se/",
+      "description": "Svensk tjänst för digital säkerhet: kolla läckta lösenord, lär dig om hot, och håll dig säker online.",
+      "logo": "https://www.xn--skerkoll-0za.se/favicon.svg"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.xn--skerkoll-0za.se/#website",
+      "name": "Säkerkoll",
+      "url": "https://www.xn--skerkoll-0za.se/",
+      "inLanguage": "sv-SE",
+      "publisher": { "@id": "https://www.xn--skerkoll-0za.se/#org" }
+    }
+  ]
+}
+</script>
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta name="theme-color" content="#0e2a47">
+<link rel="manifest" href="/manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Säkerkoll">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f1e7; --paper: #fdfaf3; --bg-deep: #efe7d6;
+  --ink: #0e2a47; --ink-2: #15355a; --ink-soft: #3d5570; --ink-mute: #6b7a8f;
+  --line: rgba(14,42,71,0.12); --line-strong: rgba(14,42,71,0.26);
+  --terra: #c2643f; --terra-deep: #a04e2e; --terra-tint: #f3ddd2;
+  --gran: #2e5643; --gran-deep: #234534; --gran-tint: #dde8dd;
+  --honung: #b8862e; --honung-tint: #f2e4c4;
+  --safe: #3f7457; --danger: #b23b3b;
+  --accent: #c2643f; --accent-deep: #a04e2e; --bg-alt: var(--bg-deep); --ink-faint: #a8b0bc;
+  --serif: 'Fraunces','Times New Roman',serif;
+  --sans: 'Geist',-apple-system,sans-serif;
+  --mono: 'Geist Mono','Courier New',monospace;
+  --r-card: 16px; --r-el: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+h1,h2,h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.015em; }
+em { font-style: italic; color: var(--terra); }
+a { color: var(--terra-deep); }
+img { max-width: 100%; display: block; }
+.ic { width: 1em; height: 1em; fill: currentColor; flex-shrink: 0; }
+.container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+/* ── Reveal-motion ── */
+.rv { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; transform: translateY(22px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+  .rv.in { opacity: 1; transform: none; }
+}
+
+/* ── Riktig säkerkoll-meny (nav.css sköter dropdown/mobil/login) ── */
+nav.top { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px) saturate(1.1); -webkit-backdrop-filter: blur(12px) saturate(1.1); background: rgba(246,241,231,0.82); border-bottom: 1px solid var(--line); }
+.nav-inner { max-width: 1200px; margin: 0 auto; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.logo-mark { width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 50%; position: relative; }
+.logo-mark::after { content: ''; position: absolute; inset: 4px; background: var(--ink); border-radius: 50%; }
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-links a { text-decoration: none; font-size: 0.85rem; color: var(--ink-soft); transition: color 0.2s; position: relative; }
+.nav-links a:hover { color: var(--ink); }
+.nav-toggle { display: none; background: transparent; border: none; padding: 10px; cursor: pointer; margin: -10px; }
+.nav-toggle span { display: block; width: 24px; height: 2px; background: var(--ink); margin: 5px 0; transition: transform 0.3s, opacity 0.3s; border-radius: 1px; }
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ── Hero ── */
+.hero { padding: 64px 0 84px; }
+.hero-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 60px; align-items: center; }
+.eyebrow { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--terra-deep); display: inline-flex; align-items: center; gap: 12px; }
+.eyebrow::before { content: ''; width: 30px; height: 1px; background: var(--terra); }
+.hero h1 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); line-height: 1.04; margin: 18px 0 14px; }
+.hero-sub { font-size: 1.08rem; line-height: 1.55; color: var(--ink-soft); max-width: 44ch; margin-bottom: 30px; }
+
+.check-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); padding: 22px; box-shadow: 0 24px 60px -34px rgba(14,42,71,0.4); }
+.check-label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 10px; }
+.input-row { display: flex; gap: 10px; }
+.pw-wrap { position: relative; flex: 1; min-width: 0; }
+.pw-wrap input { width: 100%; font-family: var(--mono); font-size: 1rem; padding: 13px 46px 13px 15px; border: 1px solid var(--line-strong); border-radius: var(--r-el); background: #fff; color: var(--ink); }
+.pw-wrap input:focus { outline: 2px solid var(--terra); outline-offset: 1px; border-color: transparent; }
+.pw-wrap input::placeholder { color: #9aa5b1; }
+.toggle-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: none; color: var(--ink-mute); cursor: pointer; padding: 8px; display: grid; place-items: center; font-size: 1.05rem; }
+.toggle-eye:hover { color: var(--ink); }
+.btn { font-family: var(--sans); font-weight: 600; font-size: 0.97rem; cursor: pointer; border: none; border-radius: var(--r-el); padding: 13px 24px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; transition: background 0.18s, transform 0.12s; }
+.btn:active { transform: scale(0.98); }
+.btn-ink { background: var(--ink); color: var(--paper); }
+.btn-ink:hover { background: var(--ink-2); }
+.btn-terra { background: var(--terra-deep); color: #fff; }
+.btn-terra:hover { background: #8a3f22; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.check-note { margin-top: 14px; font-size: 0.82rem; line-height: 1.5; color: var(--ink-mute); }
+.check-note b { color: var(--ink-soft); font-weight: 600; }
+
+.result { margin-top: 16px; border-radius: 10px; padding: 15px 17px; font-size: 0.94rem; line-height: 1.55; display: none; }
+.result.show { display: block; }
+.result b { display: block; font-family: var(--serif); font-size: 1.15rem; margin-bottom: 3px; }
+.result.bad { background: #f7e2e2; color: #7c2626; border: 1px solid rgba(178,59,59,0.35); }
+.result.ok { background: var(--gran-tint); color: #24493a; border: 1px solid rgba(63,116,87,0.35); }
+.result.meh { background: var(--honung-tint); color: #6e5316; border: 1px solid rgba(184,134,46,0.35); }
+
+.hero-visual { position: relative; }
+.hero-visual::before { content: ''; position: absolute; inset: 26px -22px -22px 26px; background: var(--terra); border-radius: var(--r-card); z-index: 0; }
+.hero-visual img { position: relative; z-index: 1; border-radius: var(--r-card); aspect-ratio: 5/4; object-fit: cover; }
+
+/* ── Räknarband med blob-bakgrund ── */
+.counterband { position: relative; overflow: hidden; background: #0c2440; color: var(--paper); padding: 84px 0; text-align: center; }
+.cb-blobs { position: absolute; inset: -30%; z-index: 0; pointer-events: none; filter: blur(56px); opacity: 0.9;
+  background:
+    radial-gradient(38% 44% at 18% 30%, rgba(194,100,63,0.85), transparent 66%),
+    radial-gradient(40% 46% at 82% 22%, rgba(46,86,67,0.8), transparent 64%),
+    radial-gradient(46% 52% at 70% 82%, rgba(184,134,46,0.7), transparent 62%),
+    radial-gradient(36% 42% at 28% 82%, rgba(160,78,46,0.72), transparent 64%); }
+@media (prefers-reduced-motion: no-preference) {
+  .cb-blobs { animation: blobdrift 24s ease-in-out infinite alternate; }
+  @keyframes blobdrift { from { transform: translate3d(-3%, -2%, 0) scale(1.06); } to { transform: translate3d(4%, 3%, 0) scale(1.16); } }
+}
+.cb-inner { position: relative; z-index: 1; }
+.cb-label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(253,250,243,0.78); display: inline-flex; align-items: center; gap: 11px; margin-bottom: 20px; }
+.cb-dot { width: 8px; height: 8px; border-radius: 50%; background: #e8a186; box-shadow: 0 0 0 0 rgba(232,161,134,0.65); }
+@media (prefers-reduced-motion: no-preference) {
+  .cb-dot { animation: cbpulse 2s infinite; }
+  @keyframes cbpulse { 0% { box-shadow: 0 0 0 0 rgba(232,161,134,0.5); } 70% { box-shadow: 0 0 0 12px rgba(232,161,134,0); } 100% { box-shadow: 0 0 0 0 rgba(232,161,134,0); } }
+}
+.cb-num { font-family: var(--serif); font-weight: 500; font-size: clamp(2.5rem, 8.5vw, 6rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 40px rgba(12,36,64,0.5); }
+.cb-unit { margin-top: 18px; font-size: 1.08rem; color: rgba(253,250,243,0.82); }
+.cb-unit em { color: #e8a186; font-style: italic; }
+
+/* ── Verktyg (bento) ── */
+.tools { padding: 92px 0; }
+.tools h2, .learn h2, .pro h2, .rules h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.08; }
+.tools-head { max-width: 60ch; margin-bottom: 40px; }
+.tools-head p { margin-top: 12px; color: var(--ink-soft); font-size: 1.02rem; line-height: 1.55; }
+.bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-areas: "gen gen konv konv" "lapp url quiz doc"; gap: 14px; }
+.cell { border-radius: var(--r-card); border: 1px solid var(--line); background: var(--paper); text-decoration: none; color: var(--ink); display: flex; flex-direction: column; overflow: hidden; transition: transform 0.22s cubic-bezier(0.16,1,0.3,1), box-shadow 0.22s; position: relative; }
+.cell:hover { transform: translateY(-4px); box-shadow: 0 20px 44px -26px rgba(14,42,71,0.4); }
+.cell-body { padding: 20px 20px 22px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.cell-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 1.15rem; margin-bottom: 6px; background: rgba(14,42,71,0.07); color: var(--ink); }
+.cell h3 { font-family: var(--sans); font-weight: 650; font-size: 1.04rem; display: flex; align-items: center; gap: 9px; }
+.cell p { font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft); }
+.cell-link { margin-top: auto; padding-top: 10px; font-size: 0.86rem; font-weight: 600; color: var(--terra-deep); display: inline-flex; align-items: center; gap: 7px; }
+.cell:hover .cell-link { text-decoration: underline; text-underline-offset: 3px; }
+.cell img { width: 100%; height: 170px; object-fit: cover; }
+.cell-gen { grid-area: gen; } .cell-konv { grid-area: konv; }
+.cell-lapp { grid-area: lapp; } .cell-url { grid-area: url; }
+.cell-quiz { grid-area: quiz; } .cell-doc { grid-area: doc; }
+.cell-gen, .cell-konv { flex-direction: column; }
+.tint-gran { background: var(--gran-tint); border-color: rgba(46,86,67,0.2); }
+.tint-gran .cell-ico { background: rgba(46,86,67,0.14); color: var(--gran-deep); }
+.tint-honung { background: var(--honung-tint); border-color: rgba(184,134,46,0.25); }
+.tint-honung .cell-ico { background: rgba(184,134,46,0.16); color: #7c5d17; }
+.tint-terra { background: var(--terra-tint); border-color: rgba(194,100,63,0.25); }
+.tint-terra .cell-ico { background: rgba(194,100,63,0.15); color: var(--terra-deep); }
+.cell-ink { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.cell-ink p { color: rgba(253,250,243,0.7); }
+.cell-ink .cell-ico { background: rgba(253,250,243,0.12); color: var(--paper); }
+.cell-ink .cell-link { color: #e8a186; }
+.chip { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--terra-deep); color: #fff; font-weight: 500; }
+
+/* ── Akademi & Community (grönt band) ── */
+.learn { background: var(--gran); color: var(--paper); padding: 92px 0; }
+.learn-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+.learn h2 { color: var(--paper); max-width: 22ch; }
+.learn h2 em { color: #ecc27e; }
+.learn-head p { color: rgba(253,250,243,0.75); font-size: 1rem; line-height: 1.55; max-width: 42ch; }
+.learn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.learn-card { background: var(--paper); color: var(--ink); border-radius: var(--r-card); overflow: hidden; text-decoration: none; display: flex; flex-direction: column; transition: transform 0.22s cubic-bezier(0.16,1,0.3,1), box-shadow 0.22s; }
+.learn-card:hover { transform: translateY(-4px); box-shadow: 0 24px 50px -26px rgba(0,0,0,0.5); }
+.learn-card img { height: 220px; width: 100%; object-fit: cover; }
+.learn-card-body { padding: 22px 24px 26px; }
+.learn-card h3 { font-size: 1.45rem; margin-bottom: 8px; }
+.learn-card p { color: var(--ink-soft); font-size: 0.95rem; line-height: 1.55; }
+.learn-card .cell-link { margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; font-size: 0.9rem; font-weight: 600; color: var(--terra-deep); }
+
+/* ── Pro ── */
+.pro { padding: 96px 0; }
+.pro-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 64px; align-items: center; }
+.pro-visual { position: relative; }
+.pro-visual::before { content: ''; position: absolute; inset: -20px 24px 24px -20px; background: var(--honung-tint); border-radius: var(--r-card); }
+.pro-visual img { position: relative; border-radius: var(--r-card); aspect-ratio: 4/4.6; object-fit: cover; }
+.pro h2 { margin: 16px 0 14px; max-width: 18ch; }
+.pro-copy { color: var(--ink-soft); font-size: 1.02rem; line-height: 1.6; max-width: 50ch; margin-bottom: 26px; }
+.pro-list { list-style: none; display: flex; flex-direction: column; gap: 13px; margin-bottom: 30px; }
+.pro-list li { display: flex; gap: 13px; align-items: flex-start; font-size: 0.98rem; line-height: 1.5; }
+.pro-list .ic { color: var(--safe); margin-top: 3px; font-size: 1.05rem; }
+.pro-list b { font-weight: 650; }
+.pro-buy { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.pro-price b { font-family: var(--serif); font-size: 1.9rem; font-weight: 500; }
+.pro-price span { display: block; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); margin-top: 2px; }
+.pro-fine { margin-top: 16px; font-size: 0.84rem; color: var(--ink-mute); }
+
+/* ── Regler ── */
+.rules { padding: 88px 0; }
+.rules h2 { max-width: 24ch; margin-bottom: 42px; }
+.rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 48px; }
+.rule { border-top: 1px solid var(--line-strong); padding-top: 16px; }
+.rule i { font-family: var(--serif); font-style: italic; color: var(--terra); font-size: 1.15rem; display: block; margin-bottom: 8px; }
+.rule h3 { font-family: var(--sans); font-weight: 650; font-size: 1.06rem; margin-bottom: 6px; }
+.rule p { font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); }
+
+/* ── Footer ── */
+footer { background: var(--ink); color: rgba(253,250,243,0.75); padding: 56px 0 40px; }
+.foot-grid { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+.foot-brand { max-width: 34ch; }
+.foot-brand .logo { color: var(--paper); margin-bottom: 14px; }
+.foot-brand .logo-mark { background: var(--paper); color: var(--ink); }
+.foot-brand p { font-size: 0.9rem; line-height: 1.6; }
+.foot-col h4 { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(253,250,243,0.5); margin-bottom: 14px; font-weight: 500; }
+.foot-col a { display: block; color: rgba(253,250,243,0.85); text-decoration: none; font-size: 0.92rem; padding: 4px 0; }
+.foot-col a:hover { color: #e8a186; }
+.foot-line { margin-top: 44px; padding-top: 20px; border-top: 1px solid rgba(253,250,243,0.14); font-size: 0.8rem; color: rgba(253,250,243,0.55); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ── Mobil ── */
+@media (max-width: 900px) {
+  .hero { padding: 40px 0 60px; }
+  .hero-grid, .learn-grid, .pro-grid, .rules-grid { grid-template-columns: 1fr; }
+  .hero-grid { gap: 40px; }
+  .hero-visual { order: -1; }
+  .hero-visual::before { inset: 16px -12px -12px 16px; }
+  .bento { grid-template-columns: 1fr 1fr; grid-template-areas: "gen gen" "konv konv" "lapp url" "quiz doc"; }
+  .pro-grid { gap: 44px; }
+  .tools, .learn, .pro, .rules { padding: 64px 0; }
+  .input-row { flex-direction: column; }
+  .counterband { padding: 60px 0; }
+}
+@media (max-width: 480px) {
+  .container, .nav { padding-left: 18px; padding-right: 18px; }
+  .bento { grid-template-columns: 1fr; grid-template-areas: "gen" "konv" "lapp" "url" "quiz" "doc"; }
+  .cell img { height: 150px; }
+}
+
+/* ══ Interaktiva sektioner (mejl, styrka, bot, läckor, hur) ══ */
+.sec { padding: 92px 0; }
+.sec-alt { background: var(--bg-deep); }
+.sec-head { max-width: 60ch; margin-bottom: 34px; }
+.sec-num { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.2em; color: var(--terra-deep); display: block; margin-bottom: 12px; }
+.sec-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.1; }
+.sec-head p { margin-top: 13px; color: var(--ink-soft); font-size: 1.02rem; line-height: 1.6; }
+
+/* Ärlig skylt / offline-skylt */
+.sign { display: flex; gap: 14px; align-items: flex-start; border-radius: 12px; padding: 15px 18px; margin-bottom: 20px; }
+.sign.warm { background: var(--honung-tint); border: 1px solid rgba(184,134,46,0.3); }
+.sign.cool { background: var(--gran-tint); border: 1px solid rgba(63,116,87,0.3); }
+.sign .sic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+.sign.warm .sic { background: rgba(184,134,46,0.2); color: #7c5d17; }
+.sign.cool .sic { background: rgba(63,116,87,0.2); color: #2e5a44; }
+.sign b { display: block; font-family: var(--sans); font-weight: 650; font-size: 0.95rem; margin-bottom: 2px; }
+.sign p { font-size: 0.9rem; line-height: 1.55; color: var(--ink-soft); }
+
+.field-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); padding: 24px; box-shadow: 0 20px 50px -34px rgba(14,42,71,0.4); }
+.field-label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 10px; }
+.field-row { display: flex; gap: 10px; }
+.field-row input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 1rem; padding: 13px 15px; border: 1px solid var(--line-strong); border-radius: var(--r-el); background: #fff; color: var(--ink); }
+.field-row input:focus { outline: 2px solid var(--terra); outline-offset: 1px; border-color: transparent; }
+.field-row input::placeholder { color: #9aa5b1; }
+.hp-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(253,250,243,0.4); border-top-color: var(--paper); border-radius: 50%; margin-right: 4px; vertical-align: -2px; }
+@media (prefers-reduced-motion: no-preference) { .spinner { animation: spin 0.7s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } }
+
+/* Mejlresultat */
+.eresult { display: none; margin-top: 18px; border-radius: 12px; padding: 20px 22px; }
+.eresult.show { display: block; }
+.eresult.safe { background: var(--gran-tint); border: 1px solid rgba(63,116,87,0.4); }
+.eresult.danger { background: #f7e2e2; border: 1px solid rgba(178,59,59,0.4); }
+.eresult.error { background: var(--honung-tint); border: 1px solid rgba(184,134,46,0.4); }
+.eresult h3 { font-size: 1.3rem; margin-bottom: 8px; }
+.eresult p { font-size: 0.95rem; line-height: 1.6; color: var(--ink-soft); }
+.email-risk { display: flex; align-items: baseline; gap: 12px; margin: 14px 0; }
+.email-risk-score { font-family: var(--serif); font-size: 3rem; font-weight: 500; line-height: 1; color: var(--danger); }
+.email-risk-label { font-family: var(--mono); font-size: 0.8rem; color: #7c2626; }
+.email-breach-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.ebreach { display: flex; align-items: baseline; gap: 14px; background: rgba(253,250,243,0.7); border-radius: 9px; padding: 11px 14px; }
+.ebreach-year { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-mute); min-width: 42px; }
+.ebreach-name { font-weight: 650; font-size: 0.95rem; }
+.ebreach-data { font-size: 0.82rem; color: var(--ink-soft); margin-top: 2px; }
+.ebreach-records { margin-left: auto; font-family: var(--mono); font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; }
+.email-breach-more { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-mute); margin-top: 10px; }
+
+/* Styrkemätare */
+.strength-card { max-width: 620px; }
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 60px; }
+.toggle-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: none; color: var(--ink-mute); cursor: pointer; padding: 8px; font-family: var(--sans); font-size: 0.82rem; }
+.toggle-eye:hover { color: var(--ink); }
+.strength-meter { display: flex; gap: 6px; margin: 18px 0 12px; }
+.sbar { flex: 1; height: 7px; border-radius: 4px; background: var(--bg-deep); transition: background 0.3s; }
+.sbar.active.s1, .sbar.active.s2 { background: var(--danger); }
+.sbar.active.s3 { background: var(--honung); }
+.sbar.active.s4, .sbar.active.s5 { background: var(--safe); }
+.strength-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.strength-label { font-weight: 650; font-size: 1.05rem; }
+.strength-time { font-family: var(--mono); font-size: 0.85rem; color: var(--ink-mute); }
+.strength-tip { margin-top: 10px; font-size: 0.9rem; line-height: 1.55; color: var(--ink-soft); min-height: 1.2em; }
+
+/* Botkamp */
+.bot-card { }
+.bot-arena { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: stretch; margin: 22px 0; }
+.bot-side { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px; text-align: center; transition: border-color 0.2s; }
+.bot-side.running { border-color: var(--terra); }
+.bot-side.found { border-color: var(--danger); }
+.bot-face { font-family: var(--mono); font-size: 1.5rem; margin-bottom: 10px; letter-spacing: 0.05em; }
+.bot-name { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+.bot-status { font-size: 0.85rem; color: var(--ink-mute); line-height: 1.4; min-height: 2.4em; }
+.bot-vs { display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--terra); }
+.phase-track { display: flex; gap: 8px; margin: 18px 0; flex-wrap: wrap; }
+.phase-step { flex: 1; min-width: 120px; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; color: var(--ink-mute); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; transition: all 0.2s; }
+.phase-step.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.phase-step.done { background: var(--gran-tint); color: #2e5a44; border-color: rgba(63,116,87,0.3); }
+.bot-phase-msg { font-size: 0.88rem; color: var(--ink-soft); min-height: 1.3em; margin-bottom: 14px; }
+.bot-stats { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.bstat .bk { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 5px; }
+.bstat .bv { font-family: var(--mono); font-size: 1.15rem; word-break: break-all; }
+.bot-feed { margin-top: 16px; background: #0e2a47; border-radius: 12px; padding: 14px 16px; height: 168px; overflow: hidden; }
+.bot-feed-inner { display: flex; flex-direction: column; gap: 3px; }
+.bot-feed-entry { display: flex; gap: 8px; font-family: var(--mono); font-size: 0.78rem; color: rgba(253,250,243,0.7); }
+.bot-feed-entry .feed-label { color: #7fae94; }
+.bot-feed-entry.hit { color: #e8a186; font-weight: 500; }
+.bot-found-msg { display: none; margin-top: 18px; border-radius: 12px; padding: 18px 20px; }
+.bot-found-msg.show { display: block; }
+.bot-found-msg { background: #f7e2e2; border: 1px solid rgba(178,59,59,0.4); }
+.bot-found-msg.safe { background: var(--gran-tint); border-color: rgba(63,116,87,0.4); }
+.bot-found-msg h3 { font-size: 1.2rem; margin-bottom: 6px; }
+.bot-found-msg p { font-size: 0.92rem; line-height: 1.55; color: var(--ink-soft); }
+.found-pw { font-family: var(--mono); background: rgba(178,59,59,0.14); padding: 1px 7px; border-radius: 4px; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti-piece { position: absolute; top: -12px; width: 8px; height: 8px; border-radius: 1px; }
+@media (prefers-reduced-motion: no-preference) { .confetti-piece { animation: fall linear forwards; } @keyframes fall { to { transform: translateY(340px) rotate(540deg); opacity: 0; } } }
+.bot-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+
+/* Läcklista */
+.breach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bc { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; }
+.bc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.bc-date { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; color: var(--terra-deep); }
+.bc-count { text-align: right; }
+.bc-count b { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; display: block; line-height: 1; }
+.bc-count small { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.1em; color: var(--ink-mute); }
+.bc h3 { font-family: var(--sans); font-weight: 650; font-size: 1.1rem; margin-bottom: 6px; }
+.bc p { font-size: 0.88rem; line-height: 1.55; color: var(--ink-soft); }
+
+/* Hur det funkar (steg) */
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 8px; counter-reset: step; }
+.step { position: relative; padding: 0 18px; border-left: 1px solid var(--line-strong); }
+.step:first-child { border-left: none; padding-left: 0; }
+.step .sn { font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--terra); display: block; margin-bottom: 10px; }
+.step h3 { font-family: var(--sans); font-weight: 650; font-size: 0.98rem; margin-bottom: 6px; line-height: 1.25; }
+.step p { font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
+.step .mono { font-family: var(--mono); font-size: 0.8em; word-break: break-all; }
+
+@media (max-width: 900px) {
+  .sec { padding: 64px 0; }
+  .breach-grid { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; gap: 22px; }
+  .step { border-left: none; padding: 0 0 0 16px; border-left: 2px solid var(--line-strong); }
+  .step:first-child { padding-left: 16px; }
+  .bot-stats { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (max-width: 620px) {
+  .bot-arena { grid-template-columns: 1fr; }
+  .bot-vs { padding: 4px 0; }
+}
+</style>
+<link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+<style id="ny-design">
+/* ===== Säkerkoll, ny design (förhandsvisning 2026-11-18) =====
+   Bygger på Lavis: vätskefyllning på knappar, linjer under länkar, hamburgarmenyn och figurerna.
+   Den gamla stilen ligger kvar ovanför för verktygens tillstånd (resultat, styrka, botkamp). */
+:root {
+  --sig-accent: var(--terra);
+  --sig-btn: #0e2a47; --sig-btn-ink: #fdfaf3;
+  --sig-fill-top: #e39069; --sig-fill-bottom: #d4764c;
+  --wrap: 1180px;
+}
+html[data-theme="dark"] { --sig-btn: #ebe6db; --sig-btn-ink: #0f1a27; --sig-fill-top: #e39069; --sig-fill-bottom: #d4764c; }
+html[data-theme="dark"] .liq:hover, html[data-theme="dark"] .liq:focus-visible { color: #0f1a27; }
+
+/* --- Lavis: vätskefyllning, linjer --- */
+.liq { --liq-r: 999px; position: relative; isolation: isolate; overflow: hidden; border: 0; border-radius: var(--liq-r); clip-path: inset(0 round var(--liq-r)); background: transparent; color: var(--sig-btn-ink); transition: color .6s ease, transform .2s ease; }
+.liq::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; border-radius: inherit; background: var(--sig-btn); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sig-btn-ink) 20%, transparent); transition: opacity 0s; }
+.liq::before { content: ""; position: absolute; z-index: -1; left: -15%; width: 130%; bottom: -2px; height: 170%; transform: translateY(100%); background: linear-gradient(180deg, var(--sig-fill-top) 0%, var(--sig-fill-bottom) 100%); border-radius: 46% 46% 0 0; transition: transform .95s cubic-bezier(.2,.75,.25,1); pointer-events: none; }
+.liq:hover, .liq:focus-visible { color: var(--sig-btn); }
+.liq:hover::before, .liq:focus-visible::before { transform: translateY(0); }
+.liq:hover::after, .liq:focus-visible::after { opacity: 0; transition: opacity 0s .95s; }
+.liq:active { transform: translateY(1px); }
+.liq:focus-visible { outline: 2px solid var(--sig-accent); outline-offset: 3px; }
+.liq-ghost { --liq-r: 999px; position: relative; isolation: isolate; overflow: hidden; border: 0; border-radius: var(--liq-r); clip-path: inset(0 round var(--liq-r)); background: transparent; color: inherit; transition: color .6s ease, transform .2s ease; }
+.liq-ghost::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); transition: opacity 0s; }
+.liq-ghost::before { content: ""; position: absolute; z-index: -1; left: -15%; width: 130%; bottom: -2px; height: 170%; transform: translateY(100%); background: var(--sig-accent); border-radius: 46% 46% 0 0; transition: transform .95s cubic-bezier(.2,.75,.25,1); pointer-events: none; }
+.liq-ghost:hover, .liq-ghost:focus-visible { color: var(--sig-btn); }
+.liq-ghost:hover::before, .liq-ghost:focus-visible::before { transform: translateY(0); }
+.liq-ghost:hover::after, .liq-ghost:focus-visible::after { opacity: 0; transition: opacity 0s .95s; }
+.liq-ghost:active { transform: translateY(1px); }
+.liq-ghost:focus-visible { outline: 2px solid var(--sig-accent); outline-offset: 3px; }
+.nav-link { position: relative; text-decoration: none; }
+.nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px; background: var(--sig-accent); transform: scaleX(0); transform-origin: left center; transition: transform .3s cubic-bezier(.4,0,.2,1); }
+.nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+/* --- Grund --- */
+body { font-size: 17px; line-height: 1.55; }
+body::before { display: none; }
+.rv { opacity: 1 !important; transform: none !important; transition: none !important; }   /* inget väntar på att tona in */
+.wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 420; letter-spacing: -0.02em; line-height: 1.04; color: var(--ink); }
+h2 { font-size: clamp(34px, 4.6vw, 58px); }
+h3 { font-size: 23px; line-height: 1.15; }
+h1 em, h2 em { font-style: italic; color: var(--terra); }
+.lede { font-size: clamp(18px, 1.5vw, 20px); color: var(--ink-soft); max-width: 50ch; margin-top: 18px; }
+.knapp { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 26px; font: 600 16px var(--sans); white-space: nowrap; cursor: pointer; text-decoration: none; }
+.knapp .ic { width: 18px; height: 18px; }
+.knapp.liten { height: 44px; padding: 0 20px; font-size: 15px; }
+:focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; border-radius: 6px; }
+input, button, select, textarea { accent-color: var(--terra); }
+
+/* --- Toppen --- */
+nav.top { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+nav.top .nav-inner { width: min(var(--wrap), 100% - 40px); max-width: none; margin-inline: auto; padding: 0; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+nav.top .logo { font-family: var(--serif); font-size: 24px; font-weight: 500; letter-spacing: -0.02em; gap: 10px; }
+nav.top .logo-mark { width: 24px; height: 24px; border-width: 2px; }
+nav.top .nav-links { gap: 30px; position: static; background: none; padding: 0; box-shadow: none; border: 0; flex-direction: row; }
+nav.top .nav-links > a:not(.nav-login), nav.top .nav-dd-btn { font-size: 15px; font-weight: 500; color: var(--ink); position: relative; }
+nav.top .nav-links > a:not(.nav-login)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px; background: var(--sig-accent); transform: scaleX(0); transform-origin: left center; transition: transform .3s cubic-bezier(.4,0,.2,1); }
+nav.top .nav-links > a:not(.nav-login):hover::after, nav.top .nav-links > a:not(.nav-login):focus-visible::after { transform: scaleX(1); }
+nav.top .nav-login.liq { background: transparent; border: 0; color: var(--sig-btn-ink); height: 44px; padding: 0 20px; display: inline-flex; align-items: center; font: 600 15px var(--sans); text-decoration: none; white-space: nowrap; }
+nav.top .nav-login.liq:hover, nav.top .nav-login.liq:focus-visible { color: var(--sig-btn); background: transparent; }
+html[data-theme="dark"] nav.top .nav-login.liq { color: var(--sig-btn-ink); background: transparent; }
+html[data-theme="dark"] nav.top .nav-login.liq:hover, html[data-theme="dark"] nav.top .nav-login.liq:focus-visible { color: #0f1a27; }
+.nav-toggle { display: none !important; }
+#menu-btn { display: none; position: relative; z-index: 60; width: 44px; height: 44px; place-items: center; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.hb { position: relative; display: block; width: 24px; height: 16px; }
+.hb span { position: absolute; left: 0; width: 100%; height: 2.5px; border-radius: 9px; background: currentColor; transition: top .45s cubic-bezier(.6,.05,.2,1), transform .45s cubic-bezier(.6,.05,.2,1), opacity .35s ease; }
+.hb span:nth-child(1) { top: 0; }
+.hb span:nth-child(2) { top: 6.75px; background: var(--sig-accent); }
+.hb span:nth-child(3) { top: 13.5px; }
+#menu-btn.open .hb span:nth-child(1) { top: 6.75px; transform: rotate(45deg); }
+#menu-btn.open .hb span:nth-child(2) { opacity: 0; transform: translateX(-32px) scaleX(.35); }
+#menu-btn.open .hb span:nth-child(3) { top: 6.75px; transform: rotate(-45deg); }
+#menu { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 88px 28px 36px; background: var(--bg); overflow-y: auto;
+  clip-path: circle(0px at var(--cx, calc(100% - 42px)) var(--cy, 36px)); visibility: hidden; transition: clip-path .6s cubic-bezier(.76,0,.24,1), visibility 0s linear .6s; }
+#menu.open { clip-path: circle(150% at var(--cx, calc(100% - 42px)) var(--cy, 36px)); visibility: visible; transition: clip-path .6s cubic-bezier(.76,0,.24,1), visibility 0s; }
+#menu ul { list-style: none; display: grid; gap: 4px; }
+#menu .m-item { opacity: 0; transform: translateX(-28px); transition: opacity .3s ease, transform .3s ease; }
+#menu.open .m-item { opacity: 1; transform: none; transition: opacity .5s ease calc(.18s + var(--i) * .07s), transform .6s cubic-bezier(.16,1,.3,1) calc(.18s + var(--i) * .07s); }
+#menu li a { display: flex; align-items: baseline; gap: 16px; padding: 7px 0; font: 420 clamp(32px, 9vw, 42px)/1 var(--serif); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+#menu li a span { font: 500 15px var(--sans); color: var(--sig-accent); letter-spacing: 0; }
+#menu .m-fot { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 900px) {
+  nav.top .nav-links { display: none !important; }
+  #menu-btn { display: grid; }
+  nav.top .nav-inner { height: 64px; }
+}
+
+/* --- Hjälten: lösenordskollen är sidan --- */
+.hj { padding: clamp(40px, 7vw, 96px) 0 0; overflow: clip; }
+.hj-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 72px); align-items: end; }
+.hj-text { padding-bottom: clamp(40px, 6vw, 88px); }
+.hj h1 { font-size: clamp(46px, 7.6vw, 104px); line-height: .96; letter-spacing: -0.035em; }
+.hj .lede { max-width: 40ch; }
+.koll { margin-top: 36px; max-width: 620px; }
+.koll label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.koll .input-row { gap: 10px; }
+.koll .pw-wrap input, .rad input, .ruta .pw-wrap input { height: 58px; padding: 0 52px 0 20px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); font: 500 17px var(--mono); color: var(--ink); }
+.rad input { padding: 0 20px; flex: 1; min-width: 0; }
+.koll .pw-wrap input:focus, .rad input:focus, .ruta .pw-wrap input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--terra) 22%, transparent); }
+.koll .toggle-eye, .ruta .toggle-eye { right: 12px; font-size: 13px; }
+.koll .knapp, .rad .knapp { height: 58px; padding: 0 30px; }
+.not { margin-top: 14px; font-size: 14.5px; line-height: 1.5; color: var(--ink-mute); max-width: 58ch; }
+.not b { color: var(--ink); font-weight: 600; }
+.hj-bild { align-self: end; }
+.hj-bild img { width: 100%; max-height: 520px; object-fit: contain; object-position: center bottom; }
+
+/* --- Räknaren: mörkt band --- */
+.band { background: #0e2a47; color: #fdfaf3; padding: clamp(56px, 8vw, 104px) 0; text-align: center; }
+html[data-theme="dark"] .band { background: #09131f; }
+.band .cb-num { font: 380 clamp(52px, 11.5vw, 168px)/.95 var(--serif); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: #fdfaf3; }
+.band p { margin-top: 18px; font-size: clamp(17px, 1.6vw, 21px); color: rgba(253, 250, 243, .78); }
+.band p em { font-style: italic; color: #e8a186; font-family: var(--serif); }
+
+/* --- Avsnitt --- */
+.avs { padding: clamp(64px, 9vw, 128px) 0; }
+.avs.papper { background: var(--paper); }
+.avs.djup { background: var(--bg-deep); }
+.avs-huvud { max-width: 760px; margin-bottom: clamp(32px, 4vw, 56px); }
+.tva { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.tva > img { width: 100%; max-height: 440px; object-fit: contain; }
+.rad { display: flex; gap: 10px; margin-top: 28px; max-width: 620px; }
+.ruta { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: clamp(22px, 3vw, 36px); }
+.avs.papper .ruta { background: var(--bg); }
+.ruta > label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.ruta .not { margin: 0 0 22px; max-width: none; }
+.tva.styrka { align-items: start; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.par h3 { font-size: 30px; margin-bottom: 8px; }
+.par .ruta > p.om { color: var(--ink-soft); font-size: 16px; margin-bottom: 20px; }
+.bot-feed { border-radius: 14px; }
+.phase-step { font-family: var(--sans); font-size: 13px; letter-spacing: 0; border-radius: 10px; }
+.bstat .bk { font-family: var(--sans); font-size: 12.5px; letter-spacing: 0; text-transform: none; }
+.strength-label { font-family: var(--sans); }
+
+/* --- Verktygen: accentfärgat block --- */
+.verktyg { background: var(--terra); color: #1b0f08; padding: clamp(64px, 9vw, 128px) 0; --sig-btn: #1b0f08; }
+.verktyg h2 { color: #1b0f08; }
+.verktyg h2 em { color: #fdfaf3; }
+.verktyg .lede { color: rgba(27, 15, 8, .78); }
+.v-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 5vw, 72px); margin-top: clamp(32px, 4vw, 56px); border-top: 1.5px solid rgba(27, 15, 8, .28); }
+.v-lista a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 20px; padding: 24px 0; border-bottom: 1.5px solid rgba(27, 15, 8, .28); color: #1b0f08; text-decoration: none; }
+.v-lista h3 { font-size: clamp(24px, 2.6vw, 34px); color: #1b0f08; }
+.v-lista p { grid-column: 1; font-size: 16px; color: rgba(27, 15, 8, .78); max-width: 44ch; }
+.v-lista .pil { grid-row: 1 / span 2; grid-column: 2; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(27, 15, 8, .5); transition: background-color .25s ease, color .25s ease, transform .3s cubic-bezier(.2,.75,.25,1); }
+.v-lista .pil .ic { width: 20px; height: 20px; }
+.v-lista a:hover .pil, .v-lista a:focus-visible .pil { background: #1b0f08; color: #fdfaf3; transform: translateX(4px); }
+.v-lista small { font: 600 13px var(--sans); color: #fdfaf3; margin-left: 10px; vertical-align: 4px; }
+
+/* --- Lär dig --- */
+.lar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.lar a { display: grid; grid-template-rows: auto 1fr; background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; color: var(--ink); text-decoration: none; }
+.lar .bild { background: var(--bg-deep); padding: 28px 28px 0; }
+.lar .bild img { width: 100%; height: 240px; object-fit: contain; object-position: center bottom; transition: transform .5s ease; }
+.lar a:hover .bild img { transform: scale(1.03); }
+.lar .text { padding: 26px 28px 30px; }
+.lar h3 { font-size: 30px; }
+.lar p { margin-top: 10px; color: var(--ink-soft); }
+.vidare { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-weight: 600; color: var(--terra-deep); }
+.vidare .ic { width: 17px; height: 17px; transition: transform .3s cubic-bezier(.2,.75,.25,1); }
+a:hover .vidare .ic { transform: translateX(4px); }
+
+/* --- Pro --- */
+.pro2 { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.pro2 > img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; }
+.pro2 ul { list-style: none; display: grid; gap: 14px; margin-top: 28px; }
+.pro2 li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; color: var(--ink-soft); }
+.pro2 li .ic { width: 20px; height: 20px; margin-top: 3px; color: var(--terra); }
+.pro2 li b { color: var(--ink); font-weight: 600; }
+.pris { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-top: 34px; }
+.pris b { font: 420 54px/1 var(--serif); letter-spacing: -0.03em; }
+.pris span { display: block; font-size: 14.5px; color: var(--ink-mute); margin-top: 4px; }
+.namn-pro { font: 600 15px var(--sans); color: var(--terra-deep); margin-bottom: 14px; }
+
+/* --- Läckor, regler, under huven --- */
+.breach-grid { gap: 16px; }
+.bc { border-radius: 16px; }
+.regler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 5vw, 72px); border-top: 1px solid var(--line-strong); }
+.regler div { display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; padding: 26px 0; border-bottom: 1px solid var(--line-strong); }
+.regler i { font: 420 30px/1 var(--serif); font-style: normal; color: var(--terra); grid-row: 1 / span 2; }
+.regler p { color: var(--ink-soft); font-size: 16px; }
+.steg5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line-strong); }
+.steg5 div { padding: 24px 20px 0 0; }
+.steg5 div + div { padding-left: 20px; border-left: 1px solid var(--line-strong); }
+.steg5 i { font: 420 30px/1 var(--serif); font-style: normal; color: var(--terra); }
+.steg5 h3 { font-size: 20px; margin: 12px 0 8px; }
+.steg5 p { font-size: 15px; color: var(--ink-soft); }
+.lugn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: clamp(28px, 5vw, 72px); align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+.lugn img { width: 100%; max-height: 260px; object-fit: contain; object-position: right bottom; }
+
+/* --- Sidfot --- */
+.fot { background: #0e2a47; color: #fdfaf3; padding: 72px 0 44px; }
+html[data-theme="dark"] .fot { background: #09131f; }
+.fot-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
+.fot .logo { color: #fdfaf3; font: 500 26px var(--serif); display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.fot .logo-mark { border-color: #fdfaf3; }
+.fot .logo-mark::after { background: #fdfaf3; }
+.fot p { color: rgba(253, 250, 243, .7); margin-top: 14px; max-width: 34ch; font-size: 15.5px; }
+.fot h4 { font: 600 14px var(--sans); color: rgba(253, 250, 243, .6); margin-bottom: 16px; }
+.fot ul { list-style: none; display: grid; gap: 12px; justify-items: start; }
+.fot ul a { color: #fdfaf3; font-size: 15.5px; }
+.fot-rad { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 56px; padding-top: 22px; border-top: 1px solid rgba(253, 250, 243, .16); font-size: 14px; color: rgba(253, 250, 243, .6); }
+.fot-rad a { color: inherit; }
+
+@media (max-width: 900px) {
+  .hj-grid, .tva, .pro2, .lugn { grid-template-columns: 1fr; }
+  .hj-text { padding-bottom: 8px; }
+  .hj-bild img { max-height: 300px; }
+  .tva > img { max-height: 280px; order: -1; }
+  .par, .lar, .v-lista, .regler { grid-template-columns: 1fr; }
+  .pro2 > img { aspect-ratio: 16 / 10; }
+  .steg5 { grid-template-columns: 1fr; }
+  .steg5 div, .steg5 div + div { padding: 20px 0; border-left: 0; border-bottom: 1px solid var(--line-strong); }
+  .fot-grid { grid-template-columns: 1fr 1fr; }
+  .koll .input-row, .rad { flex-direction: column; }
+  .koll .knapp, .rad .knapp { width: 100%; }
+  .lugn img { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liq::before, .liq-ghost::before { border-radius: 0; bottom: 0; height: 100%; transition: transform .2s ease; }
+  .liq:hover::after, .liq:focus-visible::after, .liq-ghost:hover::after, .liq-ghost:focus-visible::after { transition: opacity 0s .2s; }
+  .nav-link::after, nav.top .nav-links > a::after { transition: none; }
+  #menu, #menu.open { clip-path: none; transition: opacity .2s; }
+  #menu:not(.open) { opacity: 0; }
+  #menu .m-item, #menu.open .m-item, .hb span { transition-duration: .15s; transition-delay: 0s; }
+  .lar .bild img, .v-lista .pil, .vidare .ic { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-shield-check" viewBox="0 0 256 256"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></symbol>
+<symbol id="i-key" viewBox="0 0 256 256"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></symbol>
+<symbol id="i-envelope-simple" viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></symbol>
+<symbol id="i-files" viewBox="0 0 256 256"><path d="M213.66,66.34l-40-40A8,8,0,0,0,168,24H88A16,16,0,0,0,72,40V56H56A16,16,0,0,0,40,72V216a16,16,0,0,0,16,16H168a16,16,0,0,0,16-16V200h16a16,16,0,0,0,16-16V72A8,8,0,0,0,213.66,66.34ZM168,216H56V72h76.69L168,107.31v84.53c0,.06,0,.11,0,.16s0,.1,0,.16V216Zm32-32H184V104a8,8,0,0,0-2.34-5.66l-40-40A8,8,0,0,0,136,56H88V40h76.69L200,75.31Zm-56-32a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,152Zm0,32a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,184Z"/></symbol>
+<symbol id="i-chat-circle" viewBox="0 0 256 256"><path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></symbol>
+<symbol id="i-graduation-cap" viewBox="0 0 256 256"><path d="M251.76,88.94l-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V240a8,8,0,0,0,16,0V199.51a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12ZM128,200c-43.27,0-68.72-21.14-80-33.71V126.4l76.24,40.66a8,8,0,0,0,7.52,0L176,143.47v46.34C163.4,195.69,147.52,200,128,200Zm80-33.75a97.83,97.83,0,0,1-16,14.25V134.93l16-8.53ZM188,118.94l-.22-.13-56-29.87a8,8,0,0,0-7.52,14.12L171,128l-43,22.93L25,96,128,41.07,231,96Z"/></symbol>
+<symbol id="i-bell-ringing" viewBox="0 0 256 256"><path d="M224,71.1a8,8,0,0,1-10.78-3.42,94.13,94.13,0,0,0-33.46-36.91,8,8,0,1,1,8.54-13.54,111.46,111.46,0,0,1,39.12,43.09A8,8,0,0,1,224,71.1ZM35.71,72a8,8,0,0,0,7.1-4.32A94.13,94.13,0,0,1,76.27,30.77a8,8,0,1,0-8.54-13.54A111.46,111.46,0,0,0,28.61,60.32,8,8,0,0,0,35.71,72Zm186.1,103.94A16,16,0,0,1,208,200H167.2a40,40,0,0,1-78.4,0H48a16,16,0,0,1-13.79-24.06C43.22,160.39,48,138.28,48,112a80,80,0,0,1,160,0C208,138.27,212.78,160.38,221.81,175.94ZM150.62,200H105.38a24,24,0,0,0,45.24,0ZM208,184c-10.64-18.27-16-42.49-16-72a64,64,0,0,0-128,0c0,29.52-5.38,53.74-16,72Z"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol>
+<symbol id="i-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+<symbol id="i-list" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol>
+<symbol id="i-lock-key" viewBox="0 0 256 256"><path d="M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></symbol>
+<symbol id="i-swap" viewBox="0 0 256 256"><path d="M224,48V152a16,16,0,0,1-16,16H99.31l10.35,10.34a8,8,0,0,1-11.32,11.32l-24-24a8,8,0,0,1,0-11.32l24-24a8,8,0,0,1,11.32,11.32L99.31,152H208V48H96v8a8,8,0,0,1-16,0V48A16,16,0,0,1,96,32H208A16,16,0,0,1,224,48ZM168,192a8,8,0,0,0-8,8v8H48V104H156.69l-10.35,10.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L156.69,88H48a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16H160a16,16,0,0,0,16-16v-8A8,8,0,0,0,168,192Z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 256 256"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></symbol>
+<symbol id="i-file-pdf" viewBox="0 0 256 256"><path d="M224,152a8,8,0,0,1-8,8H192v16h16a8,8,0,0,1,0,16H192v16a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152ZM92,172a28,28,0,0,1-28,28H56v8a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8H64A28,28,0,0,1,92,172Zm-16,0a12,12,0,0,0-12-12H56v24h8A12,12,0,0,0,76,172Zm88,8a36,36,0,0,1-36,36H112a8,8,0,0,1-8-8V152a8,8,0,0,1,8-8h16A36,36,0,0,1,164,180Zm-16,0a20,20,0,0,0-20-20h-8v40h8A20,20,0,0,0,148,180ZM40,112V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88v24a8,8,0,0,1-16,0V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0ZM160,80h28.69L160,51.31Z"/></symbol>
+<symbol id="i-magnifying-glass" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol>
+<symbol id="i-robot" viewBox="0 0 256 256"><path d="M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48Zm16,144a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V80A16,16,0,0,1,56,64H200a16,16,0,0,1,16,16Zm-52-56H92a28,28,0,0,0,0,56h72a28,28,0,0,0,0-56Zm-24,16v24H116V152ZM80,164a12,12,0,0,1,12-12h8v24H92A12,12,0,0,1,80,164Zm84,12h-8V152h8a12,12,0,0,1,0,24ZM72,108a12,12,0,1,1,12,12A12,12,0,0,1,72,108Zm88,0a12,12,0,1,1,12,12A12,12,0,0,1,160,108Z"/></symbol>
+<symbol id="i-warning" viewBox="0 0 256 256"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></symbol>
+<symbol id="i-password" viewBox="0 0 256 256"><path d="M48,56V200a8,8,0,0,1-16,0V56a8,8,0,0,1,16,0Zm92,54.5L120,117V96a8,8,0,0,0-16,0v21L84,110.5a8,8,0,0,0-5,15.22l20,6.49-12.34,17a8,8,0,1,0,12.94,9.4l12.34-17,12.34,17a8,8,0,1,0,12.94-9.4l-12.34-17,20-6.49A8,8,0,0,0,140,110.5ZM246,115.64A8,8,0,0,0,236,110.5L216,117V96a8,8,0,0,0-16,0v21l-20-6.49a8,8,0,0,0-4.95,15.22l20,6.49-12.34,17a8,8,0,1,0,12.94,9.4l12.34-17,12.34,17a8,8,0,1,0,12.94-9.4l-12.34-17,20-6.49A8,8,0,0,0,246,115.64Z"/></symbol>
+<symbol id="i-shield-warning" viewBox="0 0 256 256"><path d="M120,136V96a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,48a12,12,0,1,0-12-12A12,12,0,0,0,128,184ZM224,56v56c0,52.72-25.52,84.67-46.93,102.19-23.06,18.86-46,25.27-47,25.53a8,8,0,0,1-4.2,0c-1-.26-23.91-6.67-47-25.53C57.52,196.67,32,164.72,32,112V56A16,16,0,0,1,48,40H208A16,16,0,0,1,224,56Zm-16,0L48,56l0,56c0,37.3,13.82,67.51,41.07,89.81A128.25,128.25,0,0,0,128,223.62a129.3,129.3,0,0,0,39.41-22.2C194.34,179.16,208,149.07,208,112Z"/></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 256 256"><path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
+</svg>
+
+<style>.oss{border-bottom:1px solid var(--line,rgba(14,42,71,.12));font:400 14px/1.4 var(--sans,'Geist',sans-serif);color:var(--ink-soft,#3d5270);padding:9px 0;position:relative;z-index:5}.oss-in{width:min(1200px,100% - 40px);margin-inline:auto}.oss a{color:var(--ink,#0e2a47);font-weight:600}</style>
+<div class="oss"><div class="oss-in">Säkerkoll är öppen källkod. <a class="nav-link" href="https://github.com/northcrafto/sakerkoll">Läs koden på GitHub</a></div></div>
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo"><span class="logo-mark"></span><span>Säkerkoll</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login knapp liten liq" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+    <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Meny"><span class="hb"><span></span><span></span><span></span></span></button>
+  </div>
+</nav>
+
+<div id="menu" aria-hidden="true">
+  <ul>
+    <li class="m-item" style="--i:0"><a href="/akademi"><span>01</span>Akademi</a></li>
+    <li class="m-item" style="--i:1"><a href="/community"><span>02</span>Community</a></li>
+    <li class="m-item" style="--i:2"><a href="/konvertera"><span>03</span>Konvertera</a></li>
+    <li class="m-item" style="--i:3"><a href="/generator"><span>04</span>Lösenord</a></li>
+    <li class="m-item" style="--i:4"><a href="/krypterad-lapp"><span>05</span>Krypterad lapp</a></li>
+    <li class="m-item" style="--i:5"><a href="/url-koll"><span>06</span>URL-koll</a></li>
+    <li class="m-item" style="--i:6"><a href="/quiz"><span>07</span>Quiz</a></li>
+    <li class="m-item" style="--i:7"><a href="#pro"><span>08</span>Pro</a></li>
+  </ul>
+  <div class="m-fot m-item" style="--i:8">
+    <a class="knapp liten liq" href="/akademi/logga-in">Logga in</a>
+    <button class="knapp liten liq-ghost" type="button" id="menu-tema">Mörkt eller ljust</button>
+  </div>
+</div>
+
+<main>
+<section class="hj">
+  <div class="wrap hj-grid">
+    <div class="hj-text">
+      <h1>Har ditt lösenord redan <em>läckt?</em></h1>
+      <p class="lede">Vi kollar mot miljarder lösenord från kända dataintrång. Ditt lämnar aldrig datorn.</p>
+      <div class="koll">
+        <label for="pw">Skriv lösenordet du vill kontrollera</label>
+        <div class="input-row">
+          <div class="pw-wrap">
+            <input type="password" id="pw" placeholder="ditt lösenord" autocomplete="off" spellcheck="false">
+            <button class="toggle-eye" id="eye" type="button" aria-label="Visa lösenord"><svg class="ic"><use href="#i-eye"/></svg></button>
+          </div>
+          <button class="knapp liq" id="check">Kontrollera</button>
+        </div>
+        <div class="result" id="result" role="status"></div>
+        <p class="not"><b>Så funkar det:</b> lösenordet hashas i din webbläsare och bara de fem första tecknen av hashen skickas, en teknik som kallas k-anonymitet. Öppna DevTools med F12 och se själv.</p>
+      </div>
+    </div>
+    <div class="hj-bild"><img src="assets/illu/secure-server.svg" alt="" width="520" height="520" fetchpriority="high"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="cb-num" id="counter">13 532 000 000</div>
+    <p>lösenord ligger <em>exponerade</em> i kända läckor just nu</p>
+  </div>
+</section>
+
+<section class="avs papper">
+  <div class="wrap tva">
+    <div>
+      <h2>Har din <em>mejl</em> blivit läckt?</h2>
+      <p class="lede">Lösenordet är en sak, men hela ditt konto hänger på mejladressen. Skriv in den så kollar vi mot XposedOrNot, en öppen databas med miljarder läckta konton.</p>
+      <div class="rad">
+        <input type="email" id="email-input" placeholder="namn@exempel.se" autocomplete="off" spellcheck="false" aria-label="Mejladressen du vill kontrollera">
+        <button class="knapp liq" id="email-check">Kontrollera</button>
+      </div>
+      <input type="text" id="hp-website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" placeholder="Lämna detta fält tomt">
+      <div class="eresult" id="email-result" role="status"></div>
+      <p class="not"><b>Rakt besked:</b> till skillnad från lösenordskollen måste mejlkollen fråga en läckdatabas, så adressen lämnar din enhet. Vi sparar den aldrig, och du kan se exakt vad som skickas i DevTools (F12, fliken Network).</p>
+    </div>
+    <img src="assets/illu/private-data.svg" alt="" width="460" height="440" loading="lazy">
+  </div>
+</section>
+
+<section class="avs djup">
+  <div class="wrap tva styrka">
+    <div>
+      <h2>Hur <em>starkt</em> är ditt lösenord egentligen?</h2>
+      <p class="lede">Skriv in ett lösenord så mäter vi direkt i din webbläsare. Resultatet uppdateras medan du skriver, och inget skickas någonstans, inte ens som hash.</p>
+    </div>
+    <div class="ruta strength-card">
+                <label for="strength-input">Testa styrkan i realtid</label>
+        <div class="pw-wrap">
+          <input type="password" id="strength-input" placeholder="skriv något" autocomplete="off" spellcheck="false">
+          <button class="toggle-eye" id="strength-eye" type="button">visa</button>
+        </div>
+        <div class="strength-meter"><span class="sbar"></span><span class="sbar"></span><span class="sbar"></span><span class="sbar"></span><span class="sbar"></span></div>
+        <div class="strength-row">
+          <span class="strength-label" id="strength-label">Skriv för att börja</span>
+          <span class="strength-time" id="strength-time">— : —</span>
+        </div>
+        <div class="strength-tip" id="strength-tips">&nbsp;</div>
+      </div>
+  </div>
+</section>
+
+<section class="avs">
+  <div class="wrap">
+    <div class="avs-huvud">
+      <h2>Kan en <em>bot</em> knäcka ditt lösenord?</h2>
+      <p class="lede">Skriv in ett testlösenord och starta kampen. En bot vet lösenordet, den andra försöker gissa. Hittar gissar-boten rätt är lösenordet för svagt. Allt körs lokalt i din webbläsare.</p>
+    </div>
+    <div class="ruta bot-card">
+                <label for="bot-input">Ge boten något att jobba på</label>
+        <div class="pw-wrap" style="margin-bottom:18px">
+          <input type="password" id="bot-input" placeholder="skriv ett testlösenord" autocomplete="off" spellcheck="false">
+          <button class="toggle-eye" id="bot-eye" type="button">visa</button>
+        </div>
+        <div class="bot-arena">
+          <div class="bot-side" id="bot-keeper">
+            <div class="bot-face" id="face-keeper">[ &#175;v&#175; ]</div>
+            <div class="bot-name">Vet-boten</div>
+            <div class="bot-status" id="status-keeper">vilar, har lösenordet i huvudet.</div>
+          </div>
+          <div class="bot-vs">mot</div>
+          <div class="bot-side" id="bot-guesser">
+            <div class="bot-face" id="face-guesser">[ -_- ]</div>
+            <div class="bot-name">Gissar-boten</div>
+            <div class="bot-status" id="status-guesser">väntar på start.</div>
+          </div>
+        </div>
+        <div class="phase-track">
+          <div class="phase-step">Fas 1: vanliga ord</div>
+          <div class="phase-step">Fas 2: varianter</div>
+          <div class="phase-step">Fas 3: slumpmässigt</div>
+        </div>
+        <div class="bot-phase-msg" id="bot-phase">Väntar på start.</div>
+        <div class="bot-stats">
+          <div class="bstat"><div class="bk">Testar just nu</div><div class="bv" id="bot-current">&mdash;</div></div>
+          <div class="bstat"><div class="bk">Försök</div><div class="bv" id="bot-attempts">0</div></div>
+          <div class="bstat"><div class="bk">Tid</div><div class="bv" id="bot-elapsed">0,0s</div></div>
+        </div>
+        <div class="bot-feed"><div class="bot-feed-inner" id="bot-feed-inner"></div></div>
+        <div class="bot-actions" style="margin-top:16px;display:flex;gap:10px">
+          <button class="knapp liten liq" id="bot-start">Starta botkampen</button>
+          <button class="knapp liten liq-ghost" id="bot-stop" style="display:none">Stoppa</button>
+        </div>
+        <div class="bot-found-msg" id="bot-found-msg"></div>
+      </div>
+  </div>
+</section>
+
+<section class="verktyg" id="verktyg">
+  <div class="wrap">
+    <h2>Verktyg som gör det <em>enkelt</em> att vara svår att lura</h2>
+    <p class="lede">Allt körs direkt i webbläsaren där det går, och inget av det kostar något.</p>
+    <div class="v-lista">
+      <a href="/generator"><h3>Lösenordsgenerator</h3><p>Starka lösenfraser du faktiskt kan komma ihåg, skapade lokalt på din enhet.</p><span class="pil"><svg class="ic"><use href="#i-arrow-right"/></svg></span></a>
+      <a href="/konvertera"><h3>Konvertera filer</h3><p>Bilder blir PDF:er och tvärtom, utan att filerna någonsin laddas upp.</p><span class="pil"><svg class="ic"><use href="#i-arrow-right"/></svg></span></a>
+      <a href="/krypterad-lapp"><h3>Krypterad lapp</h3><p>Dela en hemlighet via länk som förstör sig själv efter läsning.</p><span class="pil"><svg class="ic"><use href="#i-arrow-right"/></svg></span></a>
+      <a href="/url-koll"><h3>URL-koll</h3><p>Klistra in en misstänkt länk och få veta om den är säker att öppna.</p><span class="pil"><svg class="ic"><use href="#i-arrow-right"/></svg></span></a>
+      <a href="/quiz"><h3>Säkerhetsquiz</h3><p>Tio snabba frågor som testar hur svårlurad du egentligen är.</p><span class="pil"><svg class="ic"><use href="#i-arrow-right"/></svg></span></a>
+      <a href="#pro"><h3>Dokumentkoll<small>ingår i Pro</small></h3><p>Ladda upp en faktura eller ett avtal och få veta om det luktar bluff.</p><span class="pil"><svg class="ic"><use href="#i-arrow-right"/></svg></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="avs" id="lar-dig">
+  <div class="wrap">
+    <div class="avs-huvud">
+      <h2>Lär dig knepen, och prata <em>krypterat</em> med andra</h2>
+      <p class="lede">Trettio korta lektioner utan teknikjargong, och en community där inte ens servern kan läsa era meddelanden.</p>
+    </div>
+    <div class="lar">
+      <a href="/akademi">
+        <div class="bild"><img src="assets/illu/newspaper.svg" alt="" loading="lazy"></div>
+        <div class="text"><h3>Akademin</h3><p>Från lösenord till bluffmejl: en lektion om dagen i en månad, och du ligger före de flesta.</p><span class="vidare">Börja med lektion ett <svg class="ic"><use href="#i-arrow-right"/></svg></span></div>
+      </a>
+      <a href="/community">
+        <div class="bild"><img src="assets/illu/chilling.svg" alt="" loading="lazy"></div>
+        <div class="text"><h3>Communityt</h3><p>Skapa ett konto med bara ett användarnamn. Meddelanden krypteras änd-till-änd, utan mejl och utan telefonnummer.</p><span class="vidare">Skapa ett konto <svg class="ic"><use href="#i-arrow-right"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="avs papper" id="pro">
+  <div class="wrap pro2">
+    <img src="assets/img/fyr.jpg" alt="Fyr vid kusten i skymningen bakom ett vitt staket" loading="lazy">
+    <div>
+      <p class="namn-pro">Säkerkoll Pro</p>
+      <h2>Vi håller vakt, så du kan tänka på <em>annat</em></h2>
+      <p class="lede">Allt gratis förblir gratis. Pro är för dig som vill att Säkerkoll ska jobba åt dig dygnet runt: granska det du är osäker på och larma innan det hinner bli ett problem.</p>
+      <ul>
+        <li><svg class="ic"><use href="#i-check"/></svg><span><b>Bluffkoll och Dokumentkoll:</b> klistra in mejl eller ladda upp fakturor och få ett besked direkt</span></li>
+        <li><svg class="ic"><use href="#i-check"/></svg><span><b>Läckbevakning:</b> vi mejlar dig samma dag din adress dyker upp i en ny läcka</span></li>
+        <li><svg class="ic"><use href="#i-check"/></svg><span><b>Krypto, din AI-hjälp:</b> en assistent som förklarar exakt vad du ska göra, steg för steg</span></li>
+        <li><svg class="ic"><use href="#i-check"/></svg><span><b>Månadsrapport:</b> en sammanfattning av ditt skydd i inkorgen varje månad</span></li>
+      </ul>
+      <div class="pris">
+        <div><b>99 kr</b><span>för tre månader</span></div>
+        <a href="https://buy.stripe.com/fZu00l5ZK32H3aF3Iy0sU00" target="_blank" rel="noopener" class="knapp liq">Bli Pro <svg class="ic"><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <p class="not">Betalning via Stripe. Ingen bindningstid, inget konto med mejladress.</p>
+    </div>
+  </div>
+</section>
+
+<section class="avs djup">
+  <div class="wrap">
+    <div class="avs-huvud">
+      <h2>Senaste stora <em>dataintrången</em></h2>
+      <p class="lede">Några av de största läckorna de senaste åren. Har du ett konto hos någon av dem är chansen stor att dina uppgifter redan är ute.</p>
+    </div>
+    <div class="breach-grid" id="breaches"></div>
+  </div>
+</section>
+
+<section class="avs">
+  <div class="wrap">
+    <div class="lugn">
+      <div>
+        <h2>Åtta regler för <em>bättre</em> lösenord</h2>
+        <p class="lede">Enkla, genomtestade principer. Följ dem och du ligger långt före de allra flesta.</p>
+      </div>
+      <img src="assets/illu/relaxation.svg" alt="" loading="lazy">
+    </div>
+    <div class="regler">
+      <div><i>1</i><h3>Längd slår komplexitet</h3><p>Sexton tecken med bara bokstäver är tryggare än "P@ss1!". Sikta på minst 16, gärna 20 eller fler.</p></div>
+      <div><i>2</i><h3>Använd en mening</h3><p>Fyra slumpade ord är lätta att minnas och svåra att knäcka. "korrekt-häst-batteri-häftstift" tar miljarder år att gissa.</p></div>
+      <div><i>3</i><h3>Unikt för varje konto</h3><p>Läcker ett lösenord från en sida, och det kommer att hända, ska inga andra konton påverkas. Återanvänd aldrig.</p></div>
+      <div><i>4</i><h3>Skaffa en hanterare</h3><p>Bitwarden, 1Password eller Apples iCloud-nycklar. Gratisalternativ finns. Då behöver du bara minnas ett huvudlösenord.</p></div>
+      <div><i>5</i><h3>Slå på tvåstegsverifiering</h3><p>Även om lösenordet läcker kan ingen logga in utan din telefon. Gör det överallt, särskilt mejl och bank.</p></div>
+      <div><i>6</i><h3>Undvik personlig info</h3><p>Namn, födelsedatum, husdjurets namn eller favoritlaget går att googla på 30 sekunder. Använd inget som har med dig att göra.</p></div>
+      <div><i>7</i><h3>Byt bara när något händer</h3><p>Myten om att byta var tredje månad gör att folk skapar svagare lösenord. Byt när något läckt eller du misstänker något, inte på schema.</p></div>
+      <div><i>8</i><h3>Städa gamla konton</h3><p>Glömda konton hos tjänster du inte använder är en svag länk. Hackas de kan spåret leda vidare. Stäng dem eller byt lösenord.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="avs papper">
+  <div class="wrap">
+    <div class="avs-huvud">
+      <h2>Är det här verkligen <em>säkert</em> att använda?</h2>
+      <p class="lede">Ja. Ditt lösenord lämnar aldrig webbläsaren. Tekniken heter k-anonymitet och är samma som lösenordshanterare som 1Password och Bitwarden använder internt.</p>
+    </div>
+    <div class="steg5">
+      <div><i>1</i><h3>Du skriver in ditt lösenord</h3><p>Din webbläsare tar emot texten. Inget skickas till någon server ännu.</p></div>
+      <div><i>2</i><h3>Lösenordet hashas</h3><p>Det omvandlas till en lång kod, till exempel <span class="mono">5BAA61E4...</span>, omöjlig att vända tillbaka.</p></div>
+      <div><i>3</i><h3>Bara 5 tecken skickas</h3><p>Endast <span class="mono">5BAA6</span> går iväg. Ingen kan gissa ditt lösenord från det.</p></div>
+      <div><i>4</i><h3>Servern svarar med en lista</h3><p>Vi får hundratals hashar som börjar likadant. Din webbläsare jämför lokalt.</p></div>
+      <div><i>5</i><h3>Du ser resultatet</h3><p>Match betyder läckt lösenord. Ingen match: du är sannolikt trygg.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="fot">
+  <div class="wrap">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('menu-btn'), menu = document.getElementById('menu');
+  function set(open) {
+    var r = btn.getBoundingClientRect();
+    menu.style.setProperty('--cx', (r.left + r.width / 2) + 'px');
+    menu.style.setProperty('--cy', (r.top + r.height / 2) + 'px');
+    btn.classList.toggle('open', open); menu.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open); menu.setAttribute('aria-hidden', !open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  btn.addEventListener('click', function () { set(!menu.classList.contains('open')); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  document.getElementById('menu-tema').addEventListener('click', function () { var t = document.getElementById('nav-theme'); if (t) t.click(); });
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Mobilmeny */
+  var burger = document.getElementById('burger');
+  var links = document.getElementById('nav-links');
+  if (burger && links) {
+    burger.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    links.addEventListener('click', function (e) { if (e.target.tagName === 'A') links.classList.remove('open'); });
+  }
+
+  /* Scroll-reveal */
+  if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* Visa/dölj lösenord */
+  var pw = document.getElementById('pw');
+  var eye = document.getElementById('eye');
+  eye.addEventListener('click', function () {
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+    eye.setAttribute('aria-label', pw.type === 'password' ? 'Visa lösenord' : 'Dölj lösenord');
+  });
+
+  /* Lösenordskoll: k-anonymitet mot Have I Been Pwned.
+     SHA-1 i webbläsaren, bara de 5 första hex-tecknen skickas. */
+  var btn = document.getElementById('check');
+  var result = document.getElementById('result');
+
+  function showResult(cls, title, body) {
+    result.className = 'result show ' + cls;
+    result.innerHTML = '<b>' + title + '</b>' + body;
+  }
+
+  async function sha1Hex(str) {
+    var buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+  }
+
+  async function checkPassword() {
+    var val = pw.value;
+    if (!val) { pw.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Kollar';
+    try {
+      var hash = await sha1Hex(val);
+      var prefix = hash.slice(0, 5), suffix = hash.slice(5);
+      var res = await fetch('https://api.pwnedpasswords.com/range/' + prefix, { headers: { 'Add-Padding': 'true' } });
+      if (!res.ok) throw new Error('api');
+      var text = await res.text();
+      var hit = text.split('\n').find(function (line) { return line.split(':')[0].trim() === suffix; });
+      var count = hit ? parseInt(hit.split(':')[1], 10) : 0;
+      if (count > 0) {
+        showResult('bad', 'Läckt. Byt det i dag.',
+          'Det här lösenordet finns i kända läckor <b style="display:inline;font-family:var(--mono);font-size:1em">' + count.toLocaleString('sv-SE') + '</b> gånger. Byt överallt där du använt det, och återanvänd det aldrig.');
+      } else {
+        showResult('ok', 'Ingen träff i kända läckor.',
+          'Bra tecken, men inget bevis på styrka. Håll det långt, unikt och helst skapat av en lösenordshanterare.');
+      }
+    } catch (e) {
+      showResult('meh', 'Kunde inte nå kontrollen.', 'Något gick fel på vägen. Kontrollera uppkopplingen och prova igen om en stund.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Kontrollera';
+    }
+  }
+  btn.addEventListener('click', checkPassword);
+  pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') checkPassword(); });
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function formatNumber(n) { return Number(n).toLocaleString('sv-SE').replace(/,/g, ' '); }
+
+  /* ══ 02 · Mejlkoll (XposedOrNot) ══ */
+  var emailInput = document.getElementById('email-input');
+  var emailBtn = document.getElementById('email-check');
+  var emailResult = document.getElementById('email-result');
+  function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+  var dataLabelsSv = {
+    'Passwords': 'Lösenord', 'Email addresses': 'Mejladresser', 'Usernames': 'Användarnamn',
+    'Names': 'Namn', 'Phone numbers': 'Telefonnummer', 'Physical addresses': 'Adresser',
+    'Dates of birth': 'Födelsedatum', 'Genders': 'Kön', 'IP addresses': 'IP-adresser',
+    'Geographic locations': 'Plats', 'Social media profiles': 'Sociala medier',
+    'Security questions and answers': 'Säkerhetsfrågor', 'Credit cards': 'Kreditkort',
+    'Partial credit card data': 'Delvis kortdata', 'Social security numbers': 'Personnummer',
+    'Government issued IDs': 'ID-handlingar', 'Nationalities': 'Nationaliteter'
+  };
+  function translateData(str) {
+    return (str || '').split(';').map(function (s) { return dataLabelsSv[s.trim()] || s.trim(); }).filter(Boolean);
+  }
+  var riskLabelSv = { 'Critical': 'kritisk', 'High': 'hög', 'Medium': 'medel', 'Low': 'låg' };
+
+  function showEmailMsg(type, title, advice) {
+    emailResult.className = 'eresult show ' + type;
+    emailResult.innerHTML = '<h3>' + title + '</h3><p>' + (advice || '') + '</p>';
+  }
+  function showEmailClean(email) {
+    emailResult.className = 'eresult show safe';
+    emailResult.innerHTML = '<h3>Inget spår av <em>' + escapeHtml(email) + '</em></h3>' +
+      '<p>Adressen hittades inte i några kända läckor hos XposedOrNot. Goda nyheter, men ingen garanti: nya läckor dyker upp hela tiden och alla finns inte i databasen. Använd ändå unika lösenord och tvåstegsverifiering.</p>';
+  }
+  function showEmailBreached(email, details, risk) {
+    var sorted = details.slice().sort(function (a, b) { return (parseInt(b.xposed_date) || 0) - (parseInt(a.xposed_date) || 0); });
+    var shown = sorted.slice(0, 12);
+    var rest = sorted.length - shown.length;
+    var word = sorted.length === 1 ? 'läcka' : 'läckor';
+    var riskTxt = risk ? ' · risknivå ' + escapeHtml(riskLabelSv[risk.risk_label] || String(risk.risk_label).toLowerCase()) : '';
+    var items = shown.map(function (b) {
+      var data = translateData(b.xposed_data);
+      var dataStr = data.length ? data.join(' · ') : 'okänt vad som läckte';
+      var recs = b.xposed_records ? formatNumber(b.xposed_records) + ' konton' : '';
+      return '<div class="ebreach"><span class="ebreach-year">' + escapeHtml(String(b.xposed_date || '—')) + '</span>' +
+        '<div><div class="ebreach-name">' + escapeHtml(b.breach || 'Okänd tjänst') + '</div>' +
+        '<div class="ebreach-data">Läckte: ' + escapeHtml(dataStr) + '</div></div>' +
+        '<span class="ebreach-records">' + recs + '</span></div>';
+    }).join('');
+    var moreHTML = rest > 0 ? '<div class="email-breach-more">+ ' + rest + ' ' + (rest === 1 ? 'läcka' : 'läckor') + ' till</div>' : '';
+    emailResult.className = 'eresult show danger';
+    emailResult.innerHTML = '<h3>Din mejl finns i kända läckor</h3>' +
+      '<div class="email-risk"><span class="email-risk-score">' + sorted.length + '</span><span class="email-risk-label">' + word + riskTxt + '</span></div>' +
+      '<p><em>' + escapeHtml(email) + '</em> har dykt upp i dataintrång. Det betyder inte att någon är inne på dina konton just nu, men uppgifter kopplade till adressen är ute. Byt lösenord på tjänsterna du känner igen nedan, och slå på tvåstegsverifiering överallt.</p>' +
+      '<div class="email-breach-list">' + items + '</div>' + moreHTML;
+  }
+  async function runEmailCheck() {
+    var hp = document.getElementById('hp-website');
+    if (hp && hp.value.trim() !== '') { return; }
+    var email = emailInput.value.trim();
+    if (!email) { showEmailMsg('error', 'Skriv in en mejladress', 'Du måste skriva något i fältet ovan.'); return; }
+    if (!isValidEmail(email)) { showEmailMsg('error', 'Det där ser inte ut som en mejl', 'Kontrollera stavningen, till exempel namn@exempel.se.'); return; }
+    emailBtn.disabled = true;
+    emailBtn.innerHTML = '<span class="spinner"></span>Kollar';
+    emailResult.classList.remove('show');
+    try {
+      var res = await fetch('https://api.xposedornot.com/v1/breach-analytics?email=' + encodeURIComponent(email));
+      var data = await res.json();
+      var details = (data && data.ExposedBreaches && Array.isArray(data.ExposedBreaches.breaches_details)) ? data.ExposedBreaches.breaches_details : [];
+      if (details.length === 0) showEmailClean(email);
+      else { var risk = (data.BreachMetrics && data.BreachMetrics.risk && data.BreachMetrics.risk[0]) || null; showEmailBreached(email, details, risk); }
+    } catch (e) {
+      showEmailMsg('error', 'Något gick fel', 'Kunde inte nå läckdatabasen just nu. Försök igen om en stund.');
+    } finally {
+      emailBtn.disabled = false; emailBtn.textContent = 'Kontrollera';
+    }
+  }
+  emailBtn.addEventListener('click', runEmailCheck);
+  emailInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') runEmailCheck(); });
+
+  /* ══ 03 · Styrkemätare (helt offline) ══ */
+  var strengthInput = document.getElementById('strength-input');
+  var strengthLabel = document.getElementById('strength-label');
+  var strengthTime = document.getElementById('strength-time');
+  var strengthTips = document.getElementById('strength-tips');
+  var strengthBars = document.querySelectorAll('.sbar');
+  var strengthEye = document.getElementById('strength-eye');
+  strengthEye.addEventListener('click', function () {
+    strengthInput.type = strengthInput.type === 'password' ? 'text' : 'password';
+    strengthEye.textContent = strengthInput.type === 'password' ? 'visa' : 'dölj';
+  });
+
+  var commonPasswords = { 'password':1,'lösenord':1,'123456':1,'12345678':1,'qwerty':1,'abc123':1,'password1':1,'iloveyou':1,'admin':1,'welcome':1,'monkey':1,'letmein':1,'dragon':1,'sunshine':1,'princess':1,'football':1,'hockey':1,'bajen':1,'hejhej':1,'lösen':1,'svenska':1,'stockholm':1,'sverige':1,'ikea':1,'password123':1,'qwerty123':1,'111111':1,'000000':1 };
+
+  function estimateStrength(pw) {
+    if (!pw) return { score: 0, label: 'Skriv för att börja', time: '— : —', tip: '' };
+    if (commonPasswords[pw.toLowerCase()]) return { score: 1, label: 'Hemskt', time: 'knäcks direkt', tip: 'Det här är ett av världens vanligaste lösenord.' };
+    var pool = 0;
+    if (/[a-z]/.test(pw)) pool += 26;
+    if (/[A-ZÅÄÖ]/.test(pw)) pool += 26;
+    if (/[åäö]/.test(pw)) pool += 6;
+    if (/\d/.test(pw)) pool += 10;
+    if (/[^a-zA-Z0-9åäöÅÄÖ]/.test(pw)) pool += 32;
+    if (pool === 0) pool = 26;
+    var entropy = pw.length * Math.log2(pool);
+    var uniqueRatio = new Set(pw).size / pw.length;
+    entropy *= (0.5 + 0.5 * uniqueRatio);
+    if (/(.)\1{2,}/.test(pw)) entropy *= 0.75;
+    if (pw.length <= 12 && /(012|123|234|345|456|567|678|789|890|abc|bcd|cde|def|qwe|wer|ert|asd)/i.test(pw)) entropy *= 0.7;
+    if (pw.length < 8) entropy *= 0.5;
+    if (pw.length < 6) entropy *= 0.3;
+    var seconds = Math.pow(2, entropy) / 2 / 1e10;
+    var score, label, tip;
+    if (seconds < 60) { score = 1; label = 'Mycket svagt'; tip = 'Knäcks på under en minut. Lägg till längd och variation direkt.'; }
+    else if (seconds < 86400) { score = 2; label = 'Svagt'; tip = 'Håller högst ett dygn. Gör det längre, minst 12 tecken.'; }
+    else if (seconds < 31536000) { score = 3; label = 'Medel'; tip = 'Okej för vardagskonton, men inte bank eller mejl. Sikta på 16 tecken eller fler.'; }
+    else if (seconds < 31536000 * 100) { score = 4; label = 'Starkt'; tip = 'Bra jobbat. Lösenordet står emot det mesta.'; }
+    else { score = 5; label = 'Mycket starkt'; tip = 'Utmärkt. Praktiskt taget oknäckbart.'; }
+    return { score: score, label: label, time: strengthFormatTime(seconds), tip: tip };
+  }
+  function strengthFormatTime(s) {
+    if (s < 1) return 'knäcks direkt';
+    if (s < 60) return 'ca ' + Math.round(s) + ' sek';
+    if (s < 3600) return 'ca ' + Math.round(s / 60) + ' min';
+    if (s < 86400) return 'ca ' + Math.round(s / 3600) + ' tim';
+    if (s < 2592000) return 'ca ' + Math.round(s / 86400) + ' dagar';
+    if (s < 31536000) return 'ca ' + Math.round(s / 2592000) + ' mån';
+    if (s < 31536000 * 100) return 'ca ' + Math.round(s / 31536000) + ' år';
+    if (s < 31536000 * 1e6) return 'ca ' + Math.round(s / 31536000 / 1000) + ' tusen år';
+    if (s < 31536000 * 1e9) return 'ca ' + Math.round(s / 31536000 / 1e6) + ' miljoner år';
+    return 'miljarder år';
+  }
+  function updateStrength() {
+    var r = estimateStrength(strengthInput.value);
+    strengthLabel.textContent = r.label;
+    strengthTime.textContent = r.time;
+    strengthTips.innerHTML = r.tip || '&nbsp;';
+    strengthBars.forEach(function (bar, i) {
+      bar.classList.remove('active', 's1', 's2', 's3', 's4', 's5');
+      if (i < r.score) bar.classList.add('active', 's' + r.score);
+    });
+  }
+  strengthInput.addEventListener('input', updateStrength);
+
+  /* ══ 05 · Läcklista ══ */
+  var breaches = [
+    { date: 'JAN 2024', name: 'Mother of All Breaches', desc: 'Den största kompilerade läckan någonsin. 26 miljarder poster från LinkedIn, Twitter, Tencent, Weibo och hundratals andra tjänster i en databas.', count: '26 mdr', unit: 'POSTER' },
+    { date: 'AUG 2024', name: 'National Public Data', desc: 'Amerikansk datamäklare läckte namn, adresser och personnummer för nästan hela USA:s befolkning.', count: '2,9 mdr', unit: 'POSTER' },
+    { date: 'JUL 2024', name: 'Ticketmaster', desc: 'Hackargruppen ShinyHunters stal användardata, kontaktuppgifter och delvis kortinfo. En av de största läckorna 2024.', count: '560 milj.', unit: 'ANVÄNDARE' },
+    { date: 'MAR 2024', name: 'AT&T', desc: 'Amerikansk telekomjätte läckte personnummer och kunduppgifter. Vissa data började läcka redan 2021 men bekräftades 2024.', count: '73 milj.', unit: 'KUNDER' },
+    { date: 'JUN 2021', name: 'LinkedIn', desc: 'Skrapad profilinfo för nästan alla användare: mejl, telefonnummer, jobbtitlar. Används fortfarande i phishing.', count: '700 milj.', unit: 'ANVÄNDARE' },
+    { date: 'APR 2019', name: 'Facebook', desc: 'Telefonnummer, namn och profildetaljer för en halv miljard användare dök upp på ett hackerforum. Äldre data, fortfarande aktuell.', count: '533 milj.', unit: 'ANVÄNDARE' },
+    { date: 'JAN 2019', name: 'Collection #1 till 5', desc: 'Tusentals tidigare läckor packade ihop. Över 2 miljarder unika mejl- och lösenordskombinationer, använda dagligen i credential stuffing.', count: '2,2 mdr', unit: 'POSTER' },
+    { date: 'OKT 2013', name: 'Adobe', desc: 'Den klassiska läckan som väckte världen. Dåligt krypterade lösenord och lösenordshintar gjorde att en stor del gick att knäcka.', count: '153 milj.', unit: 'ANVÄNDARE' }
+  ];
+  var breachesEl = document.getElementById('breaches');
+  breachesEl.innerHTML = breaches.map(function (b) {
+    return '<div class="bc rv"><div class="bc-top"><span class="bc-date">' + b.date + '</span>' +
+      '<span class="bc-count"><b>' + b.count + '</b><small>' + b.unit + '</small></span></div>' +
+      '<h3>' + escapeHtml(b.name) + '</h3><p>' + escapeHtml(b.desc) + '</p></div>';
+  }).join('');
+  // koppla reveal på nyskapade kort
+  if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    var bio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); bio.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    breachesEl.querySelectorAll('.rv').forEach(function (el) { bio.observe(el); });
+  } else {
+    breachesEl.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* ══ Live-räknare (samma modell som säkerkoll: växer från fast nollpunkt) ══ */
+  var counterEl = document.getElementById('counter');
+  if (counterEl) {
+    var COUNTER_BASE_VALUE = 13500000000;          // total vid nollpunkten
+    var COUNTER_BASE_TIME = Date.UTC(2026, 5, 1);  // 2026-06-01 00:00 UTC
+    var COUNTER_RATE_PER_SEC = 41.2;               // ca 1,3 mdr per år
+    var renderCounter = function () {
+      var elapsedSec = (Date.now() - COUNTER_BASE_TIME) / 1000;
+      var val = COUNTER_BASE_VALUE + Math.floor(elapsedSec * COUNTER_RATE_PER_SEC);
+      counterEl.textContent = val.toLocaleString('sv-SE').replace(/,/g, ' ');
+    };
+    renderCounter();
+    setInterval(renderCounter, 1800);
+  }
+
+  /* ══ 04 · Botkamp ══ */
+  initBotBattle();
+})();
+
+function initBotBattle() {
+  'use strict';
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var topPasswords = ['123456','password','12345678','qwerty','123456789','12345','1234','111111','1234567','dragon','abc123','football','iloveyou','admin','welcome','monkey','login','123123','qwertyuiop','starwars','letmein','shadow','master','666666','121212','jennifer','hunter','buster','harley','ranger','superman','ashley','bailey','passw0rd','trustno1','freedom','whatever','sunshine','chocolate','princess','1q2w3e4r','batman','baseball','soccer','hockey','taylor','matrix','cookie','computer','internet','yellow','merlin','pepper','hannah','samantha','joshua','william','daniel','robert','corvette','martin','ginger','cameron','james','john','mike','david','killer','richard','orange','summer','hello','1234qwer','123qwe','qwe123','qwerty1','qwerty123','p@ssw0rd','Password1','password1','password123','Password123','123abc','abc1234','admin1','admin123','root','changeme','passwd','secret','qazwsx','1qaz2wsx','asdfgh','zxcvbn','zxcvbnm','11111111','00000000','hejhej','hej123','svensson','sverige','stockholm','göteborg','uppsala','bajen','hammarby','aik','djurgården','ikea','volvo','abba','spotify','hejsan','tjena','mormor','kakor','kanelbulle','midsommar','glögg','fika','anna','maria','erik','johan','lars','per','karin','anders','peter','jonas','mikael','fredrik','emma','sara','julia','elin','hanna','emil','adam','mamma','pappa','syster','bror','farmor','älskling','hjärta','kärlek','kaffe','bulle','köttbullar','lingon','blåbär','räkmacka','lund','örebro','umeå','kalmar','visby','falun','kiruna','zlatan','ibrahimovic','fotboll','ishockey','vasaloppet','skog','sjö','fjäll','hav','sol','regn','snö','sommar','vinter','jul','påsk','lucia','semester','tack','förlåt','välkommen','godnatt','hund','katt','kanin','häst','fisk','fågel','björn','räv','älg','varg','losenord','losen','sverige123','stockholm1','anna123','erik123','sommar2024','jul2025','jul2026','cetto','cetto12','cetto123','hacker','hacker123','pokemon','ninja','welcome1','test','test123','demo','user','guest','baby','asdf','iloveu'];
+
+  function buildCommonList() {
+    var s = topPasswords.slice();
+    for (var i = s.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = s[i]; s[i] = s[j]; s[j] = t; }
+    return s;
+  }
+  function* variantsGenerator(list) {
+    for (var n = 0; n <= 9999; n++) yield String(n).padStart(4, '0');
+    for (var m = 0; m <= 999999; m++) yield String(m);
+    for (var k = 0; k < list.length; k++) {
+      var pw = list[k];
+      yield pw[0].toUpperCase() + pw.slice(1);
+      yield pw.toUpperCase();
+      yield pw + '!'; yield pw + '?'; yield pw + '.'; yield '!' + pw;
+      yield pw.replace(/a/gi, '@').replace(/e/gi, '3').replace(/o/gi, '0').replace(/s/gi, '$');
+      for (var q = 0; q < 100; q++) yield pw + String(q).padStart(2, '0');
+      for (var y = 1990; y <= 2026; y++) yield pw + y;
+    }
+  }
+  function* bruteGen(chars, len, prefix) {
+    prefix = prefix || '';
+    if (len === 0) { yield prefix; return; }
+    for (var i = 0; i < chars.length; i++) yield* bruteGen(chars, len - 1, prefix + chars[i]);
+  }
+  function* bruteGenerator() {
+    var letters = 'abcdefghijklmnopqrstuvwxyz';
+    var alnum = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    for (var l1 = 1; l1 <= 4; l1++) yield* bruteGen(alnum, l1);
+    for (var l2 = 5; l2 <= 10; l2++) yield* bruteGen(letters, l2);
+    for (var l3 = 5; l3 <= 8; l3++) yield* bruteGen(alnum, l3);
+  }
+
+  var botInput = document.getElementById('bot-input');
+  var botStart = document.getElementById('bot-start');
+  var botStop = document.getElementById('bot-stop');
+  var botKeeperEl = document.getElementById('bot-keeper');
+  var botGuesserEl = document.getElementById('bot-guesser');
+  var faceKeeper = document.getElementById('face-keeper');
+  var faceGuesser = document.getElementById('face-guesser');
+  var statusKeeper = document.getElementById('status-keeper');
+  var statusGuesser = document.getElementById('status-guesser');
+  var botCurrent = document.getElementById('bot-current');
+  var botAttempts = document.getElementById('bot-attempts');
+  var botElapsed = document.getElementById('bot-elapsed');
+  var botFoundMsg = document.getElementById('bot-found-msg');
+  var botEye = document.getElementById('bot-eye');
+  botEye.addEventListener('click', function () {
+    botInput.type = botInput.type === 'password' ? 'text' : 'password';
+    botEye.textContent = botInput.type === 'password' ? 'visa' : 'dölj';
+  });
+
+  var keeperStatuses = ['jag vet, jag säger inget.', 'stolt över mitt lösenord.', 'ingen kommer gissa detta.', 'läser det i huvudet.', 'pappret är säkert.'];
+  var guesserFaces = ['[ >_< ]', '[ o_o ]', '[ O_O ]', '[ @_@ ]', '[ $_$ ]', '[ ·_· ]', '[ >.< ]'];
+  var guesserStatuses = ['tänker hårt.', 'snart har jag det.', 'håller på.', 'bara lite till.', 'mums, data!', 'testar allt.'];
+
+  var botRunning = false, botAttemptsCount = 0, botStartTimeMs = 0, botTargetPw = '';
+  var botFaceInterval = null, botStatusInterval = null, botLastUiUpdate = 0;
+  var botCommonList = null, botCommonIndex = 0, botBruteGen = null, botPhase = 'idle';
+  var botPhaseEl = document.getElementById('bot-phase');
+  var botFeedInner = document.getElementById('bot-feed-inner');
+
+  function setPhaseTrack(phase) {
+    var order = ['common', 'variants', 'brute'];
+    var idx = order.indexOf(phase);
+    document.querySelectorAll('.phase-step').forEach(function (el, i) {
+      el.classList.toggle('active', i === idx);
+      el.classList.toggle('done', i < idx);
+    });
+  }
+  function pushFeed(guess, isHit) {
+    if (!botFeedInner) return;
+    var el = document.createElement('div');
+    el.className = 'bot-feed-entry' + (isHit ? ' hit' : '');
+    var short = guess.length > 30 ? guess.slice(0, 30) + '…' : guess;
+    el.innerHTML = '<span class="feed-label">&gt;</span><span>' + escapeHtml(short) + '</span>';
+    botFeedInner.insertBefore(el, botFeedInner.firstChild);
+    while (botFeedInner.children.length > 14) botFeedInner.removeChild(botFeedInner.lastChild);
+  }
+  function clearFeed() { if (botFeedInner) botFeedInner.innerHTML = ''; }
+  function num(n) { return n.toLocaleString('sv-SE').replace(/,/g, ' '); }
+
+  function burstConfetti() {
+    var arena = document.querySelector('.bot-arena');
+    if (!arena) return;
+    var layer = document.createElement('div');
+    layer.className = 'confetti';
+    var colors = ['#c2643f', '#b8862e', '#3f7457', '#0e2a47', '#a04e2e'];
+    for (var i = 0; i < 40; i++) {
+      var pc = document.createElement('div');
+      pc.className = 'confetti-piece';
+      pc.style.left = (Math.random() * 100) + '%';
+      pc.style.background = colors[Math.floor(Math.random() * colors.length)];
+      pc.style.animationDelay = (Math.random() * 0.3) + 's';
+      pc.style.animationDuration = (1.2 + Math.random() * 0.8) + 's';
+      layer.appendChild(pc);
+    }
+    arena.appendChild(layer);
+    setTimeout(function () { layer.remove(); }, 2200);
+  }
+
+  function formatElapsed(s) {
+    if (s < 60) return s.toFixed(1).replace('.', ',') + 's';
+    var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    if (m < 60) return m + 'm ' + sec + 's';
+    return Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+  }
+
+  function startBot() {
+    var target = botInput.value;
+    if (!target) { botInput.focus(); return; }
+    botRunning = true; botAttemptsCount = 0; botStartTimeMs = performance.now();
+    botCommonList = buildCommonList(); botCommonIndex = 0; botBruteGen = null; botPhase = 'common'; botTargetPw = target;
+    faceKeeper.textContent = '[ ¯v¯ ]'; faceGuesser.textContent = '[ >_< ]';
+    statusKeeper.textContent = keeperStatuses[0]; statusGuesser.textContent = guesserStatuses[0];
+    botKeeperEl.classList.add('running'); botGuesserEl.classList.add('running');
+    botKeeperEl.classList.remove('found'); botGuesserEl.classList.remove('found');
+    botFoundMsg.classList.remove('show');
+    botStart.style.display = 'none'; botStop.style.display = 'inline-flex'; botInput.disabled = true;
+    botPhaseEl.textContent = 'Testar vanliga lösenord i läsbar takt, njut av showen.';
+    clearFeed(); setPhaseTrack('common');
+    botFaceInterval = setInterval(function () { if (botRunning) faceGuesser.textContent = guesserFaces[Math.floor(Math.random() * guesserFaces.length)]; }, 140);
+    botStatusInterval = setInterval(function () {
+      if (!botRunning) return;
+      statusKeeper.textContent = keeperStatuses[Math.floor(Math.random() * keeperStatuses.length)];
+      statusGuesser.textContent = guesserStatuses[Math.floor(Math.random() * guesserStatuses.length)];
+    }, 2200);
+    tickCommon();
+  }
+
+  function tickCommon() {
+    if (!botRunning) return;
+    if (botCommonIndex >= botCommonList.length) {
+      botPhase = 'variants'; botBruteGen = variantsGenerator(botCommonList); setPhaseTrack('variants');
+      botPhaseEl.textContent = 'Varianter: ord plus siffror, ord plus årtal, leet-skrivning.';
+      requestAnimationFrame(tickBrute); return;
+    }
+    var guess = botCommonList[botCommonIndex++];
+    botAttemptsCount++;
+    botCurrent.textContent = guess;
+    botAttempts.textContent = num(botAttemptsCount);
+    botElapsed.textContent = formatElapsed((performance.now() - botStartTimeMs) / 1000);
+    pushFeed(guess);
+    if (guess === botTargetPw) { botRunning = false; endBot('found'); return; }
+    setTimeout(tickCommon, 70);
+  }
+
+  function tickBrute() {
+    if (!botRunning) return;
+    var batchSize = 800, lastTried = '', hit = false, exhausted = false;
+    for (var i = 0; i < batchSize; i++) {
+      var nx = botBruteGen.next();
+      if (nx.done) { exhausted = true; break; }
+      botAttemptsCount++; lastTried = nx.value;
+      if (nx.value === botTargetPw) { hit = true; break; }
+    }
+    if (exhausted && !hit) {
+      if (botPhase === 'variants') {
+        botPhase = 'brute'; botBruteGen = bruteGenerator(); setPhaseTrack('brute');
+        botPhaseEl.textContent = 'Slumpmässiga bokstäver: kör tills boten ger upp eller du stoppar.';
+        requestAnimationFrame(tickBrute); return;
+      }
+      botRunning = false; endBot('gaveup'); return;
+    }
+    var now = performance.now();
+    if (now - botLastUiUpdate > 50) {
+      botCurrent.textContent = lastTried.length > 30 ? lastTried.slice(0, 30) + '…' : lastTried;
+      botAttempts.textContent = num(botAttemptsCount);
+      botElapsed.textContent = formatElapsed((now - botStartTimeMs) / 1000);
+      pushFeed(lastTried); botLastUiUpdate = now;
+    }
+    if (hit) { botRunning = false; endBot('found'); return; }
+    requestAnimationFrame(tickBrute);
+  }
+
+  function endBot(reason) {
+    clearInterval(botFaceInterval); clearInterval(botStatusInterval);
+    botFaceInterval = null; botStatusInterval = null;
+    var elapsed = (performance.now() - botStartTimeMs) / 1000;
+    botAttempts.textContent = num(botAttemptsCount);
+    botElapsed.textContent = formatElapsed(elapsed);
+    botKeeperEl.classList.remove('running'); botGuesserEl.classList.remove('running');
+    botStop.style.display = 'none'; botStart.style.display = 'inline-flex'; botStart.textContent = 'Kör igen'; botInput.disabled = false;
+    var phaseNames = { common: 'fas 1, vanliga lösenord', variants: 'fas 2, varianter', brute: 'fas 3, slumpmässiga bokstäver' };
+    botPhaseEl.textContent = reason === 'found' ? 'Hittades i ' + (phaseNames[botPhase] || 'okänd fas') : (reason === 'stopped' ? 'Stoppad av dig' : 'Alla försök slut');
+
+    if (reason === 'found') {
+      faceKeeper.textContent = '[ x_x ]'; faceGuesser.textContent = '[ ^o^ ]';
+      statusKeeper.textContent = 'jag har förlorat.'; statusGuesser.textContent = 'HITTAT!';
+      botKeeperEl.classList.add('found'); botGuesserEl.classList.add('found');
+      botCurrent.innerHTML = '<strong style="color:var(--terra-deep)">' + escapeHtml(botTargetPw) + '</strong>';
+      pushFeed(botTargetPw + '  <- TRÄFF', true); burstConfetti();
+      botFoundMsg.className = 'bot-found-msg show';
+      botFoundMsg.innerHTML = '<h3>Boten hittade ditt lösenord</h3><p>Lösenordet <span class="found-pw">' + escapeHtml(botTargetPw) + '</span> knäcktes på ' + formatElapsed(elapsed) + ' efter ' + num(botAttemptsCount) + ' försök. En riktig angripare hade gjort det ännu snabbare. Byt det direkt.</p>';
+    } else if (reason === 'stopped') {
+      faceKeeper.textContent = '[ ¯▽¯ ]'; faceGuesser.textContent = '[ -_- ]';
+      statusKeeper.textContent = 'puh, du räddade mig.'; statusGuesser.textContent = 'stoppad av dig.';
+      botCurrent.textContent = '—';
+      botFoundMsg.className = 'bot-found-msg safe show';
+      botFoundMsg.innerHTML = '<h3>Boten gav aldrig upp</h3><p>Efter ' + num(botAttemptsCount) + ' försök på ' + formatElapsed(elapsed) + ' hade boten fortfarande inte hittat lösenordet. Bra tecken, men minns: en riktig angripare kör miljarder gissningar per sekund, inte tusentals.</p>';
+    } else {
+      faceKeeper.textContent = '[ ¯v¯ ]'; faceGuesser.textContent = '[ ×_× ]';
+      statusKeeper.textContent = 'okej, du vinner.'; statusGuesser.textContent = 'gav upp.';
+      botCurrent.textContent = '—';
+      botFoundMsg.className = 'bot-found-msg safe show';
+      botFoundMsg.innerHTML = '<h3>Boten gav upp</h3><p>Efter ' + num(botAttemptsCount) + ' försök orkade boten inte mer.</p>';
+    }
+  }
+
+  botStart.addEventListener('click', startBot);
+  botStop.addEventListener('click', function () { botRunning = false; endBot('stopped'); });
+  botInput.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !botRunning) startBot(); });
+}
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+<script defer src="/assets/pro-nav.js"></script>
+
+</body>
+</html>

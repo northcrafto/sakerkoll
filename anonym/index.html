@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bli helt anonym online | guiden | Säkerkoll</title>
+<meta name="description" content="Steg-för-steg-guide för att försvinna online. Ren dator med kontanter, Mullvad VPN, Tor Browser, Tails OS, och OPSEC-misstagen som förstör allt.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --bg-deep: #e5ddc9;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --warn: #b8935a;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  opacity: 0.35; z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+.guides { position: fixed; inset: 0; pointer-events: none; z-index: 0; max-width: 1280px; margin: 0 auto; }
+.guides::before, .guides::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.guides::before { left: 40px; }
+.guides::after { right: 40px; }
+
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+h2 { font-variation-settings: 'opsz' 72; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--ink-soft); }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+.container-narrow { max-width: 760px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+section { padding: 90px 0; position: relative; }
+section + section { border-top: 1px solid var(--line); }
+
+/* --- Nav --- */
+nav.top {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner { max-width: 1200px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-mark { width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 50%; position: relative; }
+.logo-mark::after { content: ''; position: absolute; inset: 4px; background: var(--ink); border-radius: 50%; }
+.nav-links { display: flex; gap: 26px; align-items: center; }
+.nav-links a { text-decoration: none; font-size: 0.85rem; color: var(--ink-soft); transition: color 0.2s; }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle { display: none; background: transparent; border: none; padding: 10px; cursor: pointer; margin: -10px; }
+.nav-toggle span { display: block; width: 24px; height: 2px; background: var(--ink); margin: 5px 0; transition: transform 0.3s, opacity 0.3s; border-radius: 1px; }
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --- Hero --- */
+.hero { padding: 110px 0 70px; }
+.hero-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 38px; flex-wrap: wrap; gap: 20px; }
+.hero h1 {
+  font-size: clamp(2.6rem, 6.5vw, 5.2rem);
+  line-height: 1.0; letter-spacing: -0.03em;
+  max-width: 18ch;
+}
+.hero-sub {
+  max-width: 60ch;
+  margin-top: 28px;
+  font-size: 1.13rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.hero-meta { margin-top: 40px; display: flex; gap: 48px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.hero-meta .item { display: flex; flex-direction: column; gap: 4px; }
+.hero-meta .label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
+.hero-meta .val { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--ink); }
+
+/* --- Threat model --- */
+.threat {
+  background: var(--bg-alt);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.threat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+.threat-grid h2 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-style: italic; }
+.threat-list { list-style: none; display: flex; flex-direction: column; gap: 18px; margin-top: 8px; }
+.threat-list li {
+  padding: 16px 18px;
+  background: var(--paper);
+  border-left: 2px solid var(--accent);
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+}
+.threat-list li strong { color: var(--ink); font-weight: 500; }
+
+/* --- Steps --- */
+.steps-head { margin-bottom: 50px; }
+.steps-head h2 { font-size: clamp(2.2rem, 4.5vw, 3.4rem); margin-top: 14px; }
+.steps-sub { color: var(--ink-soft); max-width: 60ch; margin-top: 16px; font-size: 1.05rem; }
+
+.step {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 32px;
+  padding: 50px 0;
+  border-bottom: 1px solid var(--line);
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  font-family: var(--serif); font-style: italic;
+  font-size: 3.6rem; line-height: 1;
+  color: var(--accent);
+  font-variation-settings: 'opsz' 144;
+}
+.step-meta { display: flex; flex-direction: column; gap: 14px; }
+.step-title {
+  font-family: var(--serif); font-size: 1.9rem;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.step-title em { color: var(--accent); font-style: italic; }
+.step-body { font-size: 1rem; color: var(--ink-soft); }
+.step-body p { margin-bottom: 14px; }
+.step-body p strong { color: var(--ink); font-weight: 500; }
+.step-body ul { margin: 14px 0; padding-left: 22px; }
+.step-body ul li { margin-bottom: 8px; }
+.step-body code { font-family: var(--mono); font-size: 0.88em; background: var(--bg-alt); padding: 2px 6px; border-radius: 2px; color: var(--ink); }
+.step-body a { color: var(--accent-deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.callout {
+  background: rgba(199, 106, 74, 0.06);
+  border: 1.5px solid var(--accent);
+  padding: 18px 22px;
+  margin: 18px 0;
+  border-radius: 2px;
+  font-size: 0.94rem;
+  position: relative;
+}
+.callout::before {
+  content: 'viktigt';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.64rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent-deep); padding: 0 10px;
+}
+.callout.warn { background: rgba(214, 139, 110, 0.08); border-color: #d68b6e; }
+.callout.warn::before { content: 'varning'; color: #b85b3a; }
+.callout.note { background: rgba(78, 122, 94, 0.06); border-color: var(--safe); }
+.callout.note::before { content: 'notera'; color: var(--safe-deep); }
+
+/* --- Mistakes --- */
+.mistakes {
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.mistakes::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(199, 106, 74, 0.04) 14px 15px); pointer-events: none; }
+.mistakes .container-narrow { position: relative; z-index: 1; }
+.mistakes .eyebrow { color: rgba(250, 246, 237, 0.5); }
+.mistakes .eyebrow::before { background: rgba(250, 246, 237, 0.5); }
+.mistakes h2 { font-size: clamp(2rem, 4vw, 2.9rem); margin-top: 14px; color: var(--paper); }
+.mistakes h2 em { color: var(--accent); }
+.mistakes p.lead { color: rgba(250, 246, 237, 0.75); max-width: 56ch; margin-top: 22px; font-size: 1.05rem; }
+.mistake-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 36px; }
+.mistake-list li {
+  padding: 18px 22px;
+  background: rgba(250, 246, 237, 0.04);
+  border-left: 2px solid var(--accent);
+}
+.mistake-list .h {
+  font-family: var(--serif); font-style: italic; font-size: 1.15rem;
+  color: var(--paper); margin-bottom: 4px;
+}
+.mistake-list .p { font-size: 0.94rem; color: rgba(250, 246, 237, 0.7); line-height: 1.55; }
+
+/* --- Final --- */
+.final {
+  background: var(--bg-deep);
+}
+.final h2 { font-size: clamp(2rem, 4vw, 2.8rem); font-style: italic; }
+.final .lead { color: var(--ink-soft); font-size: 1.08rem; max-width: 56ch; margin-top: 20px; }
+.final .resources {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.res-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 22px 24px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.res-card:hover { transform: translateY(-2px); border-color: var(--ink-soft); }
+.res-card .label {
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.res-card h4 { font-size: 1.2rem; font-style: italic; margin-top: 6px; }
+.res-card p { font-size: 0.92rem; color: var(--ink-soft); margin-top: 8px; }
+
+footer {
+  padding: 50px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.foot-row {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px;
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.08em; color: var(--ink-mute);
+}
+.foot-row a { color: var(--ink-soft); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+
+/* --- Reveal --- */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* --- Mobile --- */
+@media (max-width: 880px) {
+  section { padding: 70px 0; }
+  .container, .container-narrow { padding: 0 24px; }
+  .nav-inner { padding: 16px 24px; }
+  .guides { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: fixed; top: 60px; left: 0; right: 0;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    flex-direction: column; gap: 0; padding: 0;
+    max-height: 0; overflow: hidden; transition: max-height 0.3s;
+  }
+  .nav-links.open { max-height: 500px; padding: 12px 0; }
+  .nav-links a { padding: 14px 24px; border-bottom: 1px solid var(--line); width: 100%; font-size: 0.95rem; }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links a.active { color: var(--accent); }
+  .step { grid-template-columns: 1fr; gap: 14px; }
+  .step-num { font-size: 2.4rem; }
+  .threat-grid { grid-template-columns: 1fr; gap: 30px; }
+  .final .resources { grid-template-columns: 1fr; }
+  .hero-meta { gap: 24px; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container-narrow">
+    <span class="eyebrow">säkerkoll / anonym / 2026</span>
+    <h1 class="reveal" style="margin-top:24px;">Bli <em>helt anonym</em> online, så långt det faktiskt går.</h1>
+    <p class="hero-sub reveal">De flesta "anonym på nätet"-guider på svenska handlar om VPN och inkognitofönster. Det är inte anonymitet, det är bara att Google ser dig från en annan vinkel. Den här guiden går hela vägen: en dator utan koppling till dig, ett operativsystem som inte minns, ett nätverk som inte är ditt. Det här är vad seriösa journalister, visselblåsare och människor i förtryckande länder faktiskt gör.</p>
+
+    <div class="hero-meta reveal">
+      <div class="item">
+        <span class="label">Lästid</span>
+        <span class="val">≈ 12 minuter</span>
+      </div>
+      <div class="item">
+        <span class="label">Steg</span>
+        <span class="val">Sju stycken</span>
+      </div>
+      <div class="item">
+        <span class="label">Krav</span>
+        <span class="val">Tid + kontanter</span>
+      </div>
+      <div class="item">
+        <span class="label">Resultat</span>
+        <span class="val">Mycket svår att spåra</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="threat">
+  <div class="container-narrow">
+    <div class="threat-grid">
+      <div>
+        <span class="eyebrow">01, innan vi börjar</span>
+        <h2 style="margin-top:14px;">Vem skyddar du dig <em>mot?</em></h2>
+        <p style="color:var(--ink-soft);margin-top:18px;">Anonymitet är inte en knapp du trycker på. Det är ett resultat av att inte göra någon av tusen misstag. Hur mycket besvär det här är värt beror på <em>vem som vill veta vem du är</em>.</p>
+      </div>
+      <ul class="threat-list">
+        <li><strong>Reklamnätverk &amp; Big Tech</strong>: för dem räcker ofta en VPN, en privat webbläsare och att inte logga in på dina vanliga konton.</li>
+        <li><strong>En arbetsgivare eller skola</strong>: Tor Browser från en VPN och försiktighet räcker långt.</li>
+        <li><strong>En motpart i en rättstvist</strong>: du behöver en ren enhet, helst Tails OS, och separat nätverk.</li>
+        <li><strong>Polis / underrättelsetjänst i en demokrati</strong>: fullt OPSEC enligt hela guiden, och du måste vara mycket disciplinerad.</li>
+        <li><strong>En stat som vill att du försvinner</strong>: guiden räcker inte ensam; konsultera Reportrar utan gränser eller EFF om du är i den situationen.</li>
+      </ul>
+    </div>
+    <p style="margin-top:40px;color:var(--ink-mute);font-size:0.94rem;font-style:italic;">Den här guiden är skriven för dig som har en seriös anledning att vara anonym, journalist, visselblåsare, aktivist, någon som flytt en farlig situation, eller någon som principiellt inte vill att Google ska veta allt. Den är inte ett verktyg för att begå brott; det är upp till dig att använda detta lagligt.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container-narrow">
+    <div class="steps-head">
+      <span class="eyebrow">02, så här gör du</span>
+      <h2 style="margin-top:14px;">Sju steg, i den <em>här</em> ordningen.</h2>
+      <p class="steps-sub">Ordningen spelar roll. Att köpa en ny dator när du redan loggat in på dina konton från din hem-IP är meningslöst. Börja från noll. Och hoppa inte över steg.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-meta">
+        <h3 class="step-title">Skaffa en <em>ren dator</em>, utan koppling till dig</h3>
+        <div class="step-body">
+          <p>Datorn du sitter vid nu vet vem du är. Den har ditt namn i Windows-licensen, ditt Microsoft-konto, dina inloggade webbläsare, dina sparade WiFi-nät och en MAC-adress som registrerats varje gång du varit på ett café. Den kan inte göras anonym, du behöver en annan.</p>
+
+          <p>Du har två rimliga metoder. Båda fungerar; välj utifrån hur paranoid du är.</p>
+
+          <h4 style="font-size:1.25rem;margin-top:22px;margin-bottom:8px;color:var(--ink);">Metod A, köp begagnat själv</h4>
+          <p><strong>Köp begagnat, kontant, från en främling.</strong> Loppmarknad. Blocket-möte på offentlig plats. Second hand-butik som tar kontanter. En 5–10 år gammal laptop för 500–1500 kr räcker, du ska inte gama på den, du ska bara surfa.</p>
+
+          <ul>
+            <li>Inga kvitton, inga garantikort, ingen leveransadress</li>
+            <li>Inget medlemskort, ingen ID-uppvisning</li>
+            <li>Mössa + munskydd om butiken har CCTV (vanligt i större kedjor)</li>
+            <li>Betala inte ens med Klarna eller Swish "till en kompis", det är logg som leder tillbaka</li>
+          </ul>
+
+          <h4 style="font-size:1.25rem;margin-top:26px;margin-bottom:8px;color:var(--ink);">Metod B, proxy-köp via en främling</h4>
+          <p>Vill du ta bort risken att <em>ditt</em> ansikte syns på CCTV i butiken: ge kontanterna till någon helt utomstående och be hen köpa datorn åt dig. En hemlös person, någon på centralstationen, någon utanför systembolaget, välj själv. Du betalar 200–500 kr extra till hen för besväret.</p>
+
+          <ul>
+            <li>Du syns aldrig i affären, hen gör köpet</li>
+            <li>Det finns ingen koppling mellan er, ingen avtalad mötesplats för framtiden, ingen kontakt sparas, inget namn utbyts</li>
+            <li>Du tar emot datorn på en annan offentlig plats, kontant, klart</li>
+            <li>Hen vet inte ditt namn, var du bor, eller vad du ska göra med datorn</li>
+          </ul>
+
+          <div class="callout note">
+            <strong>Skillnaden i en mening:</strong> Metod A kräver att du själv är försiktig på CCTV. Metod B flyttar det problemet till någon annan. Båda gör datorn anonym för en vanlig motpart. För en statlig motpart med subpoena-rätt mot butikens CCTV är inget av alternativen vattentätt, men Metod B köper dig ett extra led i kedjan.
+          </div>
+
+          <div class="callout">
+            <strong>Varför inte en ny dator?</strong> En ny dator har serienummer i tillverkarens databas, kopplad till var och när den såldes. Köp du den med kort är det din bank som har loggen. Köp du den i kontanter på MediaMarkt är CCTV-kameran din motpart. Begagnat är renare.
+          </div>
+
+          <p>Oavsett metod: den första saken du gör med datorn är att <strong>installera om operativsystemet helt</strong>. Ladda ner Linux Mint eller Ubuntu på en USB-sticka (från en annan dator, någon annans uppkoppling, inte ditt hemma-WiFi), boota från USB:n, formatera hårddisken, installera rent. Inget Microsoft-konto, inget riktigt namn, ingen mejladress. Användarnamn: <code>user</code>. Lösenord: något du kommer ihåg men aldrig använt förr.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-meta">
+        <h3 class="step-title">Logga <em>aldrig</em> in på dina vanliga konton från den</h3>
+        <div class="step-body">
+          <p>Den här regeln är så enkel att folk ignorerar den och förstör hela operationen.</p>
+
+          <div class="callout warn">
+            <strong>Ingen Gmail. Ingen Facebook. Ingen Instagram. Inget Microsoft. Ingen Spotify. Inget Steam. Inget BankID. Ingen Snapchat. Inget av <em>dina</em> konton, aldrig.</strong> Inte ens "bara för att kolla en grej".
+          </div>
+
+          <p>I samma sekund du loggar in på Gmail från den anonyma datorn vet Google att personen <em>du</em> sitter framför den. Och Google säljer den informationen vidare till alla som frågar pent. Hela anonymitetsbygget rasar.</p>
+
+          <p>Behöver du mejl? Skapa ett <strong>nytt konto från den anonyma datorn, via Tor</strong>, med ett påhittat namn. ProtonMail eller Tutanota, båda kan skapas anonymt. Använd det kontot bara för den här "identiteten".</p>
+
+          <p>Tänk det så här: den här datorn är inte din dator. Det är någon annans dator. Du har bara lånat den.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-meta">
+        <h3 class="step-title">Använd <em>aldrig</em> ditt eget nätverk</h3>
+        <div class="step-body">
+          <p>Din hem-IP är registrerad hos din internetleverantör. Telia, Telenor, Bahnhof, alla har en logg som kopplar din IP-adress till ditt personnummer och din folkbokföringsadress. Använder du den IP:n syns du, även genom VPN, om VPN:n läcker.</p>
+
+          <p>Lösningen: använd någon annans nät.</p>
+
+          <ul>
+            <li><strong>Offentligt WiFi</strong>: café, bibliotek, tågstation, köpcentrum</li>
+            <li><strong>Långt hemifrån</strong>: inte på ditt vanliga café där baristan känner dig</li>
+            <li><strong>Olika nätverk olika dagar</strong>: om någon övervakar ett specifikt café syns du inte där varje vecka</li>
+          </ul>
+
+          <p>När du är där: ändra din dators <strong>MAC-adress</strong> först (den unika hårdvaru-identifieraren som routern loggar). På Linux: <code>sudo macchanger -r wlan0</code> innan du kopplar upp. På Tails OS sker det automatiskt.</p>
+
+          <div class="callout note">
+            <strong>Tänk på att:</strong> kameror finns nästan överallt. Sitt med ryggen mot en vägg, inte mot ett fönster. Plocka inte fram telefonen samtidigt (din riktiga telefon känner igen samma WiFi-nät → kopplar dig till platsen).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-meta">
+        <h3 class="step-title">Använd <em>Tor Browser</em>, alltid</h3>
+        <div class="step-body">
+          <p>Tor är ett nätverk som skickar din trafik genom tre slumpmässiga servrar runt om i världen, var och en bara känner till en bit av kedjan. Webbplatsen du besöker ser bara den sista servern, inte din riktiga IP. Och den sista servern vet inte vem du är.</p>
+
+          <p><strong>Tor Browser</strong> är en specialanpassad Firefox som redan kopplar upp sig via Tor. Den blockerar fingerprinting, sparar inga cookies efter du stänger den, och får alla användare att se identiska ut på webben.</p>
+
+          <p>Ladda ner från <a href="https://www.torproject.org" target="_blank" rel="noopener">torproject.org</a> (alltid den adressen, det finns falska varianter).</p>
+
+          <ul>
+            <li><strong>Maximera inte fönstret</strong>: det avslöjar din skärmupplösning. Tor Browser varnar dig första gången.</li>
+            <li><strong>Installera inga tillägg</strong>: varje extra tillägg gör dig mer unik bland Tor-användare.</li>
+            <li><strong>Skriv inte i fält som identifierar dig</strong>: sökningar med ditt namn, din adress, ditt jobb är slut på anonymiteten.</li>
+            <li><strong>Använd HTTPS</strong>: alla seriösa sajter har det, Tor Browser tvingar det när möjligt.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-meta">
+        <h3 class="step-title"><em>Mullvad VPN</em>, betalad med kontanter i kuvert</h3>
+        <div class="step-body">
+          <p>Mullvad är en svensk VPN-tjänst som har gjort en sak ingen annan gör: <strong>du behöver inte ett konto med mejl och lösenord</strong>. Du genererar ett 16-siffrigt kontonummer. Det är allt. Inget personnummer, ingen mejl, ingen logg över när du loggat in.</p>
+
+          <div class="callout">
+            <strong>Bonus:</strong> säkerkoll använder samma modell för akademi-kontona, Mullvad-folket var först med att visa att man kan driva en stor tjänst utan att samla in användardata.
+          </div>
+
+          <p><strong>Betala i kontanter via brev.</strong> Mullvad tar emot kontanter (svenska kronor eller euros). Du skriver ditt kontonummer på en lapp, lägger den och pengarna i ett kuvert, postar det till deras adress i Göteborg. De ser inget kort, ingen bank, ingen Swish.</p>
+
+          <ul>
+            <li>5 EUR / månad, räcker långt på ett halvår</li>
+            <li>Bitcoin går också om du har en clean wallet</li>
+            <li>Inget kort, ingen PayPal, ingen Swish, då finns det en logg</li>
+          </ul>
+
+          <p><strong>Frågan du säkert ställer dig:</strong> behöver jag både VPN <em>och</em> Tor? Svaret är: ibland. VPN gör att din internetleverantör inte ser att du använder Tor (Tor är synligt även om innehållet inte är). Tor gör att VPN:n inte ser vad du gör. Tillsammans täcker de varandras svagheter. Sekvensen är: <strong>du → VPN → Tor → internet</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-meta">
+        <h3 class="step-title"><em>Tails OS</em>, för dig som menar allvar</h3>
+        <div class="step-body">
+          <p>Det här steget är frivilligt, men det är vad de flesta seriösa proffsen faktiskt använder.</p>
+
+          <p><strong>Tails</strong> (The Amnesic Incognito Live System) är ett operativsystem som körs från en USB-sticka. Det skriver aldrig något till din hårddisk. När du drar ut stickan och stänger av datorn, <em>allt</em> du gjort är borta. Inga loggar, ingen historik, inga sparade filer. Datorn är som den var innan.</p>
+
+          <p>Allt på Tails går automatiskt genom Tor. Tor Browser, mejlklienten, allt. Du kan inte göra det fel.</p>
+
+          <ul>
+            <li>Ladda ner från <a href="https://tails.net" target="_blank" rel="noopener">tails.net</a> (det är ~1.5 GB)</li>
+            <li>Skriv den till en USB-sticka (8 GB räcker) med <a href="https://etcher.balena.io" target="_blank" rel="noopener">Etcher</a></li>
+            <li>Boota din anonyma dator från USB:n (tryck F12 / F2 / Esc vid uppstart, beror på modell)</li>
+            <li>Använd datorn som vanligt, Tails sköter Tor, MAC-adress-byte, allt</li>
+          </ul>
+
+          <div class="callout note">
+            <strong>Det är Tails Edward Snowden använde</strong> när han läckte NSA-dokumenten till The Guardian. Det är det Reportrar utan gränser rekommenderar för journalister i farliga länder. Det funkar.
+          </div>
+
+          <p>Om du gör allt annat på den här guiden men hoppar Tails så är du fortfarande hyfsat anonym. Lägger du till Tails så lyfter du dig till en nivå som är extremt svår att bryta.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">07</div>
+      <div class="step-meta">
+        <h3 class="step-title"><em>Vanorna</em>, det är dem som avslöjar dig</h3>
+        <div class="step-body">
+          <p>Verktygen är 30% av jobbet. 70% är hur du beter dig.</p>
+
+          <p>Anonyma identiteter spricker nästan aldrig på grund av tekniken. De spricker för att personen bakom blev lat, glömde, eller var stressad.</p>
+
+          <ul>
+            <li><strong>Skriv inte som dig själv.</strong> Din skrivstil, dialekt, vanliga uttryck, smileys, hur du använder semikolon, allt är fingerprint. Tänk på att skriva annorlunda än vanligt.</li>
+            <li><strong>Logga inte in på samma "anonyma" konto från olika nätverk samma kväll.</strong> Sambandet syns.</li>
+            <li><strong>Nämn inga personliga detaljer.</strong> Din hund, ditt jobb, din stad, vad du åt till middag, allt är information som klipper ner identitets-rummet.</li>
+            <li><strong>Använd inga foton från ditt vanliga liv.</strong> EXIF-metadata har GPS-koordinater. Och även utan EXIF kan reverse image search hitta originalet.</li>
+            <li><strong>Tidstämplar avslöjar tidszonen.</strong> Posta inte alltid mellan 17–22 svensk tid om du säger att du sitter i Asien.</li>
+            <li><strong>Var ensam när du jobbar anonymt.</strong> Familjen ska inte veta. Vännen som "bara tittar över axeln" är ett läckage.</li>
+          </ul>
+
+          <p>Disciplin är hela skillnaden mellan "kanske anonym" och "faktiskt anonym".</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="mistakes">
+  <div class="container-narrow">
+    <span class="eyebrow">03, sluta inte här</span>
+    <h2 style="margin-top:14px;">Misstagen som <em>förstör allt</em>.</h2>
+    <p class="lead">Att läsa guiden är lätt. Att inte göra något av det här är svårare. Det räcker med <em>ett</em> misstag på fel ställe för att hela bygget ska rasa.</p>
+
+    <ul class="mistake-list">
+      <li>
+        <div class="h">Logga in på ditt riktiga konto "bara en gång"</div>
+        <div class="p">Du behövde kolla något snabbt i Gmail. Det tog 30 sekunder. Det är all data Google behöver för att veta att den anonyma identiteten är du.</div>
+      </li>
+      <li>
+        <div class="h">Använda samma WiFi-lösenord eller PIN som hemma</div>
+        <div class="p">Lösenordsåteranvändning är ett klassikermisstag. Använd ett helt nytt lösenord du aldrig har använt förr för den anonyma identiteten.</div>
+      </li>
+      <li>
+        <div class="h">Plocka fram din vanliga telefon på det offentliga nätverket</div>
+        <div class="p">Din telefon ansluter automatiskt och syns på samma nät vid samma tid som din anonyma dator. Sambandet är gjort.</div>
+      </li>
+      <li>
+        <div class="h">Skicka en fil med ditt eget Word-dokument</div>
+        <div class="p">Office-filer, PDF:er och bilder har metadata med författarnamn, dator-ID och GPS. Använd verktyg som <code>exiftool</code> eller MAT2 för att rensa innan publicering.</div>
+      </li>
+      <li>
+        <div class="h">Posta något identifierande "för länge sen"</div>
+        <div class="p">Internet glömmer inte. En kommentar du gjorde för 6 år sedan, från ditt riktiga namn, om samma ämne, det är arkiverat. Tänk efter innan.</div>
+      </li>
+      <li>
+        <div class="h">Berätta för någon att du är anonym</div>
+        <div class="p">Den enskilt största risken är inte tekniken, det är att du inte håller hemligheten. Säg ingenting till någon. Inte din partner. Inte din bästa vän. Ingen.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="final">
+  <div class="container-narrow">
+    <span class="eyebrow">04, slutord</span>
+    <h2 style="margin-top:14px;">Ingen är <em>hundra procent</em> anonym.</h2>
+    <p class="lead">Det här ger dig den bästa möjliga utgångsposition. Det betyder inte att en motiverad motpart med obegränsade resurser inte kan hitta dig, det betyder att det kostar dem <em>mycket mer</em> tid och pengar än vad du är värd. För 99% av hot-modeller räcker det.</p>
+
+    <p class="lead" style="margin-top:14px;">Anonymitet är inget tillstånd. Det är ett dagligt arbete. Slappnar du av en gång så är hela investeringen borta.</p>
+
+    <div class="resources">
+      <a class="res-card" href="https://www.eff.org/ssd" target="_blank" rel="noopener">
+        <div class="label">extern resurs</div>
+        <h4>EFF Surveillance Self-Defense</h4>
+        <p>The Electronic Frontier Foundations egen guide. Engelsk, djupare än vår, uppdateras kontinuerligt.</p>
+      </a>
+      <a class="res-card" href="https://www.privacyguides.org" target="_blank" rel="noopener">
+        <div class="label">extern resurs</div>
+        <h4>Privacy Guides</h4>
+        <p>Community-drivet bibliotek av rekommenderade verktyg för olika hot-modeller. Bra för "vilken app ska jag använda"-frågor.</p>
+      </a>
+      <a class="res-card" href="https://tails.net/install/" target="_blank" rel="noopener">
+        <div class="label">extern resurs</div>
+        <h4>Tails, installationsguide</h4>
+        <p>Officiell steg-för-steg-instruktion för att installera Tails på en USB-sticka.</p>
+      </a>
+      <a class="res-card" href="https://mullvad.net/sv/help/first-time-using-mullvad" target="_blank" rel="noopener">
+        <div class="label">extern resurs</div>
+        <h4>Mullvad, kom igång</h4>
+        <p>Hur du genererar ett anonymt kontonummer och betalar med kontanter via brev.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Mobile nav
+const toggle = document.getElementById('nav-toggle');
+const links = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = links.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+});
+
+// Reveal on scroll
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

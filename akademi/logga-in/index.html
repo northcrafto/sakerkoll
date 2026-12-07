@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontonummer | Säkerkoll Akademi</title>
+<meta name="description" content="Skapa ett anonymt 16-siffrigt kontonummer för att spara ditt akademi-framsteg. Inget mejl, inget lösenord. Inspirerat av Mullvad VPN.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6; --bg-alt: #ebe4d4; --bg-deep: #e5ddc9;
+  --ink: #0e2a47; --ink-soft: #3d5570; --ink-mute: #6b7a8f; --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12); --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed; --accent: #c76a4a; --accent-deep: #a85336;
+  --safe: #4e7a5e; --safe-deep: #36583f; --warn: #b8935a; --danger: #a85336;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--sans); background: var(--bg); color: var(--ink);
+  font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  min-height: 100vh; display: flex; flex-direction: column; position: relative;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  opacity: 0.35; z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+nav.top {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto; padding: 18px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--serif); font-size: 1.3rem; font-weight: 500;
+  display: flex; align-items: center; gap: 10px; text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px; border: 1.5px solid var(--ink);
+  border-radius: 50%; position: relative;
+}
+.logo-mark::after {
+  content: ''; position: absolute; inset: 4px;
+  background: var(--ink); border-radius: 50%;
+}
+.nav-back {
+  font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-soft); text-decoration: none;
+}
+.nav-back:hover { color: var(--ink); }
+
+main { flex: 1; display: grid; place-items: center; padding: 60px 24px; z-index: 1; }
+.card {
+  width: 100%;
+  max-width: 640px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 56px 56px 48px;
+  position: relative;
+}
+.card::before {
+  content: 'akademi · kontonummer';
+  position: absolute;
+  top: -12px; left: 32px;
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 0 12px;
+}
+.eyebrow {
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+.card h1 {
+  font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.05;
+  margin: 14px 0 22px; letter-spacing: -0.02em;
+}
+.card p { color: var(--ink-soft); font-size: 1.02rem; margin-bottom: 16px; max-width: 56ch; }
+.card p strong { color: var(--ink); font-weight: 600; }
+
+.view { display: none; }
+.view.on { display: block; }
+
+/* --- Choice view --- */
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 28px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sans);
+  font-size: 1rem;
+  color: var(--ink);
+  transition: border-color 0.2s, transform 0.15s, background 0.2s;
+  border-radius: 2px;
+  width: 100%;
+}
+.choice:hover { border-color: var(--ink); transform: translateY(-1px); }
+.choice .ic {
+  flex: 0 0 auto;
+  width: 38px; height: 38px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+.choice .txt { display: flex; flex-direction: column; gap: 2px; }
+.choice .t1 { font-family: var(--serif); font-style: italic; font-size: 1.18rem; color: var(--ink); }
+.choice .t2 { font-size: 0.86rem; color: var(--ink-mute); }
+.choice .arr { margin-left: auto; color: var(--ink-faint); font-family: var(--mono); font-size: 1.1rem; }
+.choice:hover .arr { color: var(--accent); }
+
+/* --- Generate view --- */
+.num-display {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 36px 32px;
+  margin: 28px 0;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.num-display::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 12px, rgba(250, 246, 237, 0.025) 12px 13px);
+  pointer-events: none;
+}
+.num-display .lbl {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(250, 246, 237, 0.6);
+  margin-bottom: 14px;
+}
+.num-display .num {
+  font-family: var(--mono);
+  font-size: clamp(1.45rem, 4vw, 2.1rem);
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  line-height: 1.2;
+  word-break: break-all;
+  position: relative;
+  z-index: 1;
+}
+.num-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  position: relative;
+  z-index: 1;
+}
+.num-actions button {
+  background: transparent;
+  border: 1px solid rgba(250, 246, 237, 0.3);
+  color: var(--paper);
+  padding: 8px 16px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.2s;
+}
+.num-actions button:hover { background: rgba(250, 246, 237, 0.12); }
+.num-actions button.copied { background: var(--safe); border-color: var(--safe); }
+
+.danger-box {
+  background: rgba(168, 83, 54, 0.08);
+  border-left: 3px solid var(--danger);
+  padding: 18px 22px;
+  margin: 20px 0;
+  font-size: 0.96rem;
+  color: var(--ink);
+  max-width: 60ch;
+}
+.danger-box strong { color: var(--danger); font-weight: 600; }
+
+/* --- Checking spinner view --- */
+.checking-stack {
+  text-align: center;
+  padding: 40px 0 30px;
+}
+.checking-spinner {
+  width: 64px; height: 64px;
+  border: 3px solid var(--line-strong);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  margin: 0 auto 22px;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.checking-title {
+  font-family: var(--serif); font-style: italic; font-size: 1.4rem;
+  color: var(--ink); margin-bottom: 10px;
+}
+.checking-step {
+  font-family: var(--mono); font-size: 0.78rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-mute);
+  min-height: 1.2em;
+}
+
+/* --- Final warning before proceed --- */
+.final-warn {
+  display: none;
+  margin: 22px 0 14px;
+  padding: 22px 24px;
+  background: rgba(168, 83, 54, 0.06);
+  border: 1.5px solid var(--danger);
+  border-radius: 2px;
+  position: relative;
+}
+.final-warn.show { display: block; }
+.final-warn .head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 8px;
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--danger); font-weight: 600;
+}
+.final-warn .head::before {
+  content: '⚠'; font-size: 1rem; line-height: 0;
+}
+.final-warn .body {
+  font-size: 0.96rem; color: var(--ink); line-height: 1.5;
+}
+.final-warn .body strong { color: var(--danger); font-weight: 600; }
+.btn.danger {
+  background: var(--danger);
+  color: var(--paper);
+}
+.btn.danger:hover { background: #8d4329; }
+
+/* --- Logged view: hidden number --- */
+.hidden-num {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 26px 28px;
+  margin: 22px 0;
+  border-radius: 2px;
+  text-align: center;
+}
+.hidden-num .lbl {
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(250, 246, 237, 0.55);
+  margin-bottom: 14px;
+}
+.hidden-num .display {
+  font-family: var(--mono);
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  letter-spacing: 0.18em;
+  font-weight: 500;
+}
+.hidden-num .display .dots { color: rgba(250, 246, 237, 0.4); }
+.hidden-num .note {
+  margin-top: 14px;
+  font-family: var(--mono); font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: rgba(250, 246, 237, 0.55);
+}
+
+.confirm-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+  margin: 22px 0 14px;
+  user-select: none;
+}
+.confirm-row input { margin-top: 4px; cursor: pointer; }
+.confirm-row label { cursor: pointer; font-size: 0.95rem; color: var(--ink); line-height: 1.45; }
+
+/* --- Login view --- */
+.login-input-wrap {
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 24px 0 8px;
+}
+.login-input-wrap label {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute);
+}
+.login-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  padding: 12px 0;
+  outline: none;
+  color: var(--ink);
+}
+.login-input::placeholder { color: var(--ink-faint); }
+.login-error {
+  color: var(--danger);
+  font-size: 0.88rem;
+  margin-top: 6px;
+  min-height: 1.2em;
+}
+
+/* --- Logged-in view --- */
+.logged-card {
+  background: var(--bg);
+  border: 1px dashed var(--line-strong);
+  padding: 24px 28px;
+  margin: 24px 0;
+}
+.logged-card .lbl {
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-mute); margin-bottom: 8px;
+}
+.logged-card .num {
+  font-family: var(--mono); font-size: 1.15rem; letter-spacing: 0.08em;
+  color: var(--ink); font-weight: 500;
+}
+.logged-meta {
+  display: flex; gap: 40px; flex-wrap: wrap;
+  margin: 22px 0 28px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.logged-meta .item { display: flex; flex-direction: column; gap: 4px; }
+.logged-meta .item .l {
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-mute);
+}
+.logged-meta .item .v {
+  font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink);
+}
+
+/* --- Actions --- */
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.btn {
+  background: var(--ink); color: var(--paper); border: none;
+  padding: 13px 26px; border-radius: 2px;
+  font-family: var(--sans); font-size: 0.92rem; font-weight: 500;
+  cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: background 0.2s, transform 0.15s, opacity 0.2s;
+}
+.btn:hover { background: var(--accent-deep); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+.btn.ghost:hover { background: var(--ink); color: var(--paper); }
+.btn.danger-ghost {
+  background: transparent; color: var(--danger);
+  border: 1.5px solid var(--danger);
+}
+.btn.danger-ghost:hover { background: var(--danger); color: var(--paper); }
+.btn .arrow { display: inline-block; transition: transform 0.2s; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 22px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.back-link:hover { color: var(--ink); }
+
+footer { padding: 30px 0; border-top: 1px solid var(--line); background: var(--bg-alt); }
+.foot-row {
+  max-width: 1200px; margin: 0 auto; padding: 0 40px;
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.08em; color: var(--ink-mute); text-align: center;
+}
+
+@media (max-width: 640px) {
+  .card { padding: 40px 28px 36px; }
+  .nav-inner { padding: 16px 24px; }
+  .num-display { padding: 28px 22px; }
+  .num-display .num { font-size: 1.4rem; }
+  .logged-meta { gap: 24px; }
+}
+</style>
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <a class="nav-back" href="/akademi">← Akademin</a>
+  </div>
+</nav>
+
+<main>
+  <div class="card">
+
+    <!-- =========================================== -->
+    <!-- VIEW: CHOICE (default) -->
+    <!-- =========================================== -->
+    <div class="view on" id="view-choice">
+      <span class="eyebrow">steg 01</span>
+      <h1>Skapa eller logga in med <em>kontonummer</em></h1>
+      <p>Inget mejl. Inget lösenord. Bara ett 16-siffrigt nummer som är hela din identitet hos oss. Inspirerat av <em>Mullvad VPN</em>.</p>
+
+      <div class="choice-grid">
+        <button class="choice" id="go-create" type="button">
+          <div class="ic">+</div>
+          <div class="txt">
+            <span class="t1">Skapa nytt kontonummer</span>
+            <span class="t2">Generera ett slumpmässigt nummer åt mig</span>
+          </div>
+          <span class="arr">→</span>
+        </button>
+        <button class="choice" id="go-login" type="button">
+          <div class="ic">↵</div>
+          <div class="txt">
+            <span class="t1">Logga in med befintligt</span>
+            <span class="t2">Jag har redan ett nummer sparat någonstans</span>
+          </div>
+          <span class="arr">→</span>
+        </button>
+      </div>
+
+      <a class="back-link" href="/akademi/lektion-1">eller hoppa över helt och kör anonymt →</a>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- VIEW: USERNAME (välj användarnamn vid skapande) -->
+    <!-- =========================================== -->
+    <div class="view" id="view-username">
+      <span class="eyebrow">steg 02 · användarnamn</span>
+      <h1>Välj ett <em>användarnamn</em>.</h1>
+      <p>Det här är ditt namn i community, det andra ser. Sen får du ett kontonummer som är din inloggning (för Pro och akademi). 3–20 tecken: bokstäver, siffror och _.</p>
+
+      <div class="login-input-wrap">
+        <label for="create-username">Användarnamn</label>
+        <input type="text" id="create-username" class="login-input" placeholder="t.ex. anna_k" autocomplete="off" spellcheck="false" maxlength="20">
+        <div class="login-error" id="create-username-error"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="username-continue" type="button" disabled>
+          Fortsätt
+          <span class="arrow">→</span>
+        </button>
+        <button class="btn ghost" id="back-from-username" type="button">← Tillbaka</button>
+      </div>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- VIEW: CHECKING (söker fritt nummer) -->
+    <!-- =========================================== -->
+    <div class="view" id="view-checking">
+      <span class="eyebrow">steg 02 · genererar</span>
+      <h1>Söker ett fritt <em>kontonummer</em>.</h1>
+      <p>Vi använder din webbläsares kryptografiska slumpgenerator för att ge dig ett nummer ingen annan har. Tar ett ögonblick.</p>
+
+      <div class="checking-stack">
+        <div class="checking-spinner" id="checking-spinner"></div>
+        <div class="checking-title" id="checking-title">Genererar...</div>
+        <div class="checking-step" id="checking-step">slumpar 16 siffror</div>
+        <div class="actions" id="checking-actions" style="display:none; margin-top: 1.5rem;">
+          <button class="btn ghost" id="checking-back" type="button">← Tillbaka</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- VIEW: CREATE -->
+    <!-- =========================================== -->
+    <div class="view" id="view-create">
+      <span class="eyebrow">steg 02 · ditt nya nummer</span>
+      <h1>Ditt konto.</h1>
+      <p>Användarnamnet <strong id="create-username-show">—</strong> är ditt namn i community. <strong>Kontonumret nedan är din inloggning</strong>: det vi känner igen dig på. Skriv ner det, kopiera till en lösenordshanterare, eller spara på annat säkert ställe, <strong>nu</strong>.</p>
+
+      <div class="num-display">
+        <div class="lbl">ditt kontonummer</div>
+        <div class="num" id="new-num">—, — —</div>
+        <div class="num-actions">
+          <button id="copy-num" type="button">Kopiera</button>
+          <button id="regen-num" type="button">Generera ett annat</button>
+        </div>
+      </div>
+
+      <div class="danger-box">
+        <strong>Tappar du bort numret är kontot borta.</strong> Vi kan inte återställa det. Det finns ingen "glömt nummer"-knapp, för vi vet inte vem du är.
+      </div>
+
+      <div class="confirm-row" id="confirm-row">
+        <input type="checkbox" id="confirm-saved">
+        <label for="confirm-saved">Jag har sparat numret på ett säkert ställe (lösenordshanterare, papper, eller annat säkert ställe).</label>
+      </div>
+
+      <div class="final-warn" id="final-warn">
+        <div class="head">Sista varningen</div>
+        <div class="body">Klickar du fortsätt <strong>visar vi aldrig hela numret igen</strong>: bara sista 4 siffror. Tappar du det är kontot borta. Vi kan inte återställa det. <strong>Är du verkligen säker?</strong></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn danger" id="proceed-btn" disabled>
+          Ja, jag har sparat. Fortsätt.
+          <span class="arrow">→</span>
+        </button>
+        <button class="btn ghost" id="back-from-create" type="button">← Tillbaka</button>
+      </div>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- VIEW: LOGIN -->
+    <!-- =========================================== -->
+    <div class="view" id="view-login">
+      <span class="eyebrow">steg 02 · logga in</span>
+      <h1>Logga in.</h1>
+      <p>Ditt användarnamn och ditt kontonummer (16 siffror).</p>
+
+      <div class="login-input-wrap">
+        <label for="login-username">Användarnamn</label>
+        <input type="text" id="login-username" class="login-input" placeholder="ditt användarnamn" autocomplete="off" spellcheck="false" maxlength="20">
+      </div>
+
+      <div class="login-input-wrap">
+        <label for="login-input">Kontonummer</label>
+        <input type="text" id="login-input" class="login-input" placeholder="0000 0000 0000 0000" autocomplete="off" spellcheck="false" inputmode="numeric">
+        <div class="login-error" id="login-error"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="login-btn" disabled>
+          Logga in
+          <span class="arrow">→</span>
+        </button>
+        <button class="btn ghost" id="back-from-login" type="button">← Tillbaka</button>
+      </div>
+      <p style="margin-top:16px; font-size:0.9rem; color:var(--ink-soft);"><a href="/community/?glomt=1" style="color:var(--accent-deep); text-underline-offset:3px;">Glömt kontonumret?</a> Har du sparat ett lösenord i din profil kan du få fram det där.</p>
+
+      <a class="back-link" id="go-migrate" href="#" style="margin-top:22px;">Har du ett gammalt konto med bara ett nummer? Lägg till ett användarnamn →</a>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- VIEW: MIGRATE (gammalt nummer-konto → lägg till namn) -->
+    <!-- =========================================== -->
+    <div class="view" id="view-migrate">
+      <span class="eyebrow">gammalt konto · lägg till namn</span>
+      <h1>Lägg till ett <em>användarnamn</em>.</h1>
+      <p>Skriv in ditt befintliga kontonummer och välj ett användarnamn. Då funkar kontot för community också, numret är detsamma som förr.</p>
+
+      <div class="login-input-wrap">
+        <label for="migrate-num">Kontonummer</label>
+        <input type="text" id="migrate-num" class="login-input" placeholder="0000 0000 0000 0000" autocomplete="off" spellcheck="false" inputmode="numeric">
+      </div>
+
+      <div class="login-input-wrap">
+        <label for="migrate-username">Nytt användarnamn</label>
+        <input type="text" id="migrate-username" class="login-input" placeholder="t.ex. anna_k" autocomplete="off" spellcheck="false" maxlength="20">
+        <div class="login-error" id="migrate-error"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="migrate-btn" disabled>
+          Spara användarnamn
+          <span class="arrow">→</span>
+        </button>
+        <button class="btn ghost" id="back-from-migrate" type="button">← Tillbaka</button>
+      </div>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- VIEW: ALREADY LOGGED IN -->
+    <!-- =========================================== -->
+    <div class="view" id="view-logged">
+      <span class="eyebrow">inloggad</span>
+      <h1>Du är inloggad med ett <em>kontonummer</em>.</h1>
+      <p>Av säkerhetsskäl visas aldrig hela numret igen, bara sista fyra siffror, så du kan se vilket konto som är aktivt på den här enheten.</p>
+
+      <div class="hidden-num">
+        <div class="lbl">aktivt kontonummer</div>
+        <div class="display">
+          <span class="dots">•••• •••• •••• </span><span id="logged-last4">0000</span>
+        </div>
+        <div class="note">resten är gömt, du sa själv att du sparat det</div>
+      </div>
+
+      <div class="logged-meta">
+        <div class="item">
+          <span class="l">Klarade lektioner</span>
+          <span class="v" id="logged-count">0</span>
+        </div>
+        <div class="item">
+          <span class="l">Aktivt sedan</span>
+          <span class="v" id="logged-when">i dag</span>
+        </div>
+      </div>
+
+      <div class="danger-box">
+        <strong>Behöver du logga in på en annan enhet?</strong> Då måste du ha numret sparat utanför vår tjänst (lösenordshanterare, papper). Vi har inte kvar det i klartext här, det är hela poängen.
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="/akademi">
+          Till akademin
+          <span class="arrow">→</span>
+        </a>
+        <button class="btn danger-ghost" id="logout-btn" type="button">Logga ut</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/fingerprint.js"></script>
+<script src="/akademi/assets/auth.js"></script>
+<script src="/assets/e2e.js"></script>
+<script>
+const Auth = window.SakerkollAuth;
+const E2E = window.SakerkollE2E;
+const API_BASE = '/api/sakerkoll';
+
+const views = {
+  choice: document.getElementById('view-choice'),
+  username: document.getElementById('view-username'),
+  checking: document.getElementById('view-checking'),
+  create: document.getElementById('view-create'),
+  login: document.getElementById('view-login'),
+  migrate: document.getElementById('view-migrate'),
+  logged: document.getElementById('view-logged'),
+};
+function show(name) {
+  Object.entries(views).forEach(([k, el]) => el.classList.toggle('on', k === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== Hjälpare =====
+async function getFingerprint() {
+  try { if (window.SakerkollFingerprint) return await window.SakerkollFingerprint.get(); } catch (e) {}
+  return null;
+}
+function genNumber() {
+  const out = [];
+  while (out.length < 16) {
+    const buf = crypto.getRandomValues(new Uint8Array(32));
+    for (let i = 0; i < buf.length && out.length < 16; i++) if (buf[i] < 250) out.push(buf[i] % 10);
+  }
+  return out.join('');
+}
+function fmt(n) { return String(n).replace(/(.{4})/g, '$1 ').trim(); }
+
+// Spara community-session: localStorage 'sakerkoll-community' + privat nyckel i IndexedDB.
+async function storeCommunity(resp, wrapKey, publicKeyB64, encPriv) {
+  const privKey = await E2E.unwrapPrivate(encPriv, wrapKey);
+  await E2E.idbSet('priv', privKey);
+  // Token INTE i localStorage — den ligger i en httpOnly-cookie från svaret.
+  localStorage.setItem('sakerkoll-community', JSON.stringify({
+    id: resp.id, username: resp.username, public_key: publicKeyB64,
+  }));
+}
+
+// Registrera ett enat konto. account = numret (känt client-side så koden härleds ur det).
+// Nytt konto → numret är klient-genererat. Migrering → numret är ett befintligt konto.
+async function registerFull(username, account) {
+  const fingerprint = await getFingerprint();
+  const { loginHash, wrapKey } = await E2E.deriveSecrets(account, username.toLowerCase());
+  const { publicKeyB64, pkcs8 } = await E2E.genKeypair();
+  const encPriv = await E2E.wrapPrivate(pkcs8, wrapKey);
+  let json;
+  try {
+    const res = await fetch(API_BASE + '/account/create-full', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, account, login_hash: loginHash, public_key: publicKeyB64, enc_priv: encPriv, fingerprint }),
+    });
+    json = await res.json();
+  } catch (e) { return { ok: false, message: 'Kunde inte nå servern. Prova igen.' }; }
+  if (!json.ok) return { ok: false, error: json.error, message: json.message || 'Något gick fel.' };
+  await storeCommunity(json, wrapKey, publicKeyB64, encPriv);
+  Auth.commit(json.account || account);
+  return { ok: true, account: json.account || account };
+}
+
+// Logga in: användarnamn + nummer.
+async function loginFull(username, number) {
+  const num = String(number).replace(/\D/g, '');
+  const { loginHash, wrapKey } = await E2E.deriveSecrets(num, username.toLowerCase());
+  let json;
+  try {
+    const res = await fetch(API_BASE + '/users/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, login_hash: loginHash }),
+    });
+    json = await res.json();
+  } catch (e) { return { ok: false, message: 'Kunde inte nå servern. Prova igen.' }; }
+  if (!json.ok) return { ok: false, message: 'Fel användarnamn eller nummer.' };
+  let privKey;
+  try { privKey = await E2E.unwrapPrivate(json.enc_priv, wrapKey); }
+  catch (e) { return { ok: false, message: 'Fel användarnamn eller nummer.' }; }
+  await E2E.idbSet('priv', privKey);
+  localStorage.setItem('sakerkoll-community', JSON.stringify({
+    id: json.id, username: json.username, public_key: json.public_key,
+  }));
+  Auth.commit(json.account || num);
+  return { ok: true };
+}
+
+// ---- initial route ----
+if (Auth.isLoggedIn()) { populateLogged(); show('logged'); }
+
+// ===== CHOICE =====
+document.getElementById('go-create').addEventListener('click', () => {
+  createUsernameInput.value = '';
+  usernameContinue.disabled = true;
+  createUsernameError.textContent = '';
+  show('username');
+  setTimeout(() => createUsernameInput.focus(), 250);
+});
+document.getElementById('go-login').addEventListener('click', () => {
+  show('login');
+  setTimeout(() => loginUsername.focus(), 250);
+});
+
+// ===== USERNAME (välj namn vid skapande) =====
+const createUsernameInput = document.getElementById('create-username');
+const usernameContinue = document.getElementById('username-continue');
+const createUsernameError = document.getElementById('create-username-error');
+let chosenUsername = '';
+
+createUsernameInput.addEventListener('input', () => {
+  usernameContinue.disabled = !E2E.validUsername(createUsernameInput.value.trim());
+  createUsernameError.textContent = '';
+});
+createUsernameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !usernameContinue.disabled) usernameContinue.click(); });
+usernameContinue.addEventListener('click', () => {
+  const u = createUsernameInput.value.trim();
+  if (!E2E.validUsername(u)) { createUsernameError.textContent = 'Användarnamn: 3–20 tecken, bara bokstäver, siffror och _.'; return; }
+  chosenUsername = u;
+  runCheckingThenCreate();
+});
+document.getElementById('back-from-username').addEventListener('click', () => show('choice'));
+
+// ===== CHECKING + CREATE =====
+const checkingStep = document.getElementById('checking-step');
+const checkingTitle = document.getElementById('checking-title');
+const checkingSpinner = document.getElementById('checking-spinner');
+const checkingActions = document.getElementById('checking-actions');
+const CHECKING_STEPS = ['slumpar 16 siffror', 'krypterar lokalt', 'klart'];
+function resetCheckingUI() {
+  checkingTitle.textContent = 'Genererar...';
+  checkingStep.textContent = CHECKING_STEPS[0];
+  checkingSpinner.style.display = '';
+  checkingActions.style.display = 'none';
+}
+document.getElementById('checking-back').addEventListener('click', () => { show('username'); resetCheckingUI(); });
+
+let pendingAccount = null;
+const numEl = document.getElementById('new-num');
+const usernameShow = document.getElementById('create-username-show');
+const copyBtn = document.getElementById('copy-num');
+const regenBtn = document.getElementById('regen-num');
+const confirmCb = document.getElementById('confirm-saved');
+const proceedBtn = document.getElementById('proceed-btn');
+const finalWarn = document.getElementById('final-warn');
+
+async function runCheckingThenCreate() {
+  show('checking');
+  resetCheckingUI();
+  const animationDone = new Promise((resolve) => {
+    let i = 0;
+    const tick = setInterval(() => {
+      i++;
+      if (i < CHECKING_STEPS.length) checkingStep.textContent = CHECKING_STEPS[i];
+      else { clearInterval(tick); resolve(); }
+    }, 320);
+  });
+  await animationDone;
+  pendingAccount = genNumber();
+  numEl.textContent = fmt(pendingAccount);
+  usernameShow.textContent = chosenUsername;
+  confirmCb.checked = false;
+  proceedBtn.disabled = true;
+  finalWarn.classList.remove('show');
+  show('create');
+}
+
+copyBtn.addEventListener('click', async () => {
+  if (!pendingAccount) return;
+  try {
+    await navigator.clipboard.writeText(pendingAccount);
+    copyBtn.textContent = 'Kopierat ✓'; copyBtn.classList.add('copied');
+    setTimeout(() => { copyBtn.textContent = 'Kopiera'; copyBtn.classList.remove('copied'); }, 1800);
+  } catch (e) { copyBtn.textContent = 'Kunde inte kopiera'; }
+});
+regenBtn.addEventListener('click', () => { runCheckingThenCreate(); });
+confirmCb.addEventListener('change', () => {
+  proceedBtn.disabled = !confirmCb.checked;
+  finalWarn.classList.toggle('show', confirmCb.checked);
+});
+proceedBtn.addEventListener('click', async () => {
+  if (!pendingAccount || proceedBtn.disabled) return;
+  const orig = proceedBtn.innerHTML;
+  proceedBtn.disabled = true;
+  proceedBtn.textContent = 'Skapar kontot…';
+  const r = await registerFull(chosenUsername, pendingAccount);
+  if (!r.ok) {
+    proceedBtn.disabled = false;
+    proceedBtn.innerHTML = orig;
+    if (r.error === 'username_taken') {
+      createUsernameError.textContent = 'Användarnamnet är upptaget. Välj ett annat.';
+      usernameContinue.disabled = false;
+      show('username');
+      setTimeout(() => createUsernameInput.focus(), 250);
+    } else if (r.error === 'account_has_user') {
+      runCheckingThenCreate(); // osannolik nummer-kollision → nytt nummer
+    } else {
+      alert(r.message || 'Något gick fel. Prova igen.');
+    }
+    return;
+  }
+  pendingAccount = null;
+  window.location.href = '/akademi';
+});
+document.getElementById('back-from-create').addEventListener('click', () => { pendingAccount = null; show('username'); });
+
+// ===== LOGIN =====
+const loginUsername = document.getElementById('login-username');
+const loginInput = document.getElementById('login-input');
+const loginBtn = document.getElementById('login-btn');
+const loginError = document.getElementById('login-error');
+
+function refreshLoginBtn() {
+  const digits = loginInput.value.replace(/\D/g, '');
+  loginBtn.disabled = !(E2E.validUsername(loginUsername.value.trim()) && digits.length === 16);
+}
+loginUsername.addEventListener('input', () => { loginError.textContent = ''; refreshLoginBtn(); });
+loginInput.addEventListener('input', () => {
+  const digits = loginInput.value.replace(/\D/g, '').slice(0, 16);
+  loginInput.value = digits.replace(/(.{4})/g, '$1 ').trim();
+  loginError.textContent = '';
+  refreshLoginBtn();
+});
+loginInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !loginBtn.disabled) loginBtn.click(); });
+loginBtn.addEventListener('click', async () => {
+  if (loginBtn.disabled) return;
+  const orig = loginBtn.innerHTML;
+  loginBtn.disabled = true; loginBtn.textContent = 'Verifierar...'; loginError.textContent = '';
+  const r = await loginFull(loginUsername.value.trim(), loginInput.value);
+  if (!r.ok) {
+    loginError.textContent = r.message || 'Något gick fel.';
+    loginBtn.disabled = false; loginBtn.innerHTML = orig;
+    return;
+  }
+  window.location.href = '/akademi';
+});
+document.getElementById('back-from-login').addEventListener('click', () => show('choice'));
+document.getElementById('go-migrate').addEventListener('click', (e) => {
+  e.preventDefault();
+  show('migrate');
+  setTimeout(() => migrateNum.focus(), 250);
+});
+
+// ===== MIGRATE (gammalt nummer → lägg till namn) =====
+const migrateNum = document.getElementById('migrate-num');
+const migrateUsername = document.getElementById('migrate-username');
+const migrateBtn = document.getElementById('migrate-btn');
+const migrateError = document.getElementById('migrate-error');
+function refreshMigrateBtn() {
+  const digits = migrateNum.value.replace(/\D/g, '');
+  migrateBtn.disabled = !(E2E.validUsername(migrateUsername.value.trim()) && digits.length === 16);
+}
+migrateNum.addEventListener('input', () => {
+  const digits = migrateNum.value.replace(/\D/g, '').slice(0, 16);
+  migrateNum.value = digits.replace(/(.{4})/g, '$1 ').trim();
+  migrateError.textContent = ''; refreshMigrateBtn();
+});
+migrateUsername.addEventListener('input', () => { migrateError.textContent = ''; refreshMigrateBtn(); });
+migrateBtn.addEventListener('click', async () => {
+  if (migrateBtn.disabled) return;
+  const orig = migrateBtn.innerHTML;
+  migrateBtn.disabled = true; migrateBtn.textContent = 'Sparar…'; migrateError.textContent = '';
+  const num = migrateNum.value.replace(/\D/g, '');
+  const r = await registerFull(migrateUsername.value.trim(), num);
+  if (!r.ok) {
+    migrateBtn.disabled = false; migrateBtn.innerHTML = orig;
+    if (r.error === 'username_taken') migrateError.textContent = 'Användarnamnet är upptaget. Välj ett annat.';
+    else if (r.error === 'account_has_user') migrateError.textContent = 'Det numret har redan ett användarnamn — logga in med det istället.';
+    else migrateError.textContent = r.message || 'Något gick fel.';
+    return;
+  }
+  window.location.href = '/akademi';
+});
+document.getElementById('back-from-migrate').addEventListener('click', () => show('login'));
+
+// ===== LOGGED-IN =====
+function populateLogged() {
+  const data = Auth.get();
+  if (!data) return;
+  document.getElementById('logged-last4').textContent = data.account.slice(-4);
+  document.getElementById('logged-count').textContent = Object.keys(data.lessons || {}).length;
+  const when = new Date(data.createdAt);
+  const today = new Date();
+  const sameDay = when.toDateString() === today.toDateString();
+  document.getElementById('logged-when').textContent = sameDay ? 'i dag' : when.toLocaleDateString('sv-SE');
+}
+document.getElementById('logout-btn').addEventListener('click', () => {
+  if (!confirm('Logga ut? Vi visar inte numret igen — har du sparat det någonstans kan du logga in igen. Om inte, är framsteget borta.')) return;
+  Auth.logout();
+  try { localStorage.removeItem('sakerkoll-community'); } catch (e) {}
+  show('choice');
+});
+</script>
+
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

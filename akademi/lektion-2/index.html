@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 02 | Varför är "Sommar2024!" ett dåligt lösenord? | Säkerkoll Akademi</title>
+<meta name="description" content="Lektion två i Säkerkolls akademi. Förstå varför komplexitetsregler ljuger, varför mönster är problemet, och varför längd alltid slår komplexitet.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6; --bg-alt: #ebe4d4; --bg-deep: #e5ddc9;
+  --ink: #0e2a47; --ink-soft: #3d5570; --ink-mute: #6b7a8f; --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12); --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed; --accent: #c76a4a; --accent-deep: #a85336;
+  --safe: #4e7a5e; --safe-deep: #36583f; --warn: #b8935a; --danger: #a85336;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans); background: var(--bg); color: var(--ink);
+  font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; position: relative;
+}
+
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  opacity: 0.35; z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+.guides {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  max-width: 1280px; margin: 0 auto;
+}
+.guides::before, .guides::after {
+  content: ''; position: absolute; top: 0; bottom: 0;
+  width: 1px; background: var(--line);
+}
+.guides::before { left: 40px; }
+.guides::after { right: 40px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+h2 { font-variation-settings: 'opsz' 72; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink-soft);
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.eyebrow::before {
+  content: ''; width: 28px; height: 1px; background: var(--ink-soft);
+}
+.mono { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+.container-narrow { max-width: 760px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+
+/* --- Nav --- */
+nav.top {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 18px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--serif); font-size: 1.3rem; font-weight: 500;
+  display: flex; align-items: center; gap: 10px; text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px; border: 1.5px solid var(--ink);
+  border-radius: 50%; position: relative;
+}
+.logo-mark::after {
+  content: ''; position: absolute; inset: 4px;
+  background: var(--ink); border-radius: 50%;
+}
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  text-decoration: none; font-size: 0.85rem;
+  color: var(--ink-soft); transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle {
+  display: none; background: transparent; border: none;
+  padding: 10px; cursor: pointer; margin: -10px;
+}
+.nav-toggle span {
+  display: block; width: 24px; height: 2px;
+  background: var(--ink); margin: 5px 0;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --- Nav login button --- */
+.nav-login {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; background: var(--ink); color: var(--paper);
+  border-radius: 2px;
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 500;
+  text-decoration: none; letter-spacing: 0.02em;
+  transition: background 0.2s, color 0.2s;
+  margin-left: 22px; white-space: nowrap;
+}
+.nav-login:hover { background: var(--accent-deep); }
+.nav-login.logged {
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--ink); padding: 7.5px 16px;
+}
+.nav-login.logged:hover { background: var(--ink); color: var(--paper); }
+.nav-login.logged:hover .nl-dot { background: var(--paper); box-shadow: none; }
+.nav-login .nl-dot {
+  width: 7px; height: 7px; background: var(--safe); border-radius: 50%;
+  display: inline-block; box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.18);
+}
+.nav-login .nl-pill {
+  font-family: var(--mono); font-size: 0.78rem;
+  letter-spacing: 0.1em; font-weight: 500;
+}
+@media (max-width: 820px) {
+  .nav-login { margin-left: 0; margin-top: 12px; align-self: stretch; justify-content: center; }
+}
+
+/* --- Account strip --- */
+.account-strip {
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.08em; color: var(--ink-soft);
+}
+.account-strip .inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 40px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.account-strip .left { display: inline-flex; align-items: center; gap: 12px; }
+.account-strip .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink-faint); display: inline-block;
+}
+.account-strip.logged .dot { background: var(--safe); box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.15); }
+.account-strip a {
+  color: var(--ink); text-decoration: none;
+  border-bottom: 1px solid var(--ink-faint); padding-bottom: 1px;
+}
+.account-strip a:hover { border-color: var(--ink); }
+.account-strip .pill { color: var(--ink); font-weight: 500; letter-spacing: 0.1em; }
+.account-strip .progress { font-size: 0.7rem; color: var(--ink-mute); }
+@media (max-width: 720px) {
+  .account-strip .inner { padding: 0 24px; gap: 10px; }
+  .account-strip .progress { display: none; }
+}
+
+/* --- Breadcrumb --- */
+.crumb { padding: 28px 0 0; }
+.crumb-row {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute);
+}
+.crumb-row a { color: var(--ink-soft); text-decoration: none; }
+.crumb-row a:hover { color: var(--ink); }
+.crumb-row .sep { color: var(--ink-faint); }
+.crumb-row .here { color: var(--ink); }
+
+/* --- Lesson hero --- */
+.lesson-hero { padding: 50px 0 60px; }
+.lesson-hero h1 {
+  font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: 1.02;
+  letter-spacing: -0.03em; max-width: 18ch;
+}
+.lesson-hero .sub {
+  margin-top: 28px; font-size: 1.15rem;
+  color: var(--ink-soft); max-width: 54ch;
+}
+
+/* --- Track toggle --- */
+.track-section { padding: 24px 0 40px; }
+.track-card {
+  background: var(--paper); border: 1px solid var(--line-strong);
+  padding: 26px 30px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 20px; flex-wrap: wrap;
+}
+.track-card-label { display: flex; flex-direction: column; gap: 4px; }
+.track-card-label .small {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute);
+}
+.track-card-label .big {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.25rem; color: var(--ink);
+}
+.track-toggle {
+  display: inline-flex; border: 1.5px solid var(--ink);
+  border-radius: 999px; overflow: hidden; background: var(--bg);
+}
+.track-toggle button {
+  background: transparent; border: none; padding: 11px 26px;
+  font-family: var(--sans); font-size: 0.88rem;
+  color: var(--ink); cursor: pointer; font-weight: 500;
+  transition: background 0.2s, color 0.2s; letter-spacing: 0.02em;
+}
+.track-toggle button.on { background: var(--ink); color: var(--paper); }
+.track-toggle button:not(.on):hover { background: var(--bg-alt); }
+
+/* --- Track content --- */
+.track-pane { display: none; }
+.track-pane.on { display: block; }
+
+article.lesson-body { padding: 20px 0 60px; }
+article.lesson-body h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin-top: 56px; margin-bottom: 20px;
+}
+article.lesson-body h2:first-child { margin-top: 0; }
+article.lesson-body h3 {
+  font-size: 1.25rem; font-style: italic;
+  margin-top: 36px; margin-bottom: 14px;
+}
+article.lesson-body p {
+  font-size: 1.06rem; color: var(--ink);
+  margin-bottom: 18px; max-width: 64ch;
+}
+article.lesson-body p.lead {
+  font-family: var(--serif); font-size: 1.3rem; font-style: italic;
+  color: var(--ink-soft); margin-bottom: 30px; line-height: 1.45; max-width: 56ch;
+}
+article.lesson-body strong { font-weight: 600; color: var(--ink); }
+article.lesson-body code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--bg-alt); padding: 2px 6px;
+  border-radius: 2px; letter-spacing: 0.02em;
+}
+article.lesson-body ul {
+  padding-left: 22px; margin-bottom: 18px;
+  color: var(--ink-soft); max-width: 64ch;
+}
+article.lesson-body ul li { margin-bottom: 8px; }
+
+.section-num {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px; display: block;
+}
+
+.callout {
+  background: var(--paper); border-left: 3px solid var(--accent);
+  padding: 22px 26px; margin: 28px 0;
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.15rem; color: var(--ink);
+  line-height: 1.45; max-width: 64ch;
+}
+
+.warn {
+  background: rgba(184, 147, 90, 0.1);
+  border-left: 3px solid var(--warn);
+  padding: 18px 22px; margin: 24px 0;
+  font-size: 0.96rem; color: var(--ink-soft); max-width: 64ch;
+}
+.warn strong { color: var(--ink); }
+
+/* --- Comparison table --- */
+.compare {
+  margin: 30px 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  gap: 18px;
+  padding: 18px 22px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  align-items: center;
+}
+.compare-pwd {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  word-break: break-all;
+}
+.compare-time {
+  text-align: right;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+.compare-row.bad .compare-time { color: var(--danger); }
+.compare-row.good .compare-time { color: var(--safe-deep); }
+@media (max-width: 640px) {
+  .compare-row { grid-template-columns: 1fr; gap: 8px; }
+  .compare-time { text-align: left; }
+}
+
+/* --- Live demo --- */
+.demo {
+  background: var(--paper); border: 1px solid var(--line-strong);
+  padding: 32px 32px 28px; margin: 36px 0; position: relative;
+}
+.demo::before {
+  content: 'prova själv';
+  position: absolute; top: -10px; left: 24px;
+  background: var(--bg);
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft); padding: 0 10px;
+}
+.demo-label {
+  display: block; font-family: var(--serif); font-style: italic;
+  font-size: 1.1rem; margin-bottom: 12px; color: var(--ink);
+}
+.demo-input {
+  width: 100%; border: none;
+  border-bottom: 1.5px solid var(--ink);
+  background: transparent; font-family: var(--sans);
+  font-size: 1.15rem; padding: 10px 0;
+  outline: none; color: var(--ink);
+}
+.demo-input::placeholder {
+  color: var(--ink-faint); font-style: italic; font-family: var(--serif);
+}
+
+.crack-result {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--line-strong);
+}
+.crack-cell {
+  padding: 20px 22px;
+  background: var(--bg);
+}
+.crack-cell + .crack-cell {
+  border-left: 1px solid var(--line);
+}
+.crack-cell .lbl {
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--ink-mute); margin-bottom: 8px;
+}
+.crack-cell .val {
+  font-family: var(--serif); font-size: 1.45rem;
+  letter-spacing: -0.01em; color: var(--ink);
+  line-height: 1.15;
+}
+.crack-cell .val.danger { color: var(--danger); font-style: italic; }
+.crack-cell .val.warn { color: var(--warn); font-style: italic; }
+.crack-cell .val.safe { color: var(--safe-deep); }
+
+.patterns {
+  margin-top: 16px;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.pattern-chip {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  padding: 5px 11px;
+  border: 1px solid var(--danger);
+  background: rgba(168, 83, 54, 0.06);
+  color: var(--danger);
+  border-radius: 2px;
+}
+.patterns-empty {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--safe-deep);
+}
+
+.demo-meta {
+  margin-top: 16px;
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.08em; color: var(--ink-mute);
+  max-width: 64ch;
+}
+
+@media (max-width: 640px) {
+  .crack-result { grid-template-columns: 1fr; }
+  .crack-cell + .crack-cell { border-left: none; border-top: 1px solid var(--line); }
+}
+
+/* --- Quiz --- */
+.quiz-section {
+  padding: 40px 0 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+}
+.quiz-section h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem); margin-bottom: 28px;
+}
+.q {
+  background: var(--paper); border: 1px solid var(--line);
+  padding: 26px 28px; margin-bottom: 18px;
+}
+.q-text {
+  font-family: var(--serif); font-size: 1.2rem; font-style: italic;
+  margin-bottom: 18px; color: var(--ink);
+}
+.q-opts { display: flex; flex-direction: column; gap: 10px; }
+.q-opt {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--line); background: var(--bg);
+  cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  text-align: left; font-family: var(--sans); font-size: 0.98rem;
+  color: var(--ink); border-radius: 2px; line-height: 1.4;
+}
+.q-opt:hover { border-color: var(--ink-soft); }
+.q-opt .letter {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.1em; color: var(--ink-mute);
+  min-width: 18px; margin-top: 3px;
+}
+.q-opt.right {
+  border-color: var(--safe); background: rgba(78, 122, 94, 0.08);
+}
+.q-opt.right .letter { color: var(--safe-deep); }
+.q-opt.wrong {
+  border-color: var(--danger); background: rgba(168, 83, 54, 0.08);
+}
+.q-opt.wrong .letter { color: var(--danger); }
+.q-opt.disabled { cursor: default; opacity: 0.6; }
+.q-explain {
+  margin-top: 14px; padding: 14px 16px;
+  background: var(--bg-alt); border-left: 2px solid var(--accent);
+  font-size: 0.92rem; color: var(--ink-soft); display: none;
+}
+.q-explain.show { display: block; }
+
+/* --- Next --- */
+.next-block {
+  margin-top: 60px; padding: 38px 36px;
+  background: var(--bg-deep); border-top: 2px solid var(--ink);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 24px; flex-wrap: wrap;
+}
+.next-block .small {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute);
+}
+.next-block h3 { font-size: 1.6rem; font-style: italic; margin-top: 4px; }
+.next-block.done {
+  background: rgba(78, 122, 94, 0.08); border-top-color: var(--safe);
+}
+.next-block .done-stamp {
+  display: none;
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--safe-deep);
+  border: 1px dashed var(--safe);
+  padding: 4px 9px; margin-bottom: 8px;
+  background: rgba(78, 122, 94, 0.05);
+  align-self: flex-start;
+}
+.next-block.done .done-stamp { display: inline-block; }
+
+.btn {
+  background: var(--ink); color: var(--paper); border: none;
+  padding: 13px 26px; border-radius: 2px;
+  font-family: var(--sans); font-size: 0.92rem; font-weight: 500;
+  cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn:hover { background: var(--accent-deep); }
+.btn:active { transform: scale(0.98); }
+.btn.disabled { opacity: 0.4; cursor: not-allowed; }
+.btn .arrow { display: inline-block; transition: transform 0.2s; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+footer {
+  padding: 50px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.foot-row {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px;
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.08em; color: var(--ink-mute);
+}
+.foot-row a { color: var(--ink-soft); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+
+@media (max-width: 820px) {
+  .container, .container-narrow { padding: 0 24px; }
+  .nav-inner { padding: 16px 24px; }
+  .guides { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: fixed; top: 60px; left: 0; right: 0;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    flex-direction: column; gap: 0; padding: 0;
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.3s;
+  }
+  .nav-links.open { max-height: 500px; padding: 12px 0; }
+  .nav-links a { padding: 14px 24px; border-bottom: 1px solid var(--line); width: 100%; }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links a.active { color: var(--accent); }
+  .track-card { flex-direction: column; align-items: flex-start; }
+  .track-toggle button { padding: 10px 18px; font-size: 0.84rem; }
+  .next-block { flex-direction: column; align-items: flex-start; }
+  .demo { padding: 24px 22px 22px; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå I</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 02</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 02 · grunderna</span>
+    <h1 style="margin-top:18px;">Varför är <em>"Sommar2024!"</em> ett dåligt lösenord?</h1>
+    <p class="sub">Det följer alla regler, stor bokstav, siffror, en symbol. Och knäcks ändå på sekunder. Den här lektionen visar varför komplexitetsregler ljuger för dig.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================== -->
+<!-- ============== EASY TRACK ================ -->
+<!-- =========================================== -->
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">Ett bra lösenord, säger reglerna: minst åtta tecken, en stor bokstav, en siffra, en symbol. <em>Sommar2024!</em> klarar alla fyra. Och knäcks på under en sekund. Reglerna mäter fel sak.</p>
+
+    <h2><span class="section-num">01</span>Regelboken ljuger för dig</h2>
+    <p>När du registrerar dig på en sajt får du oftast en lista med krav: <em>minst en stor bokstav, en siffra, en symbol</em>. Den listan ser ut som en säkerhetstest. Den är inte det.</p>
+    <p>Listan kollar bara <strong>formen</strong> på lösenordet. Den vet ingenting om hur unikt det är. <em>Sommar2024!</em> får godkänt. <em>P@ssw0rd!</em> får godkänt. <em>Vinter2023?</em> får godkänt. Alla tre står på <strong>topplistan</strong> över de vanligaste lösenorden i världen.</p>
+
+    <div class="callout">
+      Reglerna kollar att lösenordet <em>ser</em> komplicerat ut. De kollar inte att det <em>är</em> det.
+    </div>
+
+    <h2><span class="section-num">02</span>Mönster är problemet</h2>
+    <p>Människor är förutsägbara. När en regel kräver "en siffra" lägger de flesta till ett årtal i slutet. När den kräver "en symbol" lägger de flesta till <code>!</code> eller <code>?</code>. Stora bokstaven hamnar nästan alltid först.</p>
+    <p>Resultatet: miljontals människor över hela världen producerar lösenord enligt samma <em>mönster</em>:</p>
+
+    <div class="callout" style="border-color: var(--danger); background: rgba(168, 83, 54, 0.04);">
+      <strong style="font-family:var(--mono); font-size:0.9rem; letter-spacing:0.06em; font-style:normal;">[ Stor bokstav ] [ ord ] [ årtal ] [ ! eller ? ]</strong>
+    </div>
+
+    <p>Botten som försöker gissa ditt lösenord vet detta. Den testar inte slumpmässiga teckenkombinationer, det skulle ta evigheter. Den testar <em>mönstret</em>. Den går igenom hela svenska och engelska ordboken kombinerat med åren 1990–2030 plus de tre vanligaste symbolerna. Det är några miljarder kombinationer, knäckta på minuter.</p>
+    <p>Ditt lösenord behöver inte vara unikt i universum. Det räcker att det inte passar in i ett mönster botten redan testat.</p>
+
+    <h2><span class="section-num">03</span>Se det med egna ögon</h2>
+    <p>Här är samma jämförelse mot en angripare med en vanlig GPU-rigg (cirka 10 miljarder gissningar per sekund mot en snabb hash). Lägg märke till var längden tar över.</p>
+
+    <div class="compare">
+      <div class="compare-row bad">
+        <div class="compare-pwd">Sommar2024!</div>
+        <div class="compare-time">några sekunder</div>
+      </div>
+      <div class="compare-row bad">
+        <div class="compare-pwd">P@ssw0rd123</div>
+        <div class="compare-time">en minut</div>
+      </div>
+      <div class="compare-row bad">
+        <div class="compare-pwd">Häst99!</div>
+        <div class="compare-time">några sekunder</div>
+      </div>
+      <div class="compare-row good">
+        <div class="compare-pwd">kanin springer fort i regnet</div>
+        <div class="compare-time">miljarder år</div>
+      </div>
+      <div class="compare-row good">
+        <div class="compare-pwd">korrekt-hingst-batteri-häftapparat</div>
+        <div class="compare-time">otroligt många miljarder år</div>
+      </div>
+    </div>
+
+    <h2><span class="section-num">04</span>Prova själv</h2>
+    <p>Skriv in ett lösenord nedan (vad som helst, det lämnar inte din webbläsare). Du ser hur lång tid en angripare med vanlig utrustning skulle behöva, och vilka mönster den skulle känna igen.</p>
+
+    <div class="demo">
+      <label class="demo-label" for="easy-input">Skriv ett lösenord</label>
+      <input type="text" class="demo-input" id="easy-input" placeholder="t.ex. Sommar2024!" autocomplete="off" spellcheck="false">
+
+      <div class="crack-result">
+        <div class="crack-cell">
+          <div class="lbl">Gissningstid</div>
+          <div class="val" id="easy-time">—</div>
+        </div>
+        <div class="crack-cell">
+          <div class="lbl">Längd</div>
+          <div class="val" id="easy-len">—</div>
+        </div>
+      </div>
+
+      <div class="patterns" id="easy-patterns"></div>
+
+      <div class="demo-meta">Antagande: snabb hash (likt SHA-1) och en modern GPU-rigg som testar 10 miljarder gissningar per sekund. På sajter som hashar bra (bcrypt, argon2) blir det mycket långsammare, men antag alltid det värsta.</div>
+    </div>
+
+    <h2><span class="section-num">05</span>Vad funkar då?</h2>
+    <p><strong>Längd slår alltid komplexitet.</strong> En extra bokstav fördubblar grovt sett antalet möjligheter en bot måste gissa. Tjugofem bokstäver utan en enda siffra eller symbol är säkrare än elva med alla fyra teckenklasser.</p>
+    <p>Konkreta råd:</p>
+    <ul>
+      <li>Sikta på <strong>minst 15 tecken</strong>. Helst 20+.</li>
+      <li>Använd en mening eller fyra slumpmässigt valda ord. Inte ord + årtal.</li>
+      <li>Använd det <strong>aldrig på flera sajter</strong> (vi kommer till det i lektion 6).</li>
+      <li>Bäst alternativ: en lösenordshanterare som genererar slumpmässigt åt dig. Mer i lektion 7.</li>
+    </ul>
+
+    <div class="warn">
+      <strong>En sak till:</strong> Sluta byta lösenord var tredje månad bara för att det "känns säkert". Det forskningen visar är att människor som tvingas byta ofta gör <em>sämre</em> val (Sommar2024! → Sommar2025!). NIST tog bort den regeln 2017. Byt lösenord när du har anledning att tro att det läckt, inte schemamässigt.
+    </div>
+
+  </div>
+</article>
+
+<!-- =========================================== -->
+<!-- ============== DEEP TRACK ================ -->
+<!-- =========================================== -->
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">"Sommar2024!" har 11 tecken och fyra teckenklasser. Naiv entropi-beräkning ger ~72 bitar, formellt säkert. Faktisk entropi, givet hur en angripare faktiskt går till väga, ligger närmare 24 bitar. Det är gapet det här lektionen handlar om.</p>
+
+    <h2><span class="section-num">01</span>Entropi i en bit</h2>
+    <p>Entropi mäts i bitar och är logaritmen i bas 2 av antalet möjliga värden. Ett rent slumpmässigt 8-tecken (a–z) har <code>8 × log₂(26) ≈ 38 bitar</code>. Ett rent slumpmässigt 12-tecken med samma alfabet har <code>~56 bitar</code>. Skillnaden är inte linjär i tid, det är 2¹⁸ gånger fler kombinationer.</p>
+
+    <p>Den naiva entropi-beräkningen för Sommar2024! ser ut såhär:</p>
+    <ul>
+      <li>11 tecken</li>
+      <li>Teckenklasser: stor + liten + siffra + symbol → ~94 möjliga tecken per position</li>
+      <li>Entropi: <code>11 × log₂(94) ≈ 72 bitar</code></li>
+    </ul>
+
+    <p>72 bitar låter mycket. Det skulle ta <em>miljarder år</em> att brute-forca rakt av. Men en angripare brute-forcar aldrig rakt av.</p>
+
+    <h2><span class="section-num">02</span>Vad angripare faktiskt kör</h2>
+    <p>Verkliga attacker använder <strong>masker</strong> och <strong>ordlistor</strong>. En hashcat-mask för det här mönstret ser ut såhär:</p>
+
+    <div class="callout" style="font-family: var(--mono); font-size: 1rem; font-style: normal;">
+      ?u?l?l?l?l?l?d?d?d?d?s
+    </div>
+
+    <p>Det betyder: stor bokstav, fem små, fyra siffror, en symbol. Antal kombinationer:</p>
+    <ul>
+      <li>26 (stor) × 26⁵ (små) × 10⁴ (siffror) × 32 (symboler)</li>
+      <li>≈ <strong>1,0 × 10¹²</strong> ≈ 40 bitar effektiv entropi</li>
+    </ul>
+
+    <p>Mot en snabb hash (SHA-1, 10¹⁰ gissningar/sek på en GPU-rigg som kostar ~$5k att bygga) tar det ungefär <strong>100 sekunder</strong>. Och det är värsta fallet, angripare börjar med en svensk + engelsk ordlista istället för att testa alla 26⁵ kombinationer av fem små bokstäver. Då blir effektiv entropi närmare <strong>22-24 bitar</strong>: under en sekund.</p>
+
+    <div class="warn">
+      <strong>Hashcat-rule files</strong> automatiserar mönster-mutationer. <code>best64.rule</code> tar varje ord i en ordlista och genererar 64 vanliga variationer (capitalize, lägg till år, leet-substituera), så en ordlista på 100 000 svenska ord blir 6,4 miljoner kandidater på sekunder.
+    </div>
+
+    <h2><span class="section-num">03</span>Komplexitetsregler är säkerhetsteater</h2>
+    <p>Om reglerna kräver minst en symbol så blir den symbolen statistiskt en av <code>!?.</code> i 70%+ av fall, och nästan alltid i slutet. Reglerna lägger inte till entropi, de styr användare in i ett trångt utrymme som angripare kan modellera exakt.</p>
+    <p>Empiriska studier (Bonneau et al., "Quest to Replace Passwords", IEEE S&amp;P 2012; Florêncio &amp; Herley, Microsoft Research) visar att komplexitetsregler ger marginell statistisk entropivinst men <strong>betydande</strong> försämring i återanvändning och uppskrivning. Användare som tvingas blanda teckenklasser återanvänder och post-it:ar sina lösenord mer.</p>
+
+    <h2><span class="section-num">04</span>Prova själv</h2>
+    <p>Demon nedan beräknar entropi via en enkel heuristik: charset-baserad entropi minus rabatt för detekterade mönster (ord, årtal, suffix). Inte produktionsgrade som zxcvbn, men i samma anda.</p>
+
+    <div class="demo">
+      <label class="demo-label" for="deep-input">Skriv ett lösenord</label>
+      <input type="text" class="demo-input" id="deep-input" placeholder="t.ex. Sommar2024!" autocomplete="off" spellcheck="false">
+
+      <div class="crack-result">
+        <div class="crack-cell">
+          <div class="lbl">Effektiv entropi</div>
+          <div class="val" id="deep-bits">— <span style="font-size:0.7em; color:var(--ink-mute);">bitar</span></div>
+        </div>
+        <div class="crack-cell">
+          <div class="lbl">Gissningstid (snabb hash)</div>
+          <div class="val" id="deep-time">—</div>
+        </div>
+      </div>
+
+      <div class="patterns" id="deep-patterns"></div>
+
+      <div class="demo-meta">
+        Beräkning: log₂(charset) × längd, minus rabatt för upptäckta mönster (vanligt ord, årtal, trailing symbol/siffra). Sekunder antar 10¹⁰ gissningar/s mot snabb hash. Multiplicera med ~10⁶ för bcrypt med work factor 12.
+      </div>
+    </div>
+
+    <h2><span class="section-num">05</span>Modern guidance</h2>
+    <p><strong>NIST SP 800-63B</strong> (rev. 3, 2017; rev. 4, 2024) tog bort komplexitetsregler och periodiska byten ur amerikansk federal standard. Aktuella rekommendationer:</p>
+    <ul>
+      <li><strong>Minst 8 tecken</strong>, helst 15+. Tillåt långa passphrases (64+).</li>
+      <li><strong>Inga</strong> komposition-regler (mixed case, symbol, etc).</li>
+      <li><strong>Inga</strong> obligatoriska byten, bara vid bevisad kompromiss.</li>
+      <li><strong>Blockera</strong> lösenord från läckta listor (HIBP-style, vad säkerkoll gör på framsidan).</li>
+      <li>Tillåt <strong>klistra in</strong> från lösenordshanterare. Tillåt <strong>visa lösenordet</strong>.</li>
+    </ul>
+
+    <p>För dig som användare: passphrases (slumpmässigt sammansatta från en ordlista, t.ex. diceware) eller lösenordshanterare-genererade strängar. <em>Korrekt-hingst-batteri-häftapparat</em> (xkcd 936) är fortfarande gott exempel, 4 slumpmässigt valda ord från en 5000-ords-ordlista ger ~49 bitar, med marginal mot ordboksattack.</p>
+
+    <div class="warn">
+      <strong>Caveat:</strong> entropi-beräkningen i demon antar att angriparen vet att du följer mönstret den detekterar. Ett angreppsscenario som inte vet om mönstret skulle behöva brute-forca mer. Men säkerhet ska <em>alltid</em> antas mot starkaste angriparen.
+    </div>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp" id="done-stamp">lektion 02 · klarad ✓</span>
+        <span class="small">Nästa upp</span>
+        <h3>Lektion 03 &mdash; Vad händer vid en <em>dataläcka?</em></h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">Vad försvinner, vad är det värt, och vad gör du om du är med. Cirka sju minuter.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Nästa lektion
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script>
+const Auth = window.SakerkollAuth;
+
+// ---- Nav login button ----
+(function () {
+  const el = document.getElementById('nav-login');
+  if (!el) return;
+  const data = Auth && Auth.get();
+  if (data) {
+    el.classList.add('logged');
+    el.innerHTML = '<span class="nl-dot"></span> Kontonummer <span class="nl-pill">•••• ' + data.account.slice(-4) + '</span>';
+  } else {
+    el.textContent = 'Logga in';
+  }
+})();
+
+// ---- Account strip ----
+(function () {
+  const TOTAL = 9;
+  const strip = document.getElementById('account-strip');
+  const label = document.getElementById('acc-label');
+  const progress = document.getElementById('acc-progress');
+  const action = document.getElementById('acc-action');
+  const data = Auth && Auth.get();
+  if (data) {
+    const last4 = data.account.slice(-4);
+    const done = Object.keys(data.lessons || {}).length;
+    strip.classList.add('logged');
+    label.innerHTML = 'Inloggad · kontonummer <span class="pill">•••• ' + last4 + '</span>';
+    progress.textContent = '· ' + done + ' av ' + TOTAL + ' lektioner klara';
+    action.textContent = 'se konto →';
+  } else {
+    action.textContent = 'skapa kontonummer →';
+  }
+})();
+
+// ---- Pre-mark if already done ----
+if (Auth && Auth.isLessonComplete('2')) {
+  document.getElementById('next-block').classList.add('done');
+}
+
+// ---- Mobile nav ----
+const toggle = document.getElementById('nav-toggle');
+const navLinks = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+});
+
+// ---- Track switcher ----
+const btnEasy = document.getElementById('btn-easy');
+const btnDeep = document.getElementById('btn-deep');
+const paneEasy = document.getElementById('pane-easy');
+const paneDeep = document.getElementById('pane-deep');
+
+function setTrack(track) {
+  const easy = track === 'easy';
+  btnEasy.classList.toggle('on', easy);
+  btnDeep.classList.toggle('on', !easy);
+  btnEasy.setAttribute('aria-selected', easy);
+  btnDeep.setAttribute('aria-selected', !easy);
+  paneEasy.classList.toggle('on', easy);
+  paneDeep.classList.toggle('on', !easy);
+  try { sessionStorage.setItem('akademi-track', track); } catch (e) {}
+}
+btnEasy.addEventListener('click', () => setTrack('easy'));
+btnDeep.addEventListener('click', () => setTrack('deep'));
+try {
+  const saved = sessionStorage.getItem('akademi-track');
+  if (saved === 'deep') setTrack('deep');
+} catch (e) {}
+
+// ---- Crack-time engine ----
+// Heuristik: charset-baserad entropi minus rabatt för upptäckta mönster.
+// Inte produktionsgrade — men i samma anda som zxcvbn.
+
+const COMMON_WORDS = [
+  // Svenska
+  'sommar','vinter','vår','höst','jul','påsk',
+  'hej','hejsan','heja','tack','tjena',
+  'hund','katt','kanin','häst','björn','fågel',
+  'mamma','pappa','barn','familj',
+  'sverige','stockholm','göteborg','malmö','uppsala','lund',
+  'fotboll','hockey','tennis','golf',
+  'kärlek','vänner','vänskap',
+  'lösenord','admin','användare','konto',
+  // Engelska
+  'password','letmein','welcome','admin','login','user','qwerty','iloveyou',
+  'summer','winter','spring','autumn','fall',
+  'love','sex','god','money','master','dragon',
+  'monkey','football','baseball','basketball',
+  'sunshine','princess','superman','batman',
+  // Namn
+  'anna','erik','maria','johan','sara','elin','oscar','linnea','liam','noah',
+  'olle','sven','karin','lars','peter','andreas','julia','emma','alice',
+];
+
+function estimateCrack(pwd) {
+  if (!pwd) return { bits: 0, seconds: 0, patterns: [] };
+
+  const len = pwd.length;
+  let charset = 0;
+  if (/[a-zåäö]/.test(pwd)) charset += 29;     // a-z + å ä ö
+  if (/[A-ZÅÄÖ]/.test(pwd)) charset += 29;
+  if (/[0-9]/.test(pwd)) charset += 10;
+  if (/[^a-zA-ZåäöÅÄÖ0-9]/.test(pwd)) charset += 32;
+  charset = Math.max(charset, 10);
+
+  let bits = len * Math.log2(charset);
+  const patterns = [];
+
+  const lower = pwd.toLowerCase();
+
+  // Common words
+  for (const w of COMMON_WORDS) {
+    if (w.length >= 3 && lower.includes(w)) {
+      patterns.push({ type: 'word', value: w });
+      // Replace word entropy with ~14 bits (common-word dictionary lookup)
+      const saved = w.length * Math.log2(charset);
+      bits -= saved - 14;
+      break; // count one word penalty
+    }
+  }
+
+  // Year pattern (19xx or 20xx)
+  const yearMatch = pwd.match(/(19|20)\d{2}/);
+  if (yearMatch) {
+    patterns.push({ type: 'year', value: yearMatch[0] });
+    const saved = 4 * Math.log2(charset);
+    bits -= saved - 7; // ~128 likely years = 7 bits
+  }
+
+  // Trailing 1-3 digits (not a year already counted)
+  const digitTail = pwd.match(/\d{1,3}$/);
+  if (digitTail && !yearMatch) {
+    patterns.push({ type: 'digit-suffix', value: digitTail[0] });
+    const saved = digitTail[0].length * Math.log2(charset);
+    bits -= saved - 4;
+  }
+
+  // Trailing symbol (very common: ! ? . #)
+  if (/[!?.#]$/.test(pwd)) {
+    patterns.push({ type: 'symbol-suffix', value: pwd.slice(-1) });
+    bits -= Math.log2(charset) - 3;
+  }
+
+  // Capitalized first letter (very common pattern)
+  if (/^[A-ZÅÄÖ][a-zåäö]/.test(pwd)) {
+    patterns.push({ type: 'cap-first', value: 'stor först' });
+    bits -= 1;
+  }
+
+  // All same character (e.g. "aaaaaa")
+  if (len >= 4 && /^(.)\1+$/.test(pwd)) {
+    patterns.push({ type: 'repeat', value: 'samma tecken' });
+    bits = Math.min(bits, 4);
+  }
+
+  // Sequence (1234, abcd, qwer)
+  if (/(?:0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|wert|erty|rtyu|asdf)/i.test(pwd)) {
+    patterns.push({ type: 'sequence', value: 'tangent-sekvens' });
+    bits -= 8;
+  }
+
+  bits = Math.max(bits, 0);
+
+  // 10^10 guesses/sec, average case = half search space
+  const seconds = Math.pow(2, bits) / 2 / 1e10;
+
+  return { bits, seconds, patterns };
+}
+
+function formatTime(seconds) {
+  if (seconds <= 0) return '—';
+  if (seconds < 1) return 'omedelbart';
+  if (seconds < 60) return Math.round(seconds) + ' sekunder';
+  if (seconds < 3600) return Math.round(seconds / 60) + ' minuter';
+  if (seconds < 86400) return Math.round(seconds / 3600) + ' timmar';
+  if (seconds < 31536000) return Math.round(seconds / 86400) + ' dagar';
+  const years = seconds / 31536000;
+  if (years < 100) return Math.round(years) + ' år';
+  if (years < 1e6) return Math.round(years / 1000) + ' tusen år';
+  if (years < 1e9) return Math.round(years / 1e6) + ' miljoner år';
+  if (years < 1e12) return Math.round(years / 1e9) + ' miljarder år';
+  return 'praktiskt omöjligt';
+}
+
+function categorize(seconds) {
+  if (seconds < 60) return 'danger';
+  if (seconds < 86400 * 30) return 'warn';
+  return 'safe';
+}
+
+function patternLabel(p) {
+  switch (p.type) {
+    case 'word': return 'vanligt ord: "' + p.value + '"';
+    case 'year': return 'årtal: ' + p.value;
+    case 'digit-suffix': return 'siffror i slutet';
+    case 'symbol-suffix': return 'symbol i slutet';
+    case 'cap-first': return 'stor bokstav först';
+    case 'repeat': return 'samma tecken upprepat';
+    case 'sequence': return 'tangentbordssekvens';
+    default: return p.type;
+  }
+}
+
+function renderPatterns(targetEl, patterns) {
+  targetEl.innerHTML = '';
+  if (patterns.length === 0) {
+    const empty = document.createElement('span');
+    empty.className = 'patterns-empty';
+    empty.textContent = '✓ inga uppenbara mönster';
+    targetEl.appendChild(empty);
+    return;
+  }
+  patterns.forEach(p => {
+    const chip = document.createElement('span');
+    chip.className = 'pattern-chip';
+    chip.textContent = patternLabel(p);
+    targetEl.appendChild(chip);
+  });
+}
+
+// ---- Easy demo wiring ----
+const easyInput = document.getElementById('easy-input');
+const easyTime = document.getElementById('easy-time');
+const easyLen = document.getElementById('easy-len');
+const easyPatterns = document.getElementById('easy-patterns');
+
+easyInput.addEventListener('input', () => {
+  const v = easyInput.value;
+  if (!v) {
+    easyTime.textContent = '—';
+    easyTime.className = 'val';
+    easyLen.textContent = '—';
+    easyPatterns.innerHTML = '';
+    return;
+  }
+  const r = estimateCrack(v);
+  easyTime.textContent = formatTime(r.seconds);
+  easyTime.className = 'val ' + categorize(r.seconds);
+  easyLen.textContent = v.length;
+  renderPatterns(easyPatterns, r.patterns);
+});
+
+// ---- Deep demo wiring ----
+const deepInput = document.getElementById('deep-input');
+const deepBits = document.getElementById('deep-bits');
+const deepTime = document.getElementById('deep-time');
+const deepPatterns = document.getElementById('deep-patterns');
+
+deepInput.addEventListener('input', () => {
+  const v = deepInput.value;
+  if (!v) {
+    deepBits.innerHTML = '— <span style="font-size:0.7em; color:var(--ink-mute);">bitar</span>';
+    deepTime.textContent = '—';
+    deepTime.className = 'val';
+    deepPatterns.innerHTML = '';
+    return;
+  }
+  const r = estimateCrack(v);
+  deepBits.innerHTML = r.bits.toFixed(1) + ' <span style="font-size:0.7em; color:var(--ink-mute);">bitar</span>';
+  deepTime.textContent = formatTime(r.seconds);
+  deepTime.className = 'val ' + categorize(r.seconds);
+  renderPatterns(deepPatterns, r.patterns);
+});
+
+// ---- Mini-quiz ----
+const questions = [
+  {
+    q: 'Vilket av dessa är säkrast?',
+    opts: [
+      { t: 'Sommar2024!', ok: false, why: 'Ett klassiskt mönster: ord + årtal + symbol. Knäcks på sekunder.' },
+      { t: 'P@ssw0rd123', ok: false, why: 'Står på topplistan över världens vanligaste lösenord. Komplexitetsregler godkänner det, angripare också.' },
+      { t: 'Häst99!', ok: false, why: 'Kort + vanligt ord + årtals-suffix + symbol. Knäcks på sekunder.' },
+      { t: 'korrekt-hingst-batteri-häftapparat', ok: true, why: 'Längd vinner. 30+ tecken utan tydligt mönster betyder miljarder år att gissa. Klassiskt xkcd-exempel.' },
+    ]
+  },
+  {
+    q: 'Du loggar in på en sajt som kräver "minst en siffra och en symbol". Du väljer "Häst99!". Vad är det största problemet?',
+    opts: [
+      { t: 'Att "häst" är ett vanligt ord.', ok: false, why: 'Det är ett problem — men inte det enda.' },
+      { t: 'Att "99!" är ett mycket vanligt suffix-mönster.', ok: false, why: 'Också ett problem — men inte det enda.' },
+      { t: 'Att det bara är 7 tecken kort.', ok: false, why: 'Också ett problem — men inte det enda.' },
+      { t: 'Allt ovanstående tillsammans.', ok: true, why: 'Just det. Det är inte en sak — det är att tre svaga val staplas på varandra. Sajten godkände det för att den bara kollade formen.' },
+    ]
+  },
+  {
+    q: 'Vad gör ett lösenord <em>exponentiellt</em> säkrare?',
+    opts: [
+      { t: 'Att lägga till en siffra.', ok: false, why: 'En enskild siffra lägger till ~3 bitar entropi. Knappt mätbart.' },
+      { t: 'Att lägga till en symbol.', ok: false, why: 'Liknande — och ofta detekterbart som mönster (! eller ? i slutet).' },
+      { t: 'Att lägga till fler tecken (längd).', ok: true, why: 'Korrekt. Varje extra tecken multiplicerar sökrymden med charset-storleken. Länge är den enda variabel som ger exponentiell tillväxt.' },
+      { t: 'Att blanda stora och små bokstäver.', ok: false, why: 'Lägger till ~1 bit. Och bara om angriparen inte redan har antagit att första bokstaven är stor — vilket de har.' },
+    ]
+  }
+];
+
+const quizDiv = document.getElementById('quiz');
+const nextBtn = document.getElementById('next-btn');
+let answered = 0;
+
+questions.forEach((qData, qi) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'q';
+
+  const qText = document.createElement('p');
+  qText.className = 'q-text';
+  qText.innerHTML = (qi + 1) + '. ' + qData.q;
+  wrap.appendChild(qText);
+
+  const opts = document.createElement('div');
+  opts.className = 'q-opts';
+
+  const explain = document.createElement('div');
+  explain.className = 'q-explain';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  qData.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'q-opt';
+    btn.innerHTML = '<span class="letter">' + letters[oi] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', () => {
+      if (wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      Array.from(opts.children).forEach(c => c.classList.add('disabled'));
+      btn.classList.add(opt.ok ? 'right' : 'wrong');
+      if (!opt.ok) {
+        const correctIdx = qData.opts.findIndex(o => o.ok);
+        opts.children[correctIdx].classList.add('right');
+      }
+      explain.innerHTML = '<strong>' + (opt.ok ? 'Rätt.' : 'Inte riktigt.') + '</strong> ' + opt.why;
+      explain.classList.add('show');
+      answered++;
+      if (answered === questions.length) {
+        nextBtn.classList.remove('disabled');
+        nextBtn.href = '/akademi/lektion-3';
+        const block = document.getElementById('next-block');
+        block.classList.add('done');
+        if (Auth && Auth.isLoggedIn()) {
+          Auth.markLessonComplete('2');
+        }
+      }
+    });
+    opts.appendChild(btn);
+  });
+
+  wrap.appendChild(opts);
+  wrap.appendChild(explain);
+  quizDiv.appendChild(wrap);
+});
+
+nextBtn.addEventListener('click', (e) => {
+  if (nextBtn.classList.contains('disabled')) e.preventDefault();
+});
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

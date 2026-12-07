@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akademi | lär dig hur lösenord faktiskt fungerar | Säkerkoll</title>
+<meta name="description" content="Korta lektioner om lösenord, hashning, phishing och försvaret som funkar. Två spår per lektion, enkelt eller djupare. Gratis. Inget krav på konto.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --bg-deep: #e5ddc9;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --warn: #b8935a;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+.guides {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.guides::before, .guides::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.guides::before { left: 40px; }
+.guides::after { right: 40px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+h2 { font-variation-settings: 'opsz' 72; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+.mono { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--ink-soft);
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+section { padding: 100px 0; position: relative; }
+section + section { border-top: 1px solid var(--line); }
+
+/* --- Nav --- */
+nav.top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 18px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  position: relative;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  margin: -10px;
+}
+.nav-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  margin: 5px 0;
+  transition: transform 0.3s, opacity 0.3s;
+  border-radius: 1px;
+}
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --- Nav login button --- */
+.nav-login {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; background: var(--ink); color: var(--paper);
+  border-radius: 2px;
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 500;
+  text-decoration: none; letter-spacing: 0.02em;
+  transition: background 0.2s, color 0.2s;
+  margin-left: 22px; white-space: nowrap;
+}
+.nav-login:hover { background: var(--accent-deep); }
+.nav-login.logged {
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--ink); padding: 7.5px 16px;
+}
+.nav-login.logged:hover { background: var(--ink); color: var(--paper); }
+.nav-login.logged:hover .nl-dot { background: var(--paper); box-shadow: none; }
+.nav-login .nl-dot {
+  width: 7px; height: 7px; background: var(--safe); border-radius: 50%;
+  display: inline-block; box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.18);
+}
+.nav-login .nl-pill {
+  font-family: var(--mono); font-size: 0.78rem;
+  letter-spacing: 0.1em; font-weight: 500;
+}
+@media (max-width: 880px) {
+  .nav-login { margin-left: 0; margin-top: 12px; align-self: stretch; justify-content: center; }
+}
+
+/* --- Hero --- */
+.hero { padding: 80px 0 40px; }
+.hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 38px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5.6rem);
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+}
+.hero-sub {
+  max-width: 56ch;
+  margin-top: 32px;
+  font-size: 1.13rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+.hero-meta {
+  margin-top: 40px;
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.hero-meta .item { display: flex; flex-direction: column; gap: 4px; }
+.hero-meta .label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.hero-meta .val {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+/* --- Mode choice --- */
+.mode-section { padding: 80px 0; background: var(--bg-alt); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.mode-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.mode-head h2 {
+  font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+  font-style: italic;
+}
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.mode-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 36px 36px 32px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.mode-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -28px rgba(14, 42, 71, 0.35);
+}
+.mode-num {
+  position: absolute;
+  top: 18px; right: 22px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+}
+.mode-card h3 {
+  font-size: 1.7rem;
+  font-style: italic;
+  letter-spacing: -0.015em;
+}
+.mode-card .lead {
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+.mode-card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+.mode-card ul li {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  padding-left: 22px;
+  position: relative;
+}
+.mode-card ul li::before {
+  content: '⟶';
+  position: absolute;
+  left: 0;
+  font-family: var(--mono);
+  color: var(--ink-faint);
+}
+.mode-card.anon ul li::before { content: '·'; font-weight: 700; font-size: 1.4rem; line-height: 0.6; }
+.mode-cta {
+  margin-top: auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.btn {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 13px 26px;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn:hover { background: var(--accent-deep); }
+.btn:active { transform: scale(0.98); }
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.btn.ghost:hover { background: var(--ink); color: var(--paper); }
+.btn .arrow { display: inline-block; transition: transform 0.2s; }
+.btn:hover .arrow { transform: translateX(3px); }
+.mode-side-note {
+  font-size: 0.78rem;
+  color: var(--ink-mute);
+  font-style: italic;
+}
+
+.acc-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px;
+  background: var(--bg);
+  border: 1px dashed var(--line-strong);
+  margin-top: 2px;
+}
+.acc-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.acc-num {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.mode-card.anon {
+  background: transparent;
+  border-style: dashed;
+}
+.mode-card.anon h3::after {
+  content: ' ';
+}
+.privacy-stamp {
+  position: absolute;
+  bottom: 22px; right: 22px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--safe-deep);
+  border: 1px dashed var(--safe);
+  padding: 5px 9px;
+  background: rgba(78, 122, 94, 0.05);
+}
+@media (max-width: 720px) {
+  .mode-card { padding-bottom: 28px; }
+  .privacy-stamp {
+    position: static;
+    display: inline-block;
+    margin-top: 18px;
+  }
+}
+
+/* --- Curriculum --- */
+.curr-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.curr-head h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.curr-sub {
+  color: var(--ink-soft);
+  max-width: 58ch;
+  margin-bottom: 60px;
+  font-size: 1.05rem;
+}
+
+.level {
+  margin-top: 70px;
+}
+.level:first-of-type { margin-top: 0; }
+.level-head {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: baseline;
+  gap: 24px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.level-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 3.4rem;
+  line-height: 1;
+  color: var(--accent);
+  font-variation-settings: 'opsz' 144;
+}
+.level-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.level-title {
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  letter-spacing: -0.01em;
+}
+.level-desc {
+  font-size: 0.92rem;
+  color: var(--ink-mute);
+  max-width: 60ch;
+}
+
+.lesson-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.lesson {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 26px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  min-height: 200px;
+}
+.lesson:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink-soft);
+  box-shadow: 0 14px 30px -22px rgba(14, 42, 71, 0.3);
+}
+.lesson.locked { opacity: 0.55; cursor: not-allowed; }
+.lesson.locked:hover { transform: none; border-color: var(--line); box-shadow: none; }
+.lesson-num {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-mute);
+}
+.lesson-title {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  flex: 1;
+}
+.lesson-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.lesson-arrow {
+  color: var(--accent);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.lesson.locked .lesson-arrow { color: var(--ink-faint); }
+.lesson-status {
+  position: absolute;
+  top: 18px; right: 20px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.lesson.done .lesson-status { color: var(--safe-deep); }
+.lesson.done::after {
+  content: '✓';
+  position: absolute;
+  top: 16px; right: 18px;
+  color: var(--safe-deep);
+  font-size: 0.9rem;
+}
+
+/* --- Pro section --- */
+.pro-section {
+  padding: 100px 0;
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.pro-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(199, 106, 74, 0.04) 14px 15px);
+  pointer-events: none;
+}
+.pro-section .container { position: relative; z-index: 1; }
+.pro-section .eyebrow {
+  color: rgba(250, 246, 237, 0.5);
+}
+.pro-section .eyebrow::before { background: rgba(250, 246, 237, 0.5); }
+.pro-section h2 {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  letter-spacing: -0.02em;
+  margin-top: 14px;
+  color: var(--paper);
+  max-width: 18ch;
+}
+.pro-section h2 em { color: var(--accent); }
+.pro-section .lead {
+  color: rgba(250, 246, 237, 0.75);
+  max-width: 56ch;
+  margin-top: 24px;
+  font-size: 1.1rem;
+}
+.pro-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 50px;
+  margin-top: 50px;
+  align-items: start;
+}
+.pro-features {
+  display: flex; flex-direction: column; gap: 20px;
+}
+.pro-feature {
+  padding: 18px 22px;
+  background: rgba(250, 246, 237, 0.04);
+  border-left: 2px solid var(--accent);
+}
+.pro-feature .h {
+  font-family: var(--serif); font-style: italic; font-size: 1.15rem;
+  margin-bottom: 4px;
+  color: var(--paper);
+}
+.pro-feature .p {
+  font-size: 0.92rem; color: rgba(250, 246, 237, 0.65);
+  line-height: 1.5;
+}
+.pro-cta-block {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 32px 30px;
+  border-radius: 2px;
+  position: relative;
+}
+.pro-cta-block .price {
+  font-family: var(--serif); font-size: 3rem;
+  font-style: italic; line-height: 1;
+  color: var(--ink);
+}
+.pro-cta-block .price-sub {
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.12em; color: var(--ink-mute);
+  margin-top: 6px;
+}
+.pro-cta-block .trial-note {
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: rgba(78, 122, 94, 0.08);
+  border-left: 2px solid var(--safe);
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.pro-cta-block .trial-note strong { color: var(--safe-deep); }
+.pro-cta-block .btn-pro-cta {
+  display: block;
+  margin-top: 20px;
+  background: var(--ink); color: var(--paper);
+  padding: 14px 24px; border-radius: 2px;
+  text-decoration: none; text-align: center;
+  font-family: var(--sans); font-size: 0.94rem; font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background 0.2s;
+}
+.pro-cta-block .btn-pro-cta:hover { background: var(--accent-deep); }
+
+@media (max-width: 880px) {
+  .pro-grid { grid-template-columns: 1fr; gap: 30px; }
+}
+
+/* --- FAQ-ish strip --- */
+.note-section {
+  background: var(--bg-deep);
+  border-top: 1px solid var(--line);
+}
+.note-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+.note-grid h2 {
+  font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+  font-style: italic;
+}
+.note-grid p {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  margin-bottom: 14px;
+}
+
+footer {
+  padding: 50px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+}
+.foot-row a { color: var(--ink-soft); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+
+/* --- Account strip --- */
+.account-strip {
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.account-strip .inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.account-strip .left { display: inline-flex; align-items: center; gap: 12px; }
+.account-strip .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  display: inline-block;
+}
+.account-strip.logged .dot { background: var(--safe); box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.15); }
+.account-strip a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink-faint);
+  padding-bottom: 1px;
+}
+.account-strip a:hover { border-color: var(--ink); }
+.account-strip .pill {
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+.account-strip .progress {
+  font-size: 0.7rem;
+  color: var(--ink-mute);
+}
+@media (max-width: 720px) {
+  .account-strip .inner { padding: 0 24px; gap: 10px; }
+  .account-strip .progress { display: none; }
+}
+
+/* --- Lesson done state --- */
+.lesson.done {
+  border-color: var(--safe);
+  background: rgba(78, 122, 94, 0.05);
+}
+.lesson.done .lesson-status { color: var(--safe-deep); }
+.lesson.done .lesson-arrow { color: var(--safe-deep); }
+
+/* --- Reveal animation --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Mobile --- */
+@media (max-width: 880px) {
+  section { padding: 70px 0; }
+  .container { padding: 0 24px; }
+  .nav-inner { padding: 16px 24px; }
+  .guides { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: fixed;
+    top: 60px; left: 0; right: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s;
+  }
+  .nav-links.open { max-height: 500px; padding: 12px 0; }
+  .nav-links a { padding: 14px 24px; border-bottom: 1px solid var(--line); width: 100%; font-size: 0.95rem; }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links a.active { color: var(--accent); }
+  .mode-grid { grid-template-columns: 1fr; }
+  .lesson-list { grid-template-columns: 1fr; }
+  .level-head { grid-template-columns: 60px 1fr; gap: 16px; }
+  .level-num { font-size: 2.6rem; }
+  .note-grid { grid-template-columns: 1fr; gap: 30px; }
+  .hero-meta { gap: 28px; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-row">
+      <span class="eyebrow">säkerkoll / akademi / 2026</span>
+      <span class="mono">25 lektioner · gratis</span>
+    </div>
+    <h1 class="reveal">Lär dig hur lösenord <em>faktiskt</em> fungerar, och verktygen som testar dem.</h1>
+    <p class="hero-sub reveal">Korta lektioner. Inga föreläsningar. Först grunderna om lösenord, attacker och försvar, sedan riktiga verktyg som proffsen använder: Nmap, sqlmap, hashcat, Metasploit, John the Ripper, Nikto, Maltego och Recon-ng. Allt med tydliga kommandon och egen-övning.</p>
+
+    <div class="hero-meta reveal">
+      <div class="item">
+        <span class="label">Lektioner</span>
+        <span class="val">Tjugofem stycken</span>
+      </div>
+      <div class="item">
+        <span class="label">Tid per lektion</span>
+        <span class="val">≈ 7–12 min</span>
+      </div>
+      <div class="item">
+        <span class="label">Innehåll</span>
+        <span class="val">Grunder + verktyg</span>
+      </div>
+      <div class="item">
+        <span class="label">Kostar</span>
+        <span class="val">Ingenting</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mode-section">
+  <div class="container">
+    <div class="mode-head">
+      <div>
+        <span class="eyebrow">02, välj läge</span>
+        <h2 style="margin-top:14px;">Konto eller anonymt, du <em>bestämmer</em>.</h2>
+      </div>
+      <span class="mono">båda är gratis</span>
+    </div>
+
+    <div class="mode-grid">
+
+      <div class="mode-card reveal">
+        <span class="mode-num">A</span>
+        <h3>Spara framsteg &mdash; med <em>kontonummer</em></h3>
+        <p class="lead">Inget mejl. Inget lösenord. Bara ett 16-siffrigt nummer som du sparar någonstans säkert. Det är hela din identitet hos oss, och vi vet inget annat om dig.</p>
+        <div class="acc-preview">
+          <span class="acc-label">Så här ser ett kontonummer ut</span>
+          <span class="acc-num">4837&nbsp;2901&nbsp;5573&nbsp;8164</span>
+        </div>
+        <ul>
+          <li>Inget mejl, inget lösenord, inget namn</li>
+          <li>Logga in på vilken enhet som helst med samma nummer</li>
+          <li>Tappar du numret, då är kontot borta (vi kan inte återställa)</li>
+          <li>Inspirerat av <em>Mullvad VPN</em>:s kontomodell</li>
+        </ul>
+        <div class="mode-cta">
+          <a class="btn" href="/akademi/logga-in">
+            Skapa kontonummer
+            <span class="arrow">→</span>
+          </a>
+          <span class="mode-side-note">Tar 5 sekunder · vi vet ingenting om dig</span>
+        </div>
+      </div>
+
+      <div class="mode-card anon reveal">
+        <span class="mode-num">B</span>
+        <h3>Litar du inte på oss?</h3>
+        <p class="lead">Helt okej, använd akademin anonymt. Inget konto, inget sparas, ingen cookie. Du kan göra alla lektioner i vilken ordning du vill. När du stänger fliken finns inget kvar.</p>
+        <ul>
+          <li>Inget konto, ingen e-post, ingen identifierare</li>
+          <li>Inga cookies för framsteg</li>
+          <li>Quiz-svar försvinner när du stänger fliken</li>
+          <li>Vi vet aldrig att <em>du specifikt</em> varit här</li>
+        </ul>
+        <div class="mode-cta">
+          <a class="btn ghost" href="/akademi/lektion-1">
+            Börja anonymt
+            <span class="arrow">→</span>
+          </a>
+        </div>
+        <div class="privacy-stamp">noll spårning</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="curr-head">
+      <div>
+        <span class="eyebrow">03, kursplan</span>
+        <h2 style="margin-top:14px;">Lektioner i sex <em>nivåer</em>.</h2>
+      </div>
+      <span class="mono">grunder · attacker · försvar · verktyg</span>
+    </div>
+    <p class="curr-sub">Du börjar med grunderna, vad ett lösenord <em>faktiskt</em> är när det lagras, bygger uppåt till hur du försvarar dig, och avslutar med riktiga verktyg som proffsen använder. Hoppa in var du vill om du redan kan något.</p>
+
+    <!-- ============ LEVEL 1 ============ -->
+    <div class="level">
+      <div class="level-head">
+        <div class="level-num">I</div>
+        <div class="level-meta">
+          <div class="level-title"><em>Grunderna</em> &mdash; vad ett lösenord faktiskt är</div>
+          <div class="level-desc">Tre lektioner som förklarar varför lösenord finns till, vad som händer när du trycker <em>Logga in</em>, och vad som faktiskt läcker när en sajt blir hackad.</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson" href="/akademi/lektion-1" data-lesson="1">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 01</span>
+          <h3 class="lesson-title">Vad är ett lösenord egentligen?</h3>
+          <div class="lesson-foot">
+            <span>≈ 7 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-2" data-lesson="2">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 02</span>
+          <h3 class="lesson-title">Varför är "Sommar2024!" ett dåligt lösenord?</h3>
+          <div class="lesson-foot">
+            <span>≈ 6 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-3" data-lesson="3">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 03</span>
+          <h3 class="lesson-title">Vad händer vid en dataläcka?</h3>
+          <div class="lesson-foot">
+            <span>≈ 7 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ============ LEVEL 2 ============ -->
+    <div class="level">
+      <div class="level-head">
+        <div class="level-num">II</div>
+        <div class="level-meta">
+          <div class="level-title"><em>Attackerna</em> &mdash; hur lösenord knäcks i verkligheten</div>
+          <div class="level-desc">Hur det faktiskt går till när någon kommer in på ditt konto, och varför "ingen är intresserad av just mig" är fel sätt att tänka.</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson" href="/akademi/lektion-4" data-lesson="4">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 04</span>
+          <h3 class="lesson-title">Brute force, ordbok &amp; rainbow tables</h3>
+          <div class="lesson-foot">
+            <span>≈ 8 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-5" data-lesson="5">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 05</span>
+          <h3 class="lesson-title">Phishing &amp; social engineering</h3>
+          <div class="lesson-foot">
+            <span>≈ 7 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-6" data-lesson="6">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 06</span>
+          <h3 class="lesson-title">Credential stuffing, varför återanvändning dödar</h3>
+          <div class="lesson-foot">
+            <span>≈ 6 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ============ LEVEL 3 ============ -->
+    <div class="level">
+      <div class="level-head">
+        <div class="level-num">III</div>
+        <div class="level-meta">
+          <div class="level-title"><em>Försvaret</em> &mdash; hur du faktiskt skyddar dig</div>
+          <div class="level-desc">Konkreta verktyg och vanor som faktiskt funkar. Inget "byt lösenord var tredje månad", det är gammalt och dåligt råd.</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson" href="/akademi/lektion-7" data-lesson="7">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 07</span>
+          <h3 class="lesson-title">Lösenordshanterare, varför alla borde ha en</h3>
+          <div class="lesson-foot">
+            <span>≈ 8 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-8" data-lesson="8">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 08</span>
+          <h3 class="lesson-title">2FA &amp; MFA, vad, varför, hur</h3>
+          <div class="lesson-foot">
+            <span>≈ 7 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-9" data-lesson="9">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 09</span>
+          <h3 class="lesson-title">Passkeys &amp; framtiden utan lösenord</h3>
+          <div class="lesson-foot">
+            <span>≈ 6 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ============ LEVEL 4 ============ -->
+    <div class="level">
+      <div class="level-head">
+        <div class="level-num">IV</div>
+        <div class="level-meta">
+          <div class="level-title"><em>Verktygen</em> &mdash; hackerverktyg, förklarade enkelt</div>
+          <div class="level-desc">Riktiga verktyg som penetrationstestare och säkerhetsforskare använder varje dag. Varje lektion: vad det gör, hur du installerar, första kommandot, vad utdatan betyder, och en övning. <strong>Bara för utbildning</strong>: använd aldrig mot system du inte har tillstånd till.</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson" href="/akademi/lektion-10" data-lesson="10">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 10</span>
+          <h3 class="lesson-title">hashcat, knäck din första hash</h3>
+          <div class="lesson-foot">
+            <span>≈ 10 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-11" data-lesson="11">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 11</span>
+          <h3 class="lesson-title">Nmap, hitta öppna portar på ett nätverk</h3>
+          <div class="lesson-foot">
+            <span>≈ 10 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-12" data-lesson="12">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 12</span>
+          <h3 class="lesson-title">Nikto, skanna webbservrar efter kända problem</h3>
+          <div class="lesson-foot">
+            <span>≈ 8 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-13" data-lesson="13">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 13</span>
+          <h3 class="lesson-title">Recon-ng, automatiserad OSINT-recon</h3>
+          <div class="lesson-foot">
+            <span>≈ 9 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-14" data-lesson="14">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 14</span>
+          <h3 class="lesson-title">Maltego, kartlägg kopplingar grafiskt</h3>
+          <div class="lesson-foot">
+            <span>≈ 9 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-15" data-lesson="15">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 15</span>
+          <h3 class="lesson-title">sqlmap, automatisk SQL-injection</h3>
+          <div class="lesson-foot">
+            <span>≈ 10 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-16" data-lesson="16">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 16</span>
+          <h3 class="lesson-title">John the Ripper, den klassiska lösenordskrackaren</h3>
+          <div class="lesson-foot">
+            <span>≈ 8 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-17" data-lesson="17">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 17</span>
+          <h3 class="lesson-title">Metasploit, exploit-frameworket alla pratar om</h3>
+          <div class="lesson-foot">
+            <span>≈ 12 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/anonym" data-lesson="18">
+          <div class="lesson-status">guide</div>
+          <span class="lesson-num">Lektion 18</span>
+          <h3 class="lesson-title">Bli helt anonym online, hela guiden</h3>
+          <div class="lesson-foot">
+            <span>≈ 12 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/windows-integritet" data-lesson="19">
+          <div class="lesson-status">guide</div>
+          <span class="lesson-num">Lektion 19</span>
+          <h3 class="lesson-title">Windows och din integritet, vad din dator skickar hem</h3>
+          <div class="lesson-foot">
+            <span>≈ 12 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ============ LEVEL 5 ============ -->
+    <div class="level">
+      <div class="level-head">
+        <div class="level-num">V</div>
+        <div class="level-meta">
+          <div class="level-title"><em>Fler attacker</em> &mdash; hot du borde känna igen</div>
+          <div class="level-desc">Varje lektion förklarar exakt <em>hur</em> attacken går till, inte bara vad den heter. Konkreta scenarier: bilagan i mejlet, café-WiFi:t, kommentarsfältet. Och vad du faktiskt kan göra åt det.</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson" href="/akademi/lektion-20" data-lesson="20">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 20</span>
+          <h3 class="lesson-title">Malware, hur det faktiskt hamnar på din dator</h3>
+          <div class="lesson-foot">
+            <span>≈ 9 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-21" data-lesson="21">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 21</span>
+          <h3 class="lesson-title">Ransomware, gisslantagande av dina egna filer</h3>
+          <div class="lesson-foot">
+            <span>≈ 10 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-22" data-lesson="22">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 22</span>
+          <h3 class="lesson-title">DDoS, när botnets tar ner hela sajter</h3>
+          <div class="lesson-foot">
+            <span>≈ 10 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-23" data-lesson="23">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 23</span>
+          <h3 class="lesson-title">Man-in-the-Middle, när någon sitter mellan dig och sajten</h3>
+          <div class="lesson-foot">
+            <span>≈ 11 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-24" data-lesson="24">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 24</span>
+          <h3 class="lesson-title">XSS, när någon kör sin JavaScript i din browser</h3>
+          <div class="lesson-foot">
+            <span>≈ 11 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ============ LEVEL 6 ============ -->
+    <div class="level">
+      <div class="level-head">
+        <div class="level-num">VI</div>
+        <div class="level-meta">
+          <div class="level-title"><em>Fundament</em> &mdash; så fungerar webben egentligen</div>
+          <div class="level-desc">Innan du kan förstå sårbarheter behöver du veta hur webben skickar data mellan din dator och servern. HTTP, headers, auth, cookies, sessioner, grundbultarna som varje attack och försvar bygger på.</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson" href="/akademi/lektion-25" data-lesson="25">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 25</span>
+          <h3 class="lesson-title">Vad är HTTP egentligen?</h3>
+          <div class="lesson-foot">
+            <span>≈ 9 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-26" data-lesson="26">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 26</span>
+          <h3 class="lesson-title">HTTP-headers, vad din webbläsare avslöjar</h3>
+          <div class="lesson-foot">
+            <span>≈ 10 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-27" data-lesson="27">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 27</span>
+          <h3 class="lesson-title">HTTP Basic Auth är inte kryptering</h3>
+          <div class="lesson-foot">
+            <span>≈ 8 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-28" data-lesson="28">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 28</span>
+          <h3 class="lesson-title">Cookies och sessioner, hur sajter minns dig</h3>
+          <div class="lesson-foot">
+            <span>≈ 11 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-29" data-lesson="29">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 29</span>
+          <h3 class="lesson-title">JWT, modern auth och dess fallgropar</h3>
+          <div class="lesson-foot">
+            <span>≈ 12 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+        <a class="lesson" href="/akademi/lektion-30" data-lesson="30">
+          <div class="lesson-status">tillgänglig</div>
+          <span class="lesson-num">Lektion 30</span>
+          <h3 class="lesson-title">TLS-handshake, vad hänglåset betyder</h3>
+          <div class="lesson-foot">
+            <span>≈ 11 min</span>
+            <span class="lesson-arrow">läs →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="note-section">
+  <div class="container">
+    <div class="note-grid">
+      <div>
+        <span class="eyebrow">05, om akademin</span>
+        <h2 style="margin-top:14px;">Varför vi <em>byggde</em> det här.</h2>
+      </div>
+      <div>
+        <p>De flesta lär sig om lösenord genom att bli hackade. Det är ett dåligt sätt att lära sig på, du förlorar konton, pengar, ibland identitet.</p>
+        <p>Akademin är vårt försök att flytta lärandet före kraschen. Korta lektioner, två svårighetsspår, och inga fluffiga "tänk på din säkerhet"-floskler. Vi visar exakt hur attackerna fungerar så att försvaret blir logiskt, inte magi.</p>
+        <p>Allt är gratis. Inga annonser, inga säljare. Om akademin hjälper dig, berätta för en vän.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script>
+// Mobile nav
+const toggle = document.getElementById('nav-toggle');
+const links = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = links.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+});
+
+// Reveal on scroll
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// --- Nav login button ---
+(function () {
+  const Auth = window.SakerkollAuth;
+  const el = document.getElementById('nav-login');
+  if (!el) return;
+  const data = Auth && Auth.get();
+  if (data) {
+    el.classList.add('logged');
+    el.innerHTML = '<span class="nl-dot"></span> Kontonummer <span class="nl-pill">•••• ' + data.account.slice(-4) + '</span>';
+  } else {
+    el.textContent = 'Logga in';
+  }
+})();
+
+// --- Account strip + lesson progress ---
+(function () {
+  const Auth = window.SakerkollAuth;
+  if (!Auth) return;
+  const TOTAL = 25;
+
+  const strip = document.getElementById('account-strip');
+  const label = document.getElementById('acc-label');
+  const progress = document.getElementById('acc-progress');
+  const action = document.getElementById('acc-action');
+
+  const data = Auth.get();
+  if (data) {
+    const last4 = data.account.slice(-4);
+    const done = Object.keys(data.lessons || {}).length;
+    strip.classList.add('logged');
+    label.innerHTML = 'Inloggad · kontonummer <span class="pill">•••• ' + last4 + '</span>';
+    progress.textContent = '· ' + done + ' av ' + TOTAL + ' lektioner klara';
+    action.textContent = 'se konto →';
+    action.href = '/akademi/logga-in';
+  } else {
+    action.textContent = 'skapa kontonummer →';
+  }
+
+  // Mark completed lessons visually on the curriculum cards
+  if (data && data.lessons) {
+    document.querySelectorAll('.lesson[data-lesson]').forEach(el => {
+      const id = el.getAttribute('data-lesson');
+      if (data.lessons[id]) {
+        el.classList.add('done');
+        const status = el.querySelector('.lesson-status');
+        if (status) status.textContent = 'klarad';
+        const arrow = el.querySelector('.lesson-arrow');
+        if (arrow) arrow.textContent = 'gör om →';
+      }
+    });
+  }
+})();
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

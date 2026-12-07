@@ -1,0 +1,108 @@
+{
+  "redirects": [
+    { "source": "/nytt", "destination": "/assistent?new=1", "permanent": false },
+    { "source": "/ny", "destination": "/assistent?new=1", "permanent": false }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/sakerkoll/:path*",
+      "destination": "/api/proxy?path=:path*"
+    },
+    { "source": "/wp-admin", "destination": "/api/honeypot" },
+    { "source": "/wp-admin/:path*", "destination": "/api/honeypot" },
+    { "source": "/wp-login.php", "destination": "/api/honeypot" },
+    { "source": "/xmlrpc.php", "destination": "/api/honeypot" },
+    { "source": "/wordpress/:path*", "destination": "/api/honeypot" },
+    { "source": "/phpmyadmin", "destination": "/api/honeypot" },
+    { "source": "/phpmyadmin/:path*", "destination": "/api/honeypot" },
+    { "source": "/pma/:path*", "destination": "/api/honeypot" },
+    { "source": "/myadmin/:path*", "destination": "/api/honeypot" },
+    { "source": "/.env", "destination": "/api/honeypot" },
+    { "source": "/.env.local", "destination": "/api/honeypot" },
+    { "source": "/.env.production", "destination": "/api/honeypot" },
+    { "source": "/.git", "destination": "/api/honeypot" },
+    { "source": "/.git/:path*", "destination": "/api/honeypot" },
+    { "source": "/.aws/:path*", "destination": "/api/honeypot" },
+    { "source": "/admin", "destination": "/api/honeypot" },
+    { "source": "/admin/:path*", "destination": "/api/honeypot" },
+    { "source": "/administrator/:path*", "destination": "/api/honeypot" },
+    { "source": "/backup", "destination": "/api/honeypot" },
+    { "source": "/backup/:path*", "destination": "/api/honeypot" },
+    { "source": "/api/internal/:path*", "destination": "/api/honeypot" },
+    { "source": "/api/v1/users", "destination": "/api/honeypot" },
+    { "source": "/api/v1/users.json", "destination": "/api/honeypot" },
+    { "source": "/config.php", "destination": "/api/honeypot" },
+    { "source": "/config.json", "destination": "/api/honeypot" },
+    { "source": "/wp-config.php", "destination": "/api/honeypot" },
+    { "source": "/secrets.json", "destination": "/api/honeypot" },
+    { "source": "/credentials", "destination": "/api/honeypot" },
+    { "source": "/credentials/:path*", "destination": "/api/honeypot" },
+    { "source": "/loggboken", "destination": "/api/honeypot" },
+    { "source": "/loggboken/:path*", "destination": "/api/honeypot" },
+    { "source": "/dashboard", "destination": "/api/honeypot" },
+    { "source": "/dashboard/:path*", "destination": "/api/honeypot" },
+    { "source": "/logs", "destination": "/api/honeypot" },
+    { "source": "/logs/:path*", "destination": "/api/honeypot" },
+    { "source": "/.git/config", "destination": "/api/honeypot" },
+    { "source": "/.svn/:path*", "destination": "/api/honeypot" },
+    { "source": "/.DS_Store", "destination": "/api/honeypot" },
+    { "source": "/.env.bak", "destination": "/api/honeypot" },
+    { "source": "/.env.backup", "destination": "/api/honeypot" },
+    { "source": "/.env.dev", "destination": "/api/honeypot" },
+    { "source": "/.htaccess", "destination": "/api/honeypot" },
+    { "source": "/.htpasswd", "destination": "/api/honeypot" },
+    { "source": "/.ssh/:path*", "destination": "/api/honeypot" },
+    { "source": "/id_rsa", "destination": "/api/honeypot" },
+    { "source": "/server-status", "destination": "/api/honeypot" },
+    { "source": "/actuator/:path*", "destination": "/api/honeypot" },
+    { "source": "/vendor/:path*", "destination": "/api/honeypot" },
+    { "source": "/solr/:path*", "destination": "/api/honeypot" },
+    { "source": "/jenkins/:path*", "destination": "/api/honeypot" },
+    { "source": "/cgi-bin/:path*", "destination": "/api/honeypot" },
+    { "source": "/boaform/:path*", "destination": "/api/honeypot" },
+    { "source": "/owa/:path*", "destination": "/api/honeypot" },
+    { "source": "/.vscode/:path*", "destination": "/api/honeypot" },
+    { "source": "/wp-content/:path*", "destination": "/api/honeypot" },
+    { "source": "/wp-includes/:path*", "destination": "/api/honeypot" },
+    { "source": "/dump.sql", "destination": "/api/honeypot" },
+    { "source": "/database.sql", "destination": "/api/honeypot" },
+    { "source": "/db-backup-2026.sql", "destination": "/api/honeypot" },
+    { "source": "/api/admin/export", "destination": "/api/honeypot" },
+    { "source": "/internal-keys", "destination": "/api/honeypot" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.pwnedpasswords.com https://api.xposedornot.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(), interest-cohort=(), browsing-topics=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
+  ]
+}

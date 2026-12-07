@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 14 | Vad är Maltego? | Säkerkoll Akademi</title>
+<meta name="description" content="Maltego visualiserar OSINT som en graf, domän → mejl → person → telefon → sociala medier. Lär dig bygga din första graph och köra transforms.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.term { background: #0e1419; color: #d6d6d6; padding: 22px 26px; font-family: var(--mono); font-size: 0.9rem; line-height: 1.55; border-radius: 2px; margin: 22px 0; overflow-x: auto; border-left: 3px solid var(--accent); position: relative; }
+.term::before { content: 'mrrobot$'; position: absolute; top: 10px; right: 16px; font-size: 0.62rem; letter-spacing: 0.16em; color: rgba(214, 214, 214, 0.35); }
+.term .prompt { color: var(--accent); user-select: none; }
+.term .prompt::before { content: '$ '; }
+.term .comment { color: #6b7a8f; font-style: italic; }
+.term .out { color: #a8b0bc; }
+.term .ok { color: #6fb37f; }
+.term .danger { color: #d68b6e; }
+.term pre { font-family: inherit; font-size: inherit; line-height: inherit; margin: 0; white-space: pre-wrap; }
+.warn-strong { background: rgba(214, 139, 110, 0.08); border: 1.5px solid #d68b6e; padding: 18px 22px; margin: 24px 0; border-radius: 2px; font-size: 0.96rem; color: var(--ink); position: relative; }
+.warn-strong::before { content: 'varning'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #b85b3a; padding: 0 10px; }
+.try-this { background: rgba(199, 106, 74, 0.06); border: 1.5px solid var(--accent); padding: 24px 28px; margin: 28px 0; border-radius: 2px; position: relative; }
+.try-this::before { content: 'prova själv'; position: absolute; top: -10px; left: 22px; background: var(--bg); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-deep); padding: 0 10px; }
+.try-this h3 { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--ink); margin-top: 0; margin-bottom: 10px; }
+.try-this p { font-size: 0.96rem; color: var(--ink-soft); margin-bottom: 12px; }
+.try-this code { font-family: var(--mono); font-size: 0.88em; background: var(--bg-alt); padding: 2px 6px; border-radius: 2px; }
+.locked-cta { margin-top: 60px; padding: 38px 36px; background: var(--bg-deep); border-top: 2px solid var(--ink); text-align: center; }
+.locked-cta h3 { font-size: 1.7rem; font-style: italic; margin-bottom: 12px; }
+.locked-cta p { color: var(--ink-soft); max-width: 50ch; margin: 0 auto 22px; }
+
+.graph-vis {
+  background: #faf6ed;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  padding: 30px;
+  margin: 24px 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--ink);
+  white-space: pre;
+  overflow-x: auto;
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 14, Maltego</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 14 · osint</span>
+    <h1 style="margin-top:18px;">Vad är <em>Maltego?</em></h1>
+    <p class="sub">Recon-ng samlar data i tabeller. Maltego ritar det som en karta. När du ser kopplingar visuellt, domän → mejl → telefon → person, upptäcker du saker som gömmer sig i en lista.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">Maltego är ett grafiskt OSINT-verktyg. Du börjar med en "entity" (en mejladress, en domän, ett företagsnamn), sen kör du "transforms" som hämtar mer data från publika källor och ritar ut det som noder och kopplingar.</p>
+
+    <div class="warn-strong">
+      <strong>Bara för utbildning.</strong> Maltego är extremt effektivt på att kartlägga människor. Använd det aldrig för att spåra, stalka eller trakassera privatpersoner. Lagliga övningar: din egen domän, ditt eget mejlkonto, bug bounty-mål med godkänt scope, eller offentliga företag i CTF-utmaningar. I Sverige kan systematisk insamling av personuppgifter strida mot GDPR, även om data är publik.
+    </div>
+
+    <h2><span class="section-num">01</span>Vad Maltego egentligen är</h2>
+    <p>Tänk dig en mindmap som drivs av API:er. Du drar in en "Domain"-nod på arbetsytan, högerklickar, väljer "To Email Addresses", Maltego frågar sina källor och ritar ut alla mejl den hittat kopplade till domänen. Du högerklickar på en av mejladresserna → "To Person" → får namn. Och så vidare.</p>
+
+    <p>Tre kärnbegrepp:</p>
+    <ul>
+      <li><strong>Entity</strong>: en datapunkt (domän, mejl, person, IP, telefonnummer, Twitter-handle, certifikat...)</li>
+      <li><strong>Transform</strong>: en regel som tar en entity och spottar ut nya entities ("ge mig alla subdomäner till denna domän")</li>
+      <li><strong>Graph</strong>: själva arbetsytan där allt sparas och visualiseras</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Installation</h2>
+    <p>Maltego är en grafisk Java-app. Ladda ner från <code>maltego.com/downloads</code>, välj <strong>Community Edition (CE)</strong>, den är gratis. Funkar på Windows, macOS och Linux.</p>
+
+    <div class="term">
+      <pre><span class="comment"># Linux (Kali har det förinstallerat)</span>
+<span class="prompt"></span>maltego
+
+<span class="comment"># annars: ladda ner .deb / .dmg / .exe från maltego.com</span></pre>
+    </div>
+
+    <p>Första gången måste du skapa ett gratis Maltego-konto (mejl + lösenord) och köra "transform hub setup", där väljer du vilka datakällor som ska vara aktiva. Standard-paketet "Standard Transforms" räcker till att börja med.</p>
+
+    <h2><span class="section-num">03</span>Din första graph</h2>
+
+    <p>I Maltego: <strong>File → New</strong> → ny tom graph öppnas.</p>
+
+    <p>I vänsterpanelen ("Entity Palette") söker du efter "Domain" och drar den till arbetsytan. Dubbelklicka och ändra namnet till t.ex. <code>example.com</code>.</p>
+
+    <p>Högerklicka på noden → <strong>Run Transform → All Transforms → To DNS Names</strong> (eller välj en specifik som "To Subdomains"). Maltego går iväg, frågar sina källor, och ritar ut subdomäner som noder kopplade till din domän.</p>
+
+    <p>Resultatet ser ungefär ut såhär:</p>
+
+    <div class="graph-vis">                    ┌──────────────┐
+                    │ example.com  │
+                    │   (Domain)   │
+                    └──────┬───────┘
+            ┌──────────────┼──────────────┐
+            │              │              │
+    ┌───────▼──────┐ ┌─────▼─────┐ ┌──────▼──────┐
+    │ www.example  │ │mail.exam..│ │dev.example..│
+    │  93.184.x.x  │ │  10.0.0.x │ │  staging    │
+    └──────────────┘ └─────┬─────┘ └─────────────┘
+                           │
+                  ┌────────▼────────┐
+                  │ admin@example   │
+                  │  (Email)        │
+                  └────────┬────────┘
+                           │
+                  ┌────────▼────────┐
+                  │ Anna Andersson  │
+                  │  (Person)       │
+                  └─────────────────┘</div>
+
+    <p>Varje pil är en transform du körde. Du bygger upp grafen genom att fortsätta köra transforms på de nya noder som dyker upp.</p>
+
+    <h2><span class="section-num">04</span>Användbara transforms</h2>
+    <ul>
+      <li><strong>To DNS Names</strong>: alla subdomäner till en Domain</li>
+      <li><strong>To IP Address</strong>: vilka servrar Domain pekar på</li>
+      <li><strong>To Email Addresses</strong>: mejl associerade med Domain</li>
+      <li><strong>To Phone Number</strong>: från Whois-data</li>
+      <li><strong>To Person</strong>: namn associerade med en Email</li>
+      <li><strong>Have I Been Pwned</strong>: har Email läckt i kända breaches?</li>
+      <li><strong>To Documents</strong>: filer indexerade av Google som ligger på den domänen</li>
+    </ul>
+
+    <h2><span class="section-num">05</span>Varför grafisk är värt det</h2>
+    <p>Du kan göra exakt samma datainsamling med Recon-ng eller skript. Skillnaden:</p>
+    <ul>
+      <li><strong>Du ser kluster</strong>: fem olika mejladresser som alla pekar på samma person blir uppenbart i grafen</li>
+      <li><strong>Du kan zooma och bläddra</strong>: stora datamängder blir hanterbara</li>
+      <li><strong>Du upptäcker oavsiktliga kopplingar</strong>: t.ex. att två "olika" företag delar samma admin-mejl</li>
+      <li><strong>Lätt att presentera</strong>: i en rapport förstår även icke-tekniska personer en bild</li>
+    </ul>
+
+    <h2><span class="section-num">06</span>Vad du lärt dig</h2>
+    <ul>
+      <li>Maltego är ett grafiskt OSINT-verktyg som ritar ut kopplingar mellan datapunkter</li>
+      <li>Du jobbar med Entities (datapunkter) och Transforms (frågor mot datakällor)</li>
+      <li>Community Edition är gratis och räcker långt</li>
+      <li>Bäst när du vill se mönster och kluster, inte bara samla rådata</li>
+    </ul>
+
+    <div class="try-this">
+      <h3>Övning: kartlägg din egen domän</h3>
+      <p>1. Installera Maltego CE och skapa ett gratis konto.</p>
+      <p>2. Skapa en ny graph. Dra in en "Domain"-entity, sätt namnet till din egen domän (om du har en) eller <code>nmap.org</code> som lagligt övningsmål.</p>
+      <p>3. Kör <code>To DNS Names</code> och <code>To IP Address</code>, se vad du får.</p>
+      <p>4. Klicka på en av subdomänerna och kör fler transforms från den.</p>
+      <p>5. Spara grafen som <code>.mtgx</code>-fil. Notera: även en ofarlig domän har överraskande många kopplingar i grafen.</p>
+    </div>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Du kan nu <em>visualisera kopplingar</em>.</h3>
+      <p>Nu lämnar vi recon-fasen. Nästa lektion: sqlmap, det mest använda verktyget för att hitta och utnyttja SQL-injection-buggar i webbappar.</p>
+      <a class="btn" href="/akademi/lektion-15">
+        Nästa: sqlmap
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+SakerkollLesson.init({});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

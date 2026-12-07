@@ -1,0 +1,18 @@
+{
+  "name": "Säkerkoll",
+  "short_name": "Säkerkoll",
+  "description": "Kolla om ditt lösenord läckt. Säkerhet för vanligt folk, utan reklam och utan spårare.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "sv-SE",
+  "dir": "ltr",
+  "background_color": "#f6f1e7",
+  "theme_color": "#0e2a47",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

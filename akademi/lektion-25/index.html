@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 25 | Vad är HTTP egentligen? | Säkerkoll Akademi</title>
+<meta name="description" content="Första lektionen i Akademi · Fundament. Förstå HTTP-request och response, vad webbläsaren faktiskt skickar varje gång du klickar på en länk.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --bg-deep: #e5ddc9;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --warn: #b8935a;
+  --danger: #a85336;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+.guides {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.guides::before, .guides::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.guides::before { left: 40px; }
+.guides::after { right: 40px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+h2 { font-variation-settings: 'opsz' 72; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--ink-soft);
+}
+.mono { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+.container-narrow { max-width: 760px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+
+/* --- Nav --- */
+nav.top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 18px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  position: relative;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  margin: -10px;
+}
+.nav-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  margin: 5px 0;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --- Nav login button --- */
+.nav-login {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; background: var(--ink); color: var(--paper);
+  border-radius: 2px;
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 500;
+  text-decoration: none; letter-spacing: 0.02em;
+  transition: background 0.2s, color 0.2s;
+  margin-left: 22px; white-space: nowrap;
+}
+.nav-login:hover { background: var(--accent-deep); }
+.nav-login.logged {
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--ink); padding: 7.5px 16px;
+}
+.nav-login.logged:hover { background: var(--ink); color: var(--paper); }
+.nav-login.logged:hover .nl-dot { background: var(--paper); box-shadow: none; }
+.nav-login .nl-dot {
+  width: 7px; height: 7px; background: var(--safe); border-radius: 50%;
+  display: inline-block; box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.18);
+}
+.nav-login .nl-pill {
+  font-family: var(--mono); font-size: 0.78rem;
+  letter-spacing: 0.1em; font-weight: 500;
+}
+@media (max-width: 820px) {
+  .nav-login { margin-left: 0; margin-top: 12px; align-self: stretch; justify-content: center; }
+}
+
+/* --- Account strip --- */
+.account-strip {
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.account-strip .inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 40px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.account-strip .left { display: inline-flex; align-items: center; gap: 12px; }
+.account-strip .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink-faint); display: inline-block;
+}
+.account-strip.logged .dot { background: var(--safe); box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.15); }
+.account-strip a {
+  color: var(--ink); text-decoration: none;
+  border-bottom: 1px solid var(--ink-faint); padding-bottom: 1px;
+}
+.account-strip a:hover { border-color: var(--ink); }
+.account-strip .pill { color: var(--ink); font-weight: 500; letter-spacing: 0.1em; }
+.account-strip .progress { font-size: 0.7rem; color: var(--ink-mute); }
+@media (max-width: 720px) {
+  .account-strip .inner { padding: 0 24px; gap: 10px; }
+  .account-strip .progress { display: none; }
+}
+
+/* --- Done state on next-block --- */
+.next-block.done {
+  background: rgba(78, 122, 94, 0.08);
+  border-top-color: var(--safe);
+}
+.next-block .done-stamp {
+  display: none;
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--safe-deep);
+  border: 1px dashed var(--safe);
+  padding: 4px 9px; margin-bottom: 8px;
+  background: rgba(78, 122, 94, 0.05);
+  align-self: flex-start;
+}
+.next-block.done .done-stamp { display: inline-block; }
+
+/* --- Breadcrumb --- */
+.crumb {
+  padding: 28px 0 0;
+}
+.crumb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.crumb-row a { color: var(--ink-soft); text-decoration: none; }
+.crumb-row a:hover { color: var(--ink); }
+.crumb-row .sep { color: var(--ink-faint); }
+.crumb-row .here { color: var(--ink); }
+
+/* --- Lesson hero --- */
+.lesson-hero {
+  padding: 50px 0 60px;
+}
+.lesson-hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+}
+.lesson-hero .sub {
+  margin-top: 28px;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  max-width: 54ch;
+}
+
+/* --- Track toggle --- */
+.track-section {
+  padding: 24px 0 40px;
+}
+.track-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 26px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.track-card-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.track-card-label .small {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.track-card-label .big {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.track-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.track-toggle button {
+  background: transparent;
+  border: none;
+  padding: 11px 26px;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+  letter-spacing: 0.02em;
+}
+.track-toggle button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.track-toggle button:not(.on):hover { background: var(--bg-alt); }
+
+/* --- Track content --- */
+.track-pane { display: none; }
+.track-pane.on { display: block; }
+
+article.lesson-body {
+  padding: 20px 0 60px;
+}
+article.lesson-body h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin-top: 56px;
+  margin-bottom: 20px;
+}
+article.lesson-body h2:first-child { margin-top: 0; }
+article.lesson-body h3 {
+  font-size: 1.25rem;
+  font-style: italic;
+  margin-top: 36px;
+  margin-bottom: 14px;
+}
+article.lesson-body p {
+  font-size: 1.06rem;
+  color: var(--ink);
+  margin-bottom: 18px;
+  max-width: 64ch;
+}
+article.lesson-body p.lead {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin-bottom: 30px;
+  line-height: 1.45;
+  max-width: 56ch;
+}
+article.lesson-body strong { font-weight: 600; color: var(--ink); }
+article.lesson-body code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--bg-alt);
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+}
+
+.section-num {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.callout {
+  background: var(--paper);
+  border-left: 3px solid var(--accent);
+  padding: 22px 26px;
+  margin: 28px 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink);
+  line-height: 1.45;
+  max-width: 64ch;
+}
+
+.warn {
+  background: rgba(184, 147, 90, 0.1);
+  border-left: 3px solid var(--warn);
+  padding: 18px 22px;
+  margin: 24px 0;
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+  max-width: 64ch;
+}
+.warn strong { color: var(--ink); }
+
+/* --- Live hash demo --- */
+.demo {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 32px 32px 28px;
+  margin: 36px 0;
+  position: relative;
+}
+.demo::before {
+  content: 'prova själv';
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 0 10px;
+}
+.demo-label {
+  display: block;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+.demo-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 1.15rem;
+  padding: 10px 0;
+  outline: none;
+  color: var(--ink);
+}
+.demo-input::placeholder {
+  color: var(--ink-faint);
+  font-style: italic;
+  font-family: var(--serif);
+}
+.demo-arrow {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin: 22px 0 12px;
+}
+.demo-arrow::before { content: '↓ '; }
+.demo-arrow::after { content: ' ↓'; }
+.demo-output {
+  background: var(--bg);
+  border: 1px dashed var(--line-strong);
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--ink);
+  word-break: break-all;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  min-height: 76px;
+}
+.demo-output.muted { color: var(--ink-faint); font-style: italic; }
+.demo-meta {
+  margin-top: 14px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.demo-meta strong { color: var(--ink); font-weight: 500; }
+
+.demo .salt-row {
+  margin-top: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo .salt-row label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.demo .salt-row .salt-value {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--bg-alt);
+  padding: 4px 10px;
+  border-radius: 2px;
+}
+.demo .salt-row button {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  padding: 6px 12px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  border-radius: 2px;
+}
+.demo .salt-row button:hover { border-color: var(--ink); color: var(--ink); }
+
+/* --- Quiz --- */
+.quiz-section {
+  padding: 40px 0 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+}
+.quiz-section h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  margin-bottom: 28px;
+}
+.q {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 26px 28px;
+  margin-bottom: 18px;
+}
+.q-text {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+.q-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.q-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-align: left;
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  color: var(--ink);
+  border-radius: 2px;
+  line-height: 1.4;
+}
+.q-opt:hover { border-color: var(--ink-soft); }
+.q-opt .letter {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-mute);
+  min-width: 18px;
+  margin-top: 3px;
+}
+.q-opt.right {
+  border-color: var(--safe);
+  background: rgba(78, 122, 94, 0.08);
+}
+.q-opt.right .letter { color: var(--safe-deep); }
+.q-opt.wrong {
+  border-color: var(--danger);
+  background: rgba(168, 83, 54, 0.08);
+}
+.q-opt.wrong .letter { color: var(--danger); }
+.q-opt.disabled { cursor: default; opacity: 0.6; }
+.q-explain {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--bg-alt);
+  border-left: 2px solid var(--accent);
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  display: none;
+}
+.q-explain.show { display: block; }
+
+/* --- Next --- */
+.next-block {
+  margin-top: 60px;
+  padding: 38px 36px;
+  background: var(--bg-deep);
+  border-top: 2px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.next-block .small {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.next-block h3 {
+  font-size: 1.6rem;
+  font-style: italic;
+  margin-top: 4px;
+}
+.btn {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 13px 26px;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn:hover { background: var(--accent-deep); }
+.btn:active { transform: scale(0.98); }
+.btn.disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.btn.ghost:hover { background: var(--ink); color: var(--paper); }
+.btn .arrow { display: inline-block; transition: transform 0.2s; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+footer {
+  padding: 50px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+}
+.foot-row a { color: var(--ink-soft); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+
+@media (max-width: 820px) {
+  .container, .container-narrow { padding: 0 24px; }
+  .nav-inner { padding: 16px 24px; }
+  .guides { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: fixed;
+    top: 60px; left: 0; right: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s;
+  }
+  .nav-links.open { max-height: 500px; padding: 12px 0; }
+  .nav-links a { padding: 14px 24px; border-bottom: 1px solid var(--line); width: 100%; }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links a.active { color: var(--accent); }
+  .track-card { flex-direction: column; align-items: flex-start; }
+  .track-toggle button { padding: 10px 18px; font-size: 0.84rem; }
+  .next-block { flex-direction: column; align-items: flex-start; }
+  .demo { padding: 24px 22px 22px; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå VI · Fundament</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 25</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 25 · fundament</span>
+    <h1 style="margin-top:18px;">Vad är HTTP <em>egentligen?</em></h1>
+    <p class="sub">Varje gång du klickar på en länk skickar din webbläsare ett brev, och servern svarar med ett annat. Den här lektionen visar exakt hur breven ser ut, och varför det är hela grunden för webbens säkerhet.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================== -->
+<!-- ============== EASY TRACK ================ -->
+<!-- =========================================== -->
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">Tänk dig att webben är ett postkontor. Varje gång du klickar på en länk skickar din dator ett brev. Servern öppnar brevet, läser det, och skickar tillbaka ett svar. Hela internet bygger på det här, och brevet har ett namn: HTTP.</p>
+
+    <h2><span class="section-num">01</span>Brevet du aldrig ser</h2>
+    <p>Du skriver in <code>säkerkoll.se</code> i webbläsaren och trycker enter. På 0,2 sekunder skickar din dator ett brev till servern. Du ser aldrig brevet, webbläsaren skriver det åt dig, men det ser ungefär ut så här:</p>
+
+    <div class="callout" style="font-family: var(--mono); font-size: 0.92rem; font-style: normal; line-height: 1.6;">
+      GET / HTTP/1.1<br>
+      Host: säkerkoll.se<br>
+      User-Agent: Mozilla/5.0...<br>
+      Accept: text/html
+    </div>
+
+    <p>Fyra rader. Det är hela frågan. <strong>GET</strong> betyder "ge mig", <strong>/</strong> är vad du vill ha (startsidan), <strong>Host</strong> är vilken sajt, <strong>User-Agent</strong> är din webbläsare som presenterar sig.</p>
+
+    <h2><span class="section-num">02</span>Svaret kommer tillbaka</h2>
+    <p>Servern läser brevet och skickar tillbaka sitt eget brev, svarsbrevet. Det ser ut så här:</p>
+
+    <div class="callout" style="font-family: var(--mono); font-size: 0.92rem; font-style: normal; line-height: 1.6;">
+      HTTP/1.1 <strong style="color:var(--safe-deep);">200 OK</strong><br>
+      Content-Type: text/html<br>
+      <br>
+      &lt;html&gt;&lt;body&gt;Hej!&lt;/body&gt;&lt;/html&gt;
+    </div>
+
+    <p><strong>200</strong> är koden för "allt gick bra, här har du". Andra vanliga koder du sett:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>404</strong>: finns inte (du skrev fel adress)</li>
+      <li><strong>403</strong>: du får inte titta (inte inloggad)</li>
+      <li><strong>500</strong>: servern kraschade</li>
+      <li><strong>301</strong>: sidan har flyttat dit istället</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>GET och POST, två olika sorters brev</h2>
+    <p>Det finns olika sorters brev (de kallas <em>metoder</em>). De två du måste känna till:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>GET</strong>: "ge mig". Används när du <em>hämtar</em> något: en webbsida, en bild, en sökresultat-sida. Det du frågar efter syns i URL:en: <code>/sök?q=katter</code></li>
+      <li><strong>POST</strong>: "här har du". Används när du <em>skickar in</em> något: ett inloggningsformulär, en kommentar, ett kontaktformulär. Det du skickar är gömt i kroppen av brevet, inte i URL:en.</li>
+    </ul>
+    <div class="warn">
+      <strong>Varför det spelar roll:</strong> Om en sajt skickar ditt lösenord via GET hamnar det i URL:en, och då i webbserverns loggar, i browserns historik, och i alla referer-headers. Det är därför login-formulär <em>alltid</em> ska använda POST.
+    </div>
+
+    <h2><span class="section-num">04</span>Prova själv, bygg ett HTTP-request</h2>
+    <p>Skriv en URL och välj metod. Du ser exakt vad webbläsaren skulle skicka. Detta körs helt lokalt, inget skickas någonstans.</p>
+
+    <div class="demo">
+      <label class="demo-label" for="easy-input">URL att besöka</label>
+      <input type="text" class="demo-input" id="easy-input" placeholder="t.ex. säkerkoll.se/akademi" autocomplete="off" spellcheck="false">
+
+      <div class="salt-row">
+        <label>Metod:</label>
+        <span class="salt-value" id="easy-method">GET</span>
+        <button id="toggle-method" type="button">växla GET / POST</button>
+      </div>
+
+      <div class="demo-arrow">request som webbläsaren skickar</div>
+      <div class="demo-output muted" id="easy-output">skriv en URL ovan</div>
+      <div class="demo-meta">
+        <span>Längd: <strong id="easy-len">0</strong> tecken</span>
+        <span>Metod: <strong id="easy-method-tag">GET</strong></span>
+      </div>
+    </div>
+
+    <h2><span class="section-num">05</span>Vad det betyder för dig</h2>
+    <p>Varje gång du laddar en sida på nätet skickas tio, hundra, ibland tusen sådana här brev fram och tillbaka. Bilder, typsnitt, scripts, varje del har sitt eget request. Att förstå hur ett HTTP-request ser ut är grundbulten för allt annat: cookies, login, sårbarheter, säkerhetsheaders, allt.</p>
+    <p>Nästa lektion (<strong>26</strong>) går djupare in i headers, det är där lösenord, sessioner, och Authorization-fält faktiskt skickas.</p>
+
+  </div>
+</article>
+
+<!-- =========================================== -->
+<!-- ============== DEEP TRACK ================ -->
+<!-- =========================================== -->
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">HTTP är ett textbaserat protokoll över TCP, port 80 (eller 443 för TLS). Ett HTTP-request är fyra delar: request-line, headers, en blankrad, och en valfri body. Hela protokollet är så enkelt att du kan skicka ett request med <code>nc</code> och en tangentbordsrad.</p>
+
+    <h2><span class="section-num">01</span>Anatomy of a request</h2>
+    <p>Ett request består alltid av:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>Request line:</strong> <code>METOD path HTTP/version</code>, t.ex. <code>POST /login HTTP/1.1</code></li>
+      <li><strong>Headers:</strong> nyckel-värde-par, ett per rad, t.ex. <code>Host: example.com</code></li>
+      <li><strong>Blankrad:</strong> markerar slut på headers</li>
+      <li><strong>Body (valfri):</strong> själva data för POST/PUT, formulärdata, JSON, filinnehåll</li>
+    </ul>
+    <p>Responsen ser identiskt likadan ut, fast med en <em>status line</em> istället för request line: <code>HTTP/1.1 200 OK</code>.</p>
+
+    <h2><span class="section-num">02</span>Status codes, i klasser</h2>
+    <p>Status codes är organiserade i fem klasser efter första siffran:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>1xx</strong>: informational (sällsynt, t.ex. <code>101 Switching Protocols</code> för WebSocket)</li>
+      <li><strong>2xx</strong>: success (<code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code>)</li>
+      <li><strong>3xx</strong>: redirection (<code>301</code> permanent, <code>302</code> tillfällig, <code>304</code> not modified)</li>
+      <li><strong>4xx</strong>: client error (<code>400</code> bad request, <code>401</code> unauthorized, <code>403</code> forbidden, <code>404</code> not found, <code>429</code> too many requests)</li>
+      <li><strong>5xx</strong>: server error (<code>500</code> internal, <code>502</code> bad gateway, <code>503</code> unavailable)</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>HTTP-metoder och deras semantik</h2>
+    <p>RFC 7231 definierar metoderna och hur de ska bete sig:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>GET</strong>: säker, idempotent. Får aldrig ändra serverns tillstånd. Cacheable.</li>
+      <li><strong>POST</strong>: varken säker eller idempotent. Skapar nya resurser eller utför handlingar.</li>
+      <li><strong>PUT</strong>: idempotent. Ersätter en resurs helt.</li>
+      <li><strong>PATCH</strong>: partiell uppdatering. Inte nödvändigtvis idempotent.</li>
+      <li><strong>DELETE</strong>: idempotent. Tar bort resursen.</li>
+      <li><strong>HEAD</strong>: som GET men returnerar bara headers, ingen body. Snabb check.</li>
+      <li><strong>OPTIONS</strong>: vilka metoder stöder denna endpoint? Används av CORS-preflight.</li>
+    </ul>
+    <div class="warn">
+      <strong>Säkerhetsimplikation:</strong> Sajter som ändrar tillstånd via GET (t.ex. <code>/account/delete?id=123</code>) är sårbara för CSRF, för en GET kan triggas från en bild-tag på en annan sajt utan användarens samtycke. Det är därför RFC förbjuder destructive GETs.
+    </div>
+
+    <h2><span class="section-num">04</span>HTTP/1.1 → HTTP/2 → HTTP/3</h2>
+    <p>Protokollet har utvecklats men semantiken är densamma. Vad som ändras är transporten:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>HTTP/1.1</strong> (1997), text över TCP. Ett request i taget per anslutning, eller pipelining (sällan använt).</li>
+      <li><strong>HTTP/2</strong> (2015), binärt, multiplexat över en TCP-anslutning. Header compression (HPACK), server push.</li>
+      <li><strong>HTTP/3</strong> (2022), binärt över QUIC (UDP istället för TCP). Snabbare handshake, bättre vid paketförlust på mobil.</li>
+    </ul>
+    <p>Säkerhetsfunktionerna (cookies, auth, CSP, CORS) är desamma, det är bara wiren under som ändrats.</p>
+
+    <h2><span class="section-num">05</span>Prova själv, bygg ett komplett request</h2>
+    <p>Skriv URL + metod. Med POST får du även en body. Notera Content-Length och Host-headern, den senare är obligatorisk i HTTP/1.1.</p>
+
+    <div class="demo">
+      <label class="demo-label" for="deep-input">URL</label>
+      <input type="text" class="demo-input" id="deep-input" placeholder="t.ex. https://api.exempel.se/login" autocomplete="off" spellcheck="false">
+
+      <div class="salt-row">
+        <label>Metod:</label>
+        <span class="salt-value" id="deep-method">GET</span>
+        <button id="deep-toggle-method" type="button">växla</button>
+      </div>
+
+      <div class="salt-row" id="body-row" style="display:none;">
+        <label>Body:</label>
+        <input type="text" class="demo-input" id="deep-body" placeholder="t.ex. user=ada&amp;pass=123" style="flex:1; min-width: 240px;" autocomplete="off">
+      </div>
+
+      <div class="demo-arrow">raw HTTP/1.1 request</div>
+      <div class="demo-output muted" id="deep-output">skriv en URL ovan</div>
+
+      <div class="demo-meta">
+        <span>Bra reflektion: vilka headers <strong>saknas</strong> jämfört med en riktig browser-request?</span>
+      </div>
+    </div>
+
+    <h2><span class="section-num">06</span>Varför det här är fundament</h2>
+    <p>Allt, bokstavligen <em>allt</em>, vad gäller webbsäkerhet bygger på den här strukturen:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li>Cookies är en HTTP-header (<code>Cookie:</code> in, <code>Set-Cookie:</code> ut)</li>
+      <li>Inloggning är en POST med formulärdata eller JSON i bodyn</li>
+      <li>JWT skickas i <code>Authorization: Bearer ...</code>-headern</li>
+      <li>CSRF-skydd, CSP, CORS, HSTS, alla är HTTP-headers</li>
+      <li>XSS, SQLi, SSRF, alla utnyttjar att data flyttas in via request</li>
+    </ul>
+    <p>Resten av <em>Fundament</em>-sektionen bygger på den här lektionen. Sitt en stund med <code>curl -v</code> eller F12 → Network och titta på riktiga requests innan du går vidare. Du kommer inse hur ungt och fattigt protokollet faktiskt är, och det är därför så mycket av webbsäkerheten handlar om att skydda <em>ovanpå</em> det.</p>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp" id="done-stamp">lektion 25 · klarad ✓</span>
+        <span class="small">Nästa upp</span>
+        <h3>Lektion 26 &mdash; HTTP-headers <em>i detalj</em></h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">User-Agent, Cookie, Authorization, Referer, vad varje header faktiskt avslöjar om dig.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Nästa lektion
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script>
+const Auth = window.SakerkollAuth;
+
+// ---- Nav login button ----
+(function () {
+  const el = document.getElementById('nav-login');
+  if (!el) return;
+  const data = Auth && Auth.get();
+  if (data) {
+    el.classList.add('logged');
+    el.innerHTML = '<span class="nl-dot"></span> Kontonummer <span class="nl-pill">•••• ' + data.account.slice(-4) + '</span>';
+  } else {
+    el.textContent = 'Logga in';
+  }
+})();
+
+// ---- Account strip ----
+(function () {
+  const TOTAL = 9;
+  const strip = document.getElementById('account-strip');
+  const label = document.getElementById('acc-label');
+  const progress = document.getElementById('acc-progress');
+  const action = document.getElementById('acc-action');
+  const data = Auth && Auth.get();
+  if (data) {
+    const last4 = data.account.slice(-4);
+    const done = Object.keys(data.lessons || {}).length;
+    strip.classList.add('logged');
+    label.innerHTML = 'Inloggad · kontonummer <span class="pill">•••• ' + last4 + '</span>';
+    progress.textContent = '· ' + done + ' av ' + TOTAL + ' lektioner klara';
+    action.textContent = 'se konto →';
+  } else {
+    action.textContent = 'skapa kontonummer →';
+  }
+})();
+
+// ---- Pre-mark next-block if lesson already done ----
+if (Auth && Auth.isLessonComplete('25')) {
+  document.getElementById('next-block').classList.add('done');
+}
+
+// ---- Mobile nav ----
+const toggle = document.getElementById('nav-toggle');
+const navLinks = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+});
+
+// ---- Track switcher ----
+const btnEasy = document.getElementById('btn-easy');
+const btnDeep = document.getElementById('btn-deep');
+const paneEasy = document.getElementById('pane-easy');
+const paneDeep = document.getElementById('pane-deep');
+
+function setTrack(track) {
+  const easy = track === 'easy';
+  btnEasy.classList.toggle('on', easy);
+  btnDeep.classList.toggle('on', !easy);
+  btnEasy.setAttribute('aria-selected', easy);
+  btnDeep.setAttribute('aria-selected', !easy);
+  paneEasy.classList.toggle('on', easy);
+  paneDeep.classList.toggle('on', !easy);
+  try { sessionStorage.setItem('akademi-track', track); } catch (e) {}
+}
+btnEasy.addEventListener('click', () => setTrack('easy'));
+btnDeep.addEventListener('click', () => setTrack('deep'));
+
+try {
+  const saved = sessionStorage.getItem('akademi-track');
+  if (saved === 'deep') setTrack('deep');
+} catch (e) {}
+
+// ---- URL parser helper ----
+function parseUrl(raw) {
+  let s = (raw || '').trim();
+  if (!s) return null;
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  try {
+    const u = new URL(s);
+    return {
+      host: u.host,
+      path: (u.pathname || '/') + (u.search || ''),
+      scheme: u.protocol.replace(':', ''),
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+// ---- Easy demo: build a simple HTTP request ----
+const easyInput = document.getElementById('easy-input');
+const easyOutput = document.getElementById('easy-output');
+const easyLen = document.getElementById('easy-len');
+const easyMethodSpan = document.getElementById('easy-method');
+const easyMethodTag = document.getElementById('easy-method-tag');
+const toggleMethodBtn = document.getElementById('toggle-method');
+let easyMethod = 'GET';
+
+function renderEasy() {
+  const v = easyInput.value;
+  const parsed = parseUrl(v);
+  easyLen.textContent = v.length;
+  if (!parsed) {
+    easyOutput.classList.add('muted');
+    easyOutput.textContent = 'skriv en URL ovan';
+    return;
+  }
+  easyOutput.classList.remove('muted');
+  const lines = [
+    `${easyMethod} ${parsed.path} HTTP/1.1`,
+    `Host: ${parsed.host}`,
+    `User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)`,
+    `Accept: text/html`,
+  ];
+  if (easyMethod === 'POST') {
+    lines.push('Content-Type: application/x-www-form-urlencoded');
+    lines.push('Content-Length: 18');
+    lines.push('');
+    lines.push('namn=ada&ar=2026');
+  }
+  easyOutput.textContent = lines.join('\n');
+}
+easyInput.addEventListener('input', renderEasy);
+toggleMethodBtn.addEventListener('click', () => {
+  easyMethod = easyMethod === 'GET' ? 'POST' : 'GET';
+  easyMethodSpan.textContent = easyMethod;
+  easyMethodTag.textContent = easyMethod;
+  renderEasy();
+});
+
+// ---- Deep demo: full raw request with body ----
+const deepInput = document.getElementById('deep-input');
+const deepBody = document.getElementById('deep-body');
+const deepOutput = document.getElementById('deep-output');
+const deepMethodSpan = document.getElementById('deep-method');
+const deepToggleBtn = document.getElementById('deep-toggle-method');
+const bodyRow = document.getElementById('body-row');
+let deepMethod = 'GET';
+
+function renderDeep() {
+  const v = deepInput.value;
+  const parsed = parseUrl(v);
+  if (!parsed) {
+    deepOutput.classList.add('muted');
+    deepOutput.textContent = 'skriv en URL ovan';
+    return;
+  }
+  deepOutput.classList.remove('muted');
+  const lines = [
+    `${deepMethod} ${parsed.path} HTTP/1.1`,
+    `Host: ${parsed.host}`,
+    `Accept: */*`,
+    `Connection: close`,
+  ];
+  if (deepMethod !== 'GET' && deepMethod !== 'HEAD') {
+    const body = deepBody.value || '';
+    lines.push('Content-Type: application/x-www-form-urlencoded');
+    lines.push('Content-Length: ' + (new TextEncoder().encode(body).length));
+    lines.push('');
+    lines.push(body);
+  }
+  deepOutput.textContent = lines.join('\n');
+}
+deepInput.addEventListener('input', renderDeep);
+deepBody.addEventListener('input', renderDeep);
+deepToggleBtn.addEventListener('click', () => {
+  const cycle = ['GET', 'POST', 'PUT', 'DELETE', 'HEAD'];
+  const idx = cycle.indexOf(deepMethod);
+  deepMethod = cycle[(idx + 1) % cycle.length];
+  deepMethodSpan.textContent = deepMethod;
+  bodyRow.style.display = (deepMethod === 'GET' || deepMethod === 'HEAD') ? 'none' : 'flex';
+  renderDeep();
+});
+
+// ---- Mini-quiz ----
+const questions = [
+  {
+    q: 'Vad är skillnaden mellan GET och POST?',
+    opts: [
+      { t: 'GET är snabbare, POST är säkrare.', ok: false, why: 'Hastigheten är ungefär densamma. Skillnaden är semantisk: GET hämtar, POST skickar in.' },
+      { t: 'GET skickar data i URL:en, POST gömmer data i request-bodyn.', ok: true, why: 'Just det. Det är därför inloggningsformulär alltid använder POST — lösenord ska inte hamna i URL:en, browser-historiken eller server-loggar.' },
+      { t: 'GET används för text, POST används för bilder.', ok: false, why: 'Båda kan skicka allt. Det är metoden (hämta vs skicka in) som avgör, inte typen av data.' },
+      { t: 'GET är krypterat, POST är inte det.', ok: false, why: 'Ingen av dem är krypterad på egen hand. Kryptering kommer från HTTPS (TLS), inte från metoden.' },
+    ]
+  },
+  {
+    q: 'Du försöker besöka en sida och får status-kod 404. Vad betyder det?',
+    opts: [
+      { t: 'Servern är nere.', ok: false, why: 'Då hade du fått en 5xx-kod (typ 500 eller 503). 4xx betyder att <em>du</em> gjorde något fel.' },
+      { t: 'Du är inte inloggad.', ok: false, why: 'Det är 401 (unauthorized) eller 403 (forbidden). 404 betyder att resursen inte finns.' },
+      { t: 'Sidan finns inte på den här URL:en.', ok: true, why: 'Korrekt. 404 = "Not Found". URL:en pekar på något som inte existerar på servern.' },
+      { t: 'Sidan har flyttat permanent.', ok: false, why: 'Det är 301 (permanent redirect). Då skulle browsern automatiskt skickas vidare till nya adressen.' },
+    ]
+  },
+  {
+    q: 'Vilken header säger din webbläsare vilken sajt du vill nå?',
+    opts: [
+      { t: 'User-Agent', ok: false, why: 'User-Agent berättar för servern <em>vilken browser</em> du använder — inte vilken sajt du vill nå.' },
+      { t: 'Accept', ok: false, why: 'Accept säger vilken sorts data du vill ha tillbaka (HTML, JSON, etc).' },
+      { t: 'Host', ok: true, why: 'Just det. Host-headern är obligatorisk i HTTP/1.1 — en server kan hosta tusen sajter på samma IP, och Host avgör vilken som ska svara.' },
+      { t: 'Referer', ok: false, why: 'Referer berättar varifrån du kom (vilken sida som hade länken du klickade på).' },
+    ]
+  }
+];
+
+const quizDiv = document.getElementById('quiz');
+const nextBtn = document.getElementById('next-btn');
+let answered = 0;
+
+questions.forEach((qData, qi) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'q';
+
+  const qText = document.createElement('p');
+  qText.className = 'q-text';
+  qText.textContent = (qi + 1) + '. ' + qData.q;
+  wrap.appendChild(qText);
+
+  const opts = document.createElement('div');
+  opts.className = 'q-opts';
+
+  const explain = document.createElement('div');
+  explain.className = 'q-explain';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  qData.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'q-opt';
+    btn.innerHTML = '<span class="letter">' + letters[oi] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', () => {
+      if (wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      Array.from(opts.children).forEach(c => c.classList.add('disabled'));
+      btn.classList.add(opt.ok ? 'right' : 'wrong');
+      if (!opt.ok) {
+        const correctIdx = qData.opts.findIndex(o => o.ok);
+        opts.children[correctIdx].classList.add('right');
+      }
+      explain.innerHTML = '<strong>' + (opt.ok ? 'Rätt.' : 'Inte riktigt.') + '</strong> ' + opt.why;
+      explain.classList.add('show');
+      answered++;
+      if (answered === questions.length) {
+        nextBtn.classList.remove('disabled');
+        nextBtn.href = '/akademi/lektion-26';
+        const block = document.getElementById('next-block');
+        block.classList.add('done');
+        if (Auth && Auth.isLoggedIn()) {
+          Auth.markLessonComplete('25');
+        }
+      }
+    });
+    opts.appendChild(btn);
+  });
+
+  wrap.appendChild(opts);
+  wrap.appendChild(explain);
+  quizDiv.appendChild(wrap);
+});
+
+nextBtn.addEventListener('click', (e) => {
+  if (nextBtn.classList.contains('disabled')) {
+    e.preventDefault();
+  }
+});
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

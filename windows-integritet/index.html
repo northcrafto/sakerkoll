@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows och din integritet | vad din dator faktiskt skickar hem | Säkerkoll</title>
+<meta name="description" content="En faktagenomgång av exakt vad Windows skickar tillbaka till Microsoft, vilka alternativ som finns, och vem som har störst nytta av att byta operativsystem.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --bg-deep: #e5ddc9;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --warn: #b8935a;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  opacity: 0.35; z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+.guides { position: fixed; inset: 0; pointer-events: none; z-index: 0; max-width: 1280px; margin: 0 auto; }
+.guides::before, .guides::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.guides::before { left: 40px; }
+.guides::after { right: 40px; }
+
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+h2 { font-variation-settings: 'opsz' 72; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--ink-soft); }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+.container-narrow { max-width: 760px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+section { padding: 90px 0; position: relative; }
+section + section { border-top: 1px solid var(--line); }
+
+nav.top {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner { max-width: 1200px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-mark { width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 50%; position: relative; }
+.logo-mark::after { content: ''; position: absolute; inset: 4px; background: var(--ink); border-radius: 50%; }
+.nav-links { display: flex; gap: 26px; align-items: center; }
+.nav-links a { text-decoration: none; font-size: 0.85rem; color: var(--ink-soft); transition: color 0.2s; }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle { display: none; background: transparent; border: none; padding: 10px; cursor: pointer; margin: -10px; }
+.nav-toggle span { display: block; width: 24px; height: 2px; background: var(--ink); margin: 5px 0; transition: transform 0.3s, opacity 0.3s; border-radius: 1px; }
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.hero { padding: 110px 0 70px; }
+.hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4.8rem);
+  line-height: 1.0; letter-spacing: -0.03em;
+  max-width: 20ch;
+}
+.hero-sub {
+  max-width: 60ch;
+  margin-top: 28px;
+  font-size: 1.13rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.hero-meta { margin-top: 40px; display: flex; gap: 48px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.hero-meta .item { display: flex; flex-direction: column; gap: 4px; }
+.hero-meta .label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
+.hero-meta .val { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--ink); }
+
+/* --- For whom --- */
+.who {
+  background: var(--bg-alt);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.who-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  align-items: start;
+}
+.who-grid h2 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-style: italic; }
+.persona-list {
+  display: flex; flex-direction: column; gap: 14px;
+  margin-top: 6px;
+}
+.persona {
+  padding: 16px 18px;
+  background: var(--paper);
+  border-left: 2px solid var(--accent);
+}
+.persona .role {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.1rem; color: var(--ink); margin-bottom: 4px;
+}
+.persona .why {
+  font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55;
+}
+
+/* --- What windows sends --- */
+.facts-head { margin-bottom: 40px; }
+.facts-head h2 { font-size: clamp(2.2rem, 4.5vw, 3.4rem); margin-top: 14px; }
+.facts-sub { color: var(--ink-soft); max-width: 60ch; margin-top: 18px; font-size: 1.05rem; }
+
+.fact {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 24px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fact:last-child { border-bottom: none; }
+.fact-num {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+  padding-top: 6px;
+}
+.fact-meta h3 {
+  font-family: var(--serif); font-size: 1.5rem;
+  font-style: italic; line-height: 1.3;
+  margin-bottom: 8px;
+}
+.fact-meta p { font-size: 0.98rem; color: var(--ink-soft); margin-bottom: 8px; }
+.fact-meta p strong { color: var(--ink); font-weight: 500; }
+.fact-meta .source {
+  display: inline-block;
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.1em; color: var(--ink-mute);
+  margin-top: 6px;
+}
+
+/* --- Acknowledgement / where windows wins --- */
+.fair {
+  background: var(--bg-deep);
+}
+.fair h2 { font-size: clamp(1.9rem, 3.8vw, 2.6rem); font-style: italic; }
+.fair .lead { color: var(--ink-soft); font-size: 1.05rem; max-width: 56ch; margin-top: 18px; }
+.win-list { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+.win {
+  padding: 18px 20px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid var(--safe);
+}
+.win .h { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink); margin-bottom: 4px; }
+.win .p { font-size: 0.93rem; color: var(--ink-soft); line-height: 1.55; }
+
+/* --- Alternatives --- */
+.alts-head { margin-bottom: 40px; }
+.alts-head h2 { font-size: clamp(2rem, 4vw, 3rem); }
+.alts-sub { color: var(--ink-soft); max-width: 60ch; margin-top: 18px; font-size: 1.05rem; }
+.distro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.distro {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 28px 26px;
+  display: flex; flex-direction: column; gap: 14px;
+  text-decoration: none; color: inherit;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.distro:hover {
+  transform: translateY(-3px);
+  border-color: var(--ink-soft);
+  box-shadow: 0 18px 40px -28px rgba(14, 42, 71, 0.35);
+}
+.distro .badge {
+  position: absolute; top: 14px; right: 16px;
+  font-family: var(--mono); font-size: 0.62rem;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.distro h3 {
+  font-family: var(--serif); font-size: 1.6rem;
+  font-style: italic; letter-spacing: -0.01em;
+}
+.distro .who {
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.12em; color: var(--ink-mute);
+  text-transform: uppercase;
+  background: transparent; border: none; padding: 0;
+}
+.distro p {
+  font-size: 0.94rem; color: var(--ink-soft);
+  line-height: 1.55;
+}
+.distro ul {
+  list-style: none; display: flex; flex-direction: column;
+  gap: 6px; font-size: 0.88rem; color: var(--ink-soft);
+}
+.distro ul li::before { content: '⟶'; color: var(--ink-faint); margin-right: 6px; }
+.distro .link {
+  margin-top: auto; padding-top: 8px;
+  font-family: var(--mono); font-size: 0.78rem;
+  letter-spacing: 0.08em; color: var(--accent-deep);
+}
+
+/* --- How to start --- */
+.how {
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 1px solid var(--line);
+  position: relative; overflow: hidden;
+}
+.how::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(199, 106, 74, 0.04) 14px 15px); pointer-events: none; }
+.how .container-narrow { position: relative; z-index: 1; }
+.how .eyebrow { color: rgba(250, 246, 237, 0.5); }
+.how .eyebrow::before { background: rgba(250, 246, 237, 0.5); }
+.how h2 { font-size: clamp(2rem, 4vw, 2.9rem); margin-top: 14px; color: var(--paper); max-width: 22ch; }
+.how h2 em { color: var(--accent); }
+.how .lead { color: rgba(250, 246, 237, 0.75); max-width: 56ch; margin-top: 22px; font-size: 1.05rem; }
+.path-list { margin-top: 36px; display: flex; flex-direction: column; gap: 18px; }
+.path {
+  padding: 22px 26px;
+  background: rgba(250, 246, 237, 0.04);
+  border-left: 2px solid var(--accent);
+}
+.path .lbl {
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+}
+.path .h {
+  font-family: var(--serif); font-style: italic; font-size: 1.25rem;
+  color: var(--paper); margin-bottom: 8px;
+}
+.path .p { font-size: 0.95rem; color: rgba(250, 246, 237, 0.75); line-height: 1.6; }
+
+/* --- Missing things --- */
+.miss h2 { font-size: clamp(1.9rem, 3.8vw, 2.6rem); font-style: italic; }
+.miss .lead { color: var(--ink-soft); font-size: 1.04rem; max-width: 56ch; margin-top: 18px; }
+.miss-list { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+.miss-item {
+  padding: 18px 22px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid var(--warn);
+}
+.miss-item .h { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink); margin-bottom: 4px; }
+.miss-item .p { font-size: 0.94rem; color: var(--ink-soft); line-height: 1.55; }
+
+/* --- Final --- */
+.final {
+  background: var(--bg-alt);
+}
+.final h2 { font-size: clamp(2rem, 4vw, 2.8rem); font-style: italic; }
+.final .lead { color: var(--ink-soft); font-size: 1.08rem; max-width: 56ch; margin-top: 20px; }
+
+footer {
+  padding: 50px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.foot-row {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px;
+  font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.08em; color: var(--ink-mute);
+}
+.foot-row a { color: var(--ink-soft); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 880px) {
+  section { padding: 70px 0; }
+  .container, .container-narrow { padding: 0 24px; }
+  .nav-inner { padding: 16px 24px; }
+  .guides { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: fixed; top: 60px; left: 0; right: 0;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    flex-direction: column; gap: 0; padding: 0;
+    max-height: 0; overflow: hidden; transition: max-height 0.3s;
+  }
+  .nav-links.open { max-height: 500px; padding: 12px 0; }
+  .nav-links a { padding: 14px 24px; border-bottom: 1px solid var(--line); width: 100%; font-size: 0.95rem; }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links a.active { color: var(--accent); }
+  .who-grid { grid-template-columns: 1fr; gap: 30px; }
+  .fact { grid-template-columns: 1fr; gap: 8px; }
+  .distro-grid { grid-template-columns: 1fr; }
+  .hero-meta { gap: 24px; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container-narrow">
+    <span class="eyebrow">säkerkoll / akademi / 2026</span>
+    <h1 class="reveal" style="margin-top:24px;">Windows och din <em>integritet</em>.</h1>
+    <p class="hero-sub reveal">Den här sidan tar inte ställning åt dig. Den lägger fram vad Windows 11 faktiskt skickar tillbaka till Microsoft, vilka funktioner som är på som standard, och vilka som inte går att stänga av helt. Sen tittar vi på alternativen, och vem som har störst anledning att byta. Du bestämmer själv.</p>
+
+    <div class="hero-meta reveal">
+      <div class="item">
+        <span class="label">Lästid</span>
+        <span class="val">≈ 12 minuter</span>
+      </div>
+      <div class="item">
+        <span class="label">Innehåll</span>
+        <span class="val">Fakta + alternativ</span>
+      </div>
+      <div class="item">
+        <span class="label">Ton</span>
+        <span class="val">Du väljer själv</span>
+      </div>
+      <div class="item">
+        <span class="label">Källor</span>
+        <span class="val">Microsofts egna docs</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="who">
+  <div class="container-narrow">
+    <div class="who-grid">
+      <div>
+        <span class="eyebrow">01, vem är detta för?</span>
+        <h2 style="margin-top:14px;">Det här är <em>relevant</em> om du…</h2>
+        <p style="color:var(--ink-soft);margin-top:18px;">Windows funkar för de flesta. Den här sidan är inte ett påhopp på Microsoft, den är information för folk som faktiskt har skäl att bry sig om vad deras operativsystem gör i bakgrunden.</p>
+      </div>
+      <div class="persona-list">
+        <div class="persona">
+          <div class="role">…är programmerare</div>
+          <div class="why">Du tillbringar dagen i terminalen och behöver att den fungerar utan att slåss mot OS:et. Linux är hemma där.</div>
+        </div>
+        <div class="persona">
+          <div class="role">…jobbar med cybersäkerhet</div>
+          <div class="why">Verktygen lever på Linux. Hashcat, Nmap, Metasploit, sqlmap, allt är native där. På Windows är det ofta WSL eller en VM.</div>
+        </div>
+        <div class="persona">
+          <div class="role">…lär dig hacka / pentesta</div>
+          <div class="why">Kali Linux är industristandarden för en anledning: alla verktyg ligger förinstallerade och dokumentationen utgår från att du kör Linux.</div>
+        </div>
+        <div class="persona">
+          <div class="role">…vill ha kontroll över din egen dator</div>
+          <div class="why">Vill veta exakt vad som körs, varför, och kunna stänga av det. Inga reklam i Start-menyn. Inga obevakade telemetri-strömmar.</div>
+        </div>
+        <div class="persona">
+          <div class="role">…har en gammal dator som känns långsam</div>
+          <div class="why">Windows 11 blir tyngre för varje uppdatering. Linux Mint på en 2014-laptop känns ofta som en ny dator.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container-narrow">
+    <div class="facts-head">
+      <span class="eyebrow">02, vad skickar Windows hem?</span>
+      <h2 style="margin-top:14px;">Det här är vad din dator <em>faktiskt</em> gör.</h2>
+      <p class="facts-sub">Allt nedan kommer från Microsofts egna dokumentation eller har bekräftats av oberoende säkerhetsforskare. Det är inte konspiration, det står i deras integritetspolicy. Frågan är bara om du läst den.</p>
+    </div>
+
+    <div class="fact">
+      <div class="fact-num">01</div>
+      <div class="fact-meta">
+        <h3>Diagnostic Data (telemetri)</h3>
+        <p>Windows skickar kontinuerligt "diagnostikdata" till Microsoft, info om vilken hårdvara du har, vilka appar du kör, hur ofta de kraschar, vilka filer du öppnar och hur länge. På "Required" (lägsta nivån) är det fortfarande på. Att slå av det helt går bara på Windows Enterprise/Education, inte Home eller Pro.</p>
+        <span class="source">Microsoft Learn, "Diagnostic data and Windows"</span>
+      </div>
+    </div>
+
+    <div class="fact">
+      <div class="fact-num">02</div>
+      <div class="fact-meta">
+        <h3>Recall, AI som skannar din skärm</h3>
+        <p>Lanserad 2024 för Windows 11 på Copilot+-datorer. Tar en skärmdump var några sekunder och OCR:ar texten, så Microsoft Copilot kan "minnas" allt du gjort på datorn. Lagras lokalt, men kritiserades hårt av säkerhetsforskare för att hela databasen är okrypterad i användarens mapp, vem som helst med kort tillgång till datorn kan kopiera den.</p>
+        <span class="source">Microsofts Copilot+ PC-dokumentation, 2024</span>
+      </div>
+    </div>
+
+    <div class="fact">
+      <div class="fact-num">03</div>
+      <div class="fact-meta">
+        <h3>Bing-sökningar från Start-menyn</h3>
+        <p>När du trycker Windows-tangenten och skriver något, t.ex. "kalkylator", skickas söksträngen som standard även till Bing över internet. Det betyder att Microsoft loggar varje sak du letar efter på din egen dator, inklusive när du råkar börja skriva ett känsligt sökord innan du hinner ångra dig.</p>
+        <span class="source">Bekräftat av tcpdump-analys, oberoende forskare 2023–2024</span>
+      </div>
+    </div>
+
+    <div class="fact">
+      <div class="fact-num">04</div>
+      <div class="fact-meta">
+        <h3>Microsoft-konto krävs</h3>
+        <p>För att installera Windows 11 Home (och i de flesta fall Pro) kräver setup en internetuppkoppling och inloggning till ett Microsoft-konto. Det går att kringgå med kommandoradstricks, men standardflödet ger Microsoft din mejl och kopplar din dator till en identitet innan du ens kommit till skrivbordet.</p>
+        <span class="source">Windows 11-installationen, sedan 22H2</span>
+      </div>
+    </div>
+
+    <div class="fact">
+      <div class="fact-num">05</div>
+      <div class="fact-meta">
+        <h3>Annonser och "rekommendationer"</h3>
+        <p>Start-menyn har "rekommenderade appar" och "rekommenderade filer". Låsskärmen visar "Windows Spotlight"-bilder med inbyggda annonser. File Explorer fick reklam för OneDrive 2024. Inställningsappen visar reklam för Microsoft 365. Inget av det är klassiska tredje-parts-annonser, men det är fortfarande Microsoft som säljer plats inne i ditt OS.</p>
+        <span class="source">Standard-konfiguration på Windows 11 Home och Pro</span>
+      </div>
+    </div>
+
+    <div class="fact">
+      <div class="fact-num">06</div>
+      <div class="fact-meta">
+        <h3>OneDrive auto-sync</h3>
+        <p>Vid första inloggningen aktiveras automatiskt OneDrive-säkerhetskopiering av Dokument, Bilder och Skrivbord. Det betyder att filer du tror ligger lokalt i själva verket synkas upp till Microsofts servrar. Många upptäcker det inte förrän OneDrive säger "ditt utrymme är fullt" och kräver en betald uppgradering.</p>
+        <span class="source">Microsofts onboarding-flöde, 2023–</span>
+      </div>
+    </div>
+
+    <div class="fact">
+      <div class="fact-num">07</div>
+      <div class="fact-meta">
+        <h3>Activity History</h3>
+        <p>Windows loggar lokalt vilka appar du använt, vilka filer du öppnat, och hur länge, för att kunna synka det till "Timeline" på dina andra enheter. Det går att slå av, men är på som standard och historiken når 30 dagar bakåt i tiden.</p>
+        <span class="source">Windows Privacy Statement, sektion "Activity history"</span>
+      </div>
+    </div>
+
+    <div class="fact">
+      <div class="fact-num">08</div>
+      <div class="fact-meta">
+        <h3>Du kan inte avinstallera allt</h3>
+        <p>Edge, OneDrive, Copilot, Microsoft Store, Xbox Game Bar, flera är systemkomponenter som inte går att avinstallera via normala menyer. PowerShell-tricks fungerar men återställs ibland vid större uppdateringar. På Linux är allt en paketmanager-instruktion bort: <code>sudo apt remove ...</code>.</p>
+        <span class="source">Windows 11, 23H2 och 24H2</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fair">
+  <div class="container-narrow">
+    <span class="eyebrow">03, låt oss vara ärliga</span>
+    <h2 style="margin-top:14px;">Windows är fortfarande <em>bäst</em> på några saker.</h2>
+    <p class="lead">Den här sidan rekommenderar inte alla att byta. För vissa användningar är Windows fortfarande det praktiska valet, och det vore oärligt att säga något annat.</p>
+
+    <div class="win-list">
+      <div class="win">
+        <div class="h">Spel med kernel-anti-cheat</div>
+        <div class="p">Vanguard (Valorant), Easy Anti-Cheat på "strikt" läge, BattlEye i vissa spel, de fungerar inte på Linux och kommer inte göra det. Spelar du framförallt Valorant, Fortnite (på vissa modes), eller andra titlar med kernel-AC: stanna på Windows för spelandet.</div>
+      </div>
+      <div class="win">
+        <div class="h">Adobe Creative Suite, vissa CAD-program</div>
+        <div class="p">Photoshop, Premiere, Illustrator, AutoCAD, Revit, fungerar inte natively på Linux. Det finns alternativ (GIMP, Krita, DaVinci Resolve, FreeCAD), men om du jobbar professionellt med Adobe-stack: Windows eller Mac är fortfarande där.</div>
+      </div>
+      <div class="win">
+        <div class="h">Office-paketet</div>
+        <div class="p">Microsoft 365 har en webbversion som funkar på Linux, men native Word/Excel/PowerPoint finns inte. LibreOffice och OnlyOffice är bra alternativ men har subtila skillnader som kan ställa till det om du jobbar med kollegor på "vanliga" Office-filer.</div>
+      </div>
+      <div class="win">
+        <div class="h">"Det bara funkar"-faktorn</div>
+        <div class="p">Köper du en ny laptop med Windows förinstallerat behöver du inte tänka på drivrutiner. På Linux kan du fortfarande stöta på "min WiFi-modul stöds inte", "min skrivare har bara Windows-drivrutiner", eller "den här fingertryckssensorn funkar inte". Det är ovanligt 2026 men finns kvar.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container-narrow">
+    <div class="alts-head">
+      <span class="eyebrow">04, alternativen</span>
+      <h2 style="margin-top:14px;">Tre Linux-<em>distributioner</em> värda att kunna.</h2>
+      <p class="alts-sub">"Linux" är inte ett operativsystem, det är en kärna som många olika versioner bygger på. Här är de tre du behöver känna till. Alla är gratis. Alla kan testas live från en USB-sticka utan att installera något.</p>
+    </div>
+
+    <div class="distro-grid">
+
+      <a class="distro" href="https://linuxmint.com" target="_blank" rel="noopener">
+        <div class="badge">populärast</div>
+        <div class="who">för nybörjaren</div>
+        <h3>Linux <em>Mint</em></h3>
+        <p>Den vanligaste rekommendationen för någon som lämnar Windows. Cinnamon-skrivbordet ser ut och beter sig som Windows 7. Du klickar igenom installationen på 15 minuter, allt funkar direkt.</p>
+        <ul>
+          <li>Skapad för Windows-flyktingar</li>
+          <li>Långsiktigt stöd, patcha en gång, glöm sen</li>
+          <li>Software Manager med tiotusentals appar</li>
+          <li>Resurssnål, funkar på gamla datorer</li>
+        </ul>
+        <div class="link">linuxmint.com →</div>
+      </a>
+
+      <a class="distro" href="https://pop.system76.com" target="_blank" rel="noopener">
+        <div class="badge">för gaming + dev</div>
+        <div class="who">för utvecklaren</div>
+        <h3>Pop!_<em>OS</em></h3>
+        <p>Gjord av System76 (en dator-tillverkare). Två versioner: en "vanlig" och en med Nvidia-drivrutiner förinstallerade, perfekt om du har ett Nvidia-kort och vill gama. Tilling-window manager för dev-flow.</p>
+        <ul>
+          <li>Nvidia ut ur boxen, ingen fightning</li>
+          <li>Steam + Proton fungerar för 80% av Steam-biblioteket</li>
+          <li>Inbyggt stöd för Docker, CUDA, ML-paket</li>
+          <li>Skön default-design</li>
+        </ul>
+        <div class="link">pop.system76.com →</div>
+      </a>
+
+      <a class="distro" href="https://www.kali.org" target="_blank" rel="noopener">
+        <div class="badge">för säkerhet</div>
+        <div class="who">för hackaren</div>
+        <h3>Kali <em>Linux</em></h3>
+        <p>Standarddistron för pentesting och cybersäkerhets-utbildning. Kommer med 600+ verktyg förinstallerade, Nmap, Metasploit, Wireshark, Burp Suite, John, Aircrack-ng, allt klart att köras. Bygg din lab-VM eller boota live.</p>
+        <ul>
+          <li>Allt från säkerkolls verktygs-lektioner ligger där</li>
+          <li>Officiell distro för många cybersec-utbildningar</li>
+          <li>HackTheBox / TryHackMe-utbildning förutsätter ofta Kali</li>
+          <li>Använd som VM hellre än daglig dator</li>
+        </ul>
+        <div class="link">kali.org →</div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="container-narrow">
+    <span class="eyebrow">05, så börjar du</span>
+    <h2 style="margin-top:14px;">Du behöver inte hoppa <em>helt</em> direkt.</h2>
+    <p class="lead">Du kan testa Linux utan att installera något, utan att ändra något på din nuvarande dator, och utan att riskera dina filer. Det enda du behöver är en USB-sticka.</p>
+
+    <div class="path-list">
+      <div class="path">
+        <div class="lbl">väg 1, testa</div>
+        <div class="h">Live-USB</div>
+        <div class="p">Ladda ner ISO-filen från Mint/Pop/Kali. Skriv den till en USB-sticka med <strong>Etcher</strong> eller <strong>Rufus</strong> (Windows). Starta om datorn med USB:n i, tryck F12/F2/Esc för bootmeny, välj USB:n. Du kör Linux helt från USB:n, inget rörs på din hårddisk. När du drar ut stickan är allt som vanligt igen.</div>
+      </div>
+      <div class="path">
+        <div class="lbl">väg 2, labb</div>
+        <div class="h">Virtuell maskin</div>
+        <div class="p">Installera <strong>VirtualBox</strong> (gratis). Skapa en ny VM, peka på Linux-ISO:n, ge den 4 GB RAM och 40 GB disk. Du kör Linux i ett fönster inuti Windows. Perfekt för att lära dig, öva på säkerkolls verktygslektioner, eller köra Kali utan att riskera huvuddatorn.</div>
+      </div>
+      <div class="path">
+        <div class="lbl">väg 3, dual boot</div>
+        <div class="h">Dual boot</div>
+        <div class="p">Installera Linux <em>bredvid</em> Windows på samma dator. Vid uppstart får du välja vilket OS du vill köra. Linux för jobb/dev/säkerhet, Windows för spel. Tar lite mer setup (krymp Windows-partitionen först, var noga med backups) men ger det bästa av båda.</div>
+      </div>
+      <div class="path">
+        <div class="lbl">väg 4, clean</div>
+        <div class="h">Helt över till Linux</div>
+        <div class="p">När du vet att allt du behöver fungerar, formatera om datorn och kör enbart Linux. För många utvecklare och säkerhetsfolk är detta slutmålet. Du har fortfarande Steam för spel som funkar via Proton, allt annat är linuxnativt.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="miss">
+  <div class="container-narrow">
+    <span class="eyebrow">06, vad du missar</span>
+    <h2 style="margin-top:14px;">Ärlighet: det här blir <em>jobbigare</em> på Linux.</h2>
+    <p class="lead">Att låtsas som att Linux är problemfritt är att vilseleda. Här är vad du faktiskt får räkna med.</p>
+
+    <div class="miss-list">
+      <div class="miss-item">
+        <div class="h">Vissa kompetitiva spel</div>
+        <div class="p">Valorant, Fortnite (i vissa modes), Call of Duty: Warzone, PUBG, Apex Legends (sedan 2024), kernel-anti-cheat blockerar Linux. Resten av Steam-biblioteket funkar via Proton (80%+ rate).</div>
+      </div>
+      <div class="miss-item">
+        <div class="h">Adobe-paketet</div>
+        <div class="p">Photoshop, Premiere, Lightroom, Illustrator, ingen native Linux-version. Wine kan funka för vissa versioner men är skakigt. Om du måste ha dem: dual-boot till Windows när du behöver dem.</div>
+      </div>
+      <div class="miss-item">
+        <div class="h">Vissa drivrutiner</div>
+        <div class="p">Specifika fingertryckssensorer, vissa skrivare (mest billiga inkjet-modeller), och konstiga WiFi-chips kan saknas eller fungera sämre. Slå upp din modell på <code>linux-hardware.org</code> innan du hoppar in.</div>
+      </div>
+      <div class="miss-item">
+        <div class="h">Inlärningskurvan</div>
+        <div class="p">Du kommer behöva läsa lite, googla felmeddelanden, och kanske skriva i terminalen. Det är inte svårt, det är annorlunda. Räkna med en helg av "vad är detta?" innan det börjar kännas bekant.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="container-narrow">
+    <span class="eyebrow">07, slutord</span>
+    <h2 style="margin-top:14px;">Du behöver inte <em>byta</em> idag.</h2>
+    <p class="lead">Den här sidan är inte ett ultimatum. Den är en informationskälla. För en del läsare blir slutsatsen "OK, det här är intressant men jag stannar på Windows", och det är ett helt rimligt val. För andra blir det startskottet på en migrering som tar några månader. Båda är rätt.</p>
+    <p class="lead" style="margin-top:14px;">Det viktigaste är att du fattar beslutet med ögonen öppna. Vet du nu vad Windows gör i bakgrunden, och vet vilka alternativ som finns, då har den här sidan gjort sitt jobb.</p>
+    <p class="lead" style="margin-top:14px;">Vill du börja: ladda ner Linux Mint, skriv till en USB-sticka, och testa det <em>en kväll</em> utan att installera något. Sen vet du.</p>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const toggle = document.getElementById('nav-toggle');
+const links = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = links.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+});
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

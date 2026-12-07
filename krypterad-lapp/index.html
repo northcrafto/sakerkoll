@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krypterad lapp | Säkerkoll</title>
+<meta name="description" content="Kryptera en hemlig text i din webbläsare och dela som länk. Texten finns bara i länken, aldrig på någon server. Bara den som har lösenordet kan läsa den.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --bg-deep: #e5ddc9;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --warn: #b8935a;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+a { color: inherit; }
+.mono { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; color: var(--ink-soft); }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--ink-soft); }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+
+nav.top {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 18px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  position: relative;
+}
+.logo-mark::after { content: ''; position: absolute; inset: 4px; background: var(--ink); border-radius: 50%; }
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+
+.nav-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  margin: -10px;
+}
+.nav-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  margin: 5px 0;
+  transition: transform 0.3s, opacity 0.3s;
+  border-radius: 1px;
+}
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.hero { padding: 80px 0 30px; }
+.hero-eyebrow-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+}
+.hero h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
+.hero-sub {
+  max-width: 56ch;
+  margin-top: 28px;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+}
+
+/* tabs */
+.tabs {
+  display: flex;
+  margin: 48px 0 0;
+  border-bottom: 1px solid var(--line-strong);
+  gap: 0;
+}
+.tab {
+  padding: 16px 28px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-mute);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+  margin-bottom: -1px;
+  letter-spacing: -0.005em;
+}
+.tab:hover { color: var(--ink); }
+.tab.active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+/* controls panel */
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-top: none;
+  padding: 36px 40px;
+  border-radius: 0 0 4px 4px;
+}
+.panel-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--line);
+  align-items: center;
+}
+.panel-row:last-of-type { border-bottom: none; }
+.panel-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.panel-control { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.panel-control input[type="range"] {
+  -webkit-appearance: none;
+  flex: 1;
+  max-width: 300px;
+  height: 3px;
+  background: var(--line-strong);
+  border-radius: 2px;
+  outline: none;
+}
+.panel-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  background: var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.panel-control input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px;
+  background: var(--ink);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.panel-control input[type="range"]:hover::-webkit-slider-thumb { background: var(--accent); }
+.panel-control .num-display {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--ink);
+  min-width: 64px;
+  font-variation-settings: 'opsz' 72;
+}
+
+.checkbox-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  transition: background 0.2s, border-color 0.2s;
+  background: var(--bg);
+  user-select: none;
+}
+.checkbox-wrap:hover { background: var(--bg-alt); }
+.checkbox-wrap input { margin: 0; accent-color: var(--ink); cursor: pointer; }
+.checkbox-wrap.checked {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.separator-choice {
+  display: inline-flex;
+  gap: 6px;
+}
+.sep-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  color: var(--ink-soft);
+}
+.sep-btn:hover { background: var(--bg-alt); color: var(--ink); }
+.sep-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+/* generate button */
+.generate-row {
+  margin-top: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.btn {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 13px 32px;
+  border: none;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn:hover { background: var(--accent-deep); }
+.btn:active { transform: scale(0.98); }
+.btn.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.btn.secondary:hover { background: var(--bg-alt); }
+
+.generate-note {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.generate-note::before { content: '⟶'; color: var(--ink-faint); }
+
+/* results */
+.results {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pw-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 24px 28px;
+  border-radius: 4px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  align-items: center;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  animation: card-in 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.pw-card:hover { border-color: var(--ink); box-shadow: 0 8px 24px -18px rgba(14, 42, 71, 0.35); }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pw-card-main { min-width: 0; }
+.pw-value {
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--ink);
+  word-break: break-all;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.pw-meta {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.pw-strength-bar {
+  height: 3px;
+  width: 160px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.pw-strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s, background 0.4s;
+}
+.pw-strength-fill.s1 { background: #c76a4a; width: 20%; }
+.pw-strength-fill.s2 { background: #d18a4d; width: 40%; }
+.pw-strength-fill.s3 { background: #b8935a; width: 60%; }
+.pw-strength-fill.s4 { background: #7a8a5c; width: 80%; }
+.pw-strength-fill.s5 { background: #4e7a5e; width: 100%; }
+.pw-strength-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+.pw-time {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--ink-mute);
+  letter-spacing: 0.04em;
+}
+
+.pw-copy {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  padding: 10px 18px;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pw-copy:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pw-copy.copied {
+  background: var(--safe);
+  color: var(--paper);
+  border-color: var(--safe);
+}
+.pw-copy svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* empty state */
+.empty {
+  padding: 60px 32px;
+  text-align: center;
+  color: var(--ink-mute);
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+  background: var(--bg-alt);
+}
+.empty p { font-family: var(--serif); font-style: italic; font-size: 1.1rem; }
+
+/* explanation */
+.explain {
+  margin-top: 100px;
+  padding: 80px 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.explain h2 {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  margin-bottom: 40px;
+  max-width: 24ch;
+  letter-spacing: -0.025em;
+}
+.explain h2 em { font-style: italic; color: var(--accent); }
+.explain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 32px;
+}
+.explain-item {
+  padding: 24px 0;
+  border-top: 2px solid var(--ink);
+}
+.explain-item .num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-mute);
+  letter-spacing: 0.12em;
+  margin-bottom: 10px;
+}
+.explain-item h3 {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.explain-item p {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+footer {
+  padding: 60px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-deep);
+}
+.footer-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 40px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 40px;
+  align-items: start;
+}
+.footer-left p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  max-width: 42ch;
+}
+.footer-meta {
+  margin-top: 24px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-mute);
+  letter-spacing: 0.08em;
+}
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.footer-right a { text-decoration: none; transition: color 0.2s; }
+.footer-right a:hover { color: var(--accent); }
+
+/* === Bilagor === */
+.file-drop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.file-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.file-pick:hover { background: var(--bg-alt); border-color: var(--ink); }
+.file-pick svg { width: 16px; height: 16px; flex-shrink: 0; }
+.file-hint {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-mute);
+}
+.attach-list { width: 100%; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.attach-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  animation: card-in 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.attach-icon {
+  width: 30px; height: 30px;
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-deep);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+.attach-info { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.attach-name {
+  font-size: 0.92rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.attach-size { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-mute); letter-spacing: 0.04em; }
+.attach-remove {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--ink-mute);
+  cursor: pointer;
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: color 0.2s, background 0.2s;
+}
+.attach-remove:hover { color: var(--accent-deep); background: var(--bg-alt); }
+.attach-total { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-mute); letter-spacing: 0.06em; margin-top: 4px; }
+.attach-total.over { color: var(--accent-deep); }
+
+/* segmenterad kontroll (livslängd) */
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; }
+.seg button {
+  padding: 9px 16px;
+  background: var(--bg);
+  border: none;
+  border-right: 1px solid var(--line-strong);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.seg button:last-child { border-right: none; }
+.seg button:hover { background: var(--bg-alt); }
+.seg button.active { background: var(--ink); color: var(--paper); }
+
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  margin-top: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  color: var(--ink);
+  transition: background 0.2s, border-color 0.2s;
+}
+.dl-btn:hover { background: var(--bg-alt); border-color: var(--ink); }
+.dl-btn .attach-icon { background: var(--bg-deep); }
+.dl-btn .dl-go { margin-left: auto; font-family: var(--mono); font-size: 0.72rem; color: var(--accent-deep); letter-spacing: 0.06em; white-space: nowrap; }
+
+.upload-bar { height: 3px; width: 100%; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+.upload-bar-fill { height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width 0.2s; }
+
+::selection { background: var(--ink); color: var(--paper); }
+
+@media (max-width: 780px) {
+  .container, .nav-inner, .footer-inner { padding-left: 20px; padding-right: 20px; }
+  .hero { padding: 50px 0 20px; }
+  .hero h1 { font-size: clamp(2.2rem, 10vw, 3.6rem); }
+  .hero-sub { font-size: 1rem; margin-top: 24px; }
+  .panel { padding: 22px 18px; }
+  .panel-row { grid-template-columns: 1fr; gap: 10px; padding: 16px 0; }
+  .panel-control { width: 100%; gap: 10px; }
+  .panel-control input[type="range"] { max-width: 100%; }
+  .pw-card { grid-template-columns: 1fr; gap: 14px; padding: 20px 18px; }
+  .pw-value { font-size: 1.05rem; }
+  .pw-copy { width: 100%; justify-content: center; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .footer-right { text-align: left; }
+  .tab { padding: 14px 16px; font-size: 0.9rem; flex: 1; }
+  .tabs { overflow-x: auto; }
+  .btn { width: 100%; }
+  .generate-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .generate-note { justify-content: center; }
+  .logo { font-size: 1.15rem; }
+  .nav-inner { padding: 14px 20px; }
+  .explain { margin-top: 60px; padding: 60px 0; }
+  .checkbox-wrap { font-size: 0.88rem; padding: 6px 10px; }
+
+  /* Hamburger nav */
+  .nav-toggle { display: block; z-index: 60; }
+  .nav-links {
+    position: fixed;
+    top: 54px;
+    left: 0; right: 0;
+    background: rgba(244, 239, 230, 0.98);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 20px 24px;
+    transform: translateY(-12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.3, 1), opacity 0.22s;
+  }
+  .nav-links.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .nav-links a {
+    font-size: 1.15rem;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--serif);
+    color: var(--ink);
+  }
+  .nav-links a:last-child { border-bottom: none; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow-row">
+      <span class="eyebrow">krypterad lapp</span>
+      <span class="mono">AES-256-GCM · lokalt</span>
+    </div>
+
+    <!-- ============ SKAPA-LÄGE ============ -->
+    <div id="mode-create">
+      <h1>En hemlighet som <em>bara</em> mottagaren kan läsa.</h1>
+      <p class="hero-sub">Skriv ett meddelande, bifoga filer om du vill, välj ett lösenord och få en länk. Allt krypteras i din webbläsare. <strong>Bara text</strong> göms i själva länken och rör aldrig en server. <strong>Filer</strong> krypteras först och laddas sedan upp i låst form, servern kan ändå aldrig läsa dem. Skicka länken hur du vill, och lösenordet på ett annat sätt.</p>
+
+      <div class="panel" style="margin-top:40px; border:1px solid var(--line-strong); border-radius:4px;">
+        <div class="panel-row" style="grid-template-columns:1fr; align-items:start;">
+          <div class="panel-label">Meddelande</div>
+          <div class="panel-control" style="width:100%;">
+            <textarea id="secret" rows="5" placeholder="Skriv det du vill skydda här… (frivilligt om du bifogar en fil)" style="width:100%; font-family:var(--sans); font-size:1rem; line-height:1.5; color:var(--ink); background:var(--bg); border:1px solid var(--line-strong); border-radius:3px; padding:14px 16px; resize:vertical; min-height:120px;"></textarea>
+          </div>
+        </div>
+        <div class="panel-row" style="grid-template-columns:1fr; align-items:start;">
+          <div class="panel-label">Bilagor</div>
+          <div class="panel-control" style="width:100%; flex-direction:column; align-items:flex-start;">
+            <div class="file-drop">
+              <label class="file-pick" for="file-input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                Bifoga fil
+              </label>
+              <input id="file-input" type="file" multiple style="display:none;">
+              <span class="file-hint">max 25 MB totalt · valfritt</span>
+            </div>
+            <div class="attach-list" id="attach-list"></div>
+            <div class="attach-total" id="attach-total" style="display:none;"></div>
+          </div>
+        </div>
+        <div class="panel-row" id="file-options-row" style="grid-template-columns:1fr; align-items:start; display:none;">
+          <div class="panel-label">Filval</div>
+          <div class="panel-control" style="width:100%; flex-direction:column; align-items:flex-start; gap:16px;">
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+              <span class="file-hint" style="min-width:96px;">Radera efter</span>
+              <div class="seg" id="ttl-seg" role="group" aria-label="Livslängd">
+                <button type="button" data-ttl="1d">1 dygn</button>
+                <button type="button" data-ttl="7d" class="active">7 dagar</button>
+                <button type="button" data-ttl="30d">30 dagar</button>
+              </div>
+            </div>
+            <label class="checkbox-wrap" id="burn-wrap">
+              <input type="checkbox" id="burn-check">
+              Radera direkt efter att mottagaren öppnat
+            </label>
+          </div>
+        </div>
+        <div class="panel-row" style="grid-template-columns:1fr; align-items:start;">
+          <div class="panel-label">Lösenord</div>
+          <div class="panel-control" style="width:100%; gap:10px;">
+            <input id="pw-create" type="password" placeholder="Ett lösenord bara du och mottagaren känner till" style="flex:1; min-width:0; font-family:var(--mono); font-size:1rem; color:var(--ink); background:var(--bg); border:1px solid var(--line-strong); border-radius:3px; padding:13px 16px;">
+            <button class="btn secondary" id="toggle-pw-create" type="button" style="padding:13px 18px;">Visa</button>
+          </div>
+        </div>
+        <div class="generate-row">
+          <button class="btn" id="btn-encrypt">Kryptera &amp; skapa länk</button>
+          <span class="generate-note" id="create-note">bara text · inget skickas</span>
+        </div>
+        <div class="upload-bar" id="upload-bar" style="display:none;"><div class="upload-bar-fill" id="upload-bar-fill"></div></div>
+      </div>
+
+      <div id="result" style="display:none; margin-top:28px;">
+        <div style="background:var(--paper); border:1px solid var(--safe); border-radius:4px; padding:28px 30px;">
+          <div class="panel-label" style="color:var(--safe-deep); margin-bottom:12px;">✓ Din krypterade länk</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:stretch;">
+            <input id="result-url" type="text" readonly style="flex:1; min-width:0; font-family:var(--mono); font-size:0.9rem; color:var(--ink); background:var(--bg); border:1px solid var(--line-strong); border-radius:3px; padding:13px 16px;">
+            <button class="btn" id="btn-copy-url" type="button" style="white-space:nowrap;">Kopiera länk</button>
+          </div>
+          <div id="result-extra" style="display:none; margin-top:14px; font-size:0.9rem; color:var(--ink-soft); background:var(--bg-alt); border-left:3px solid var(--safe); padding:12px 18px; border-radius:0 3px 3px 0;"></div>
+          <div style="margin-top:14px; font-size:0.92rem; color:var(--ink-soft); background:var(--bg-alt); border-left:3px solid var(--warn); padding:14px 18px; border-radius:0 3px 3px 0;">
+            <strong>Viktigt:</strong> skicka <em>lösenordet</em> i en annan kanal än länken (t.ex. länken via mejl och lösenordet via SMS). Då är meddelandet skyddat även om någon snappar upp länken.
+          </div>
+          <button class="btn secondary" id="btn-new" type="button" style="margin-top:18px;">Skapa en ny lapp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LÄS-LÄGE ============ -->
+    <div id="mode-read" style="display:none;">
+      <h1>Någon har skickat dig en <em>krypterad</em> lapp.</h1>
+      <p class="hero-sub">Meddelandet är låst med ett lösenord. Skriv in lösenordet du fått (separat från länken) så låses det upp, och själva upplåsningen sker helt i din webbläsare. Lösenordet och det upplåsta innehållet lämnar aldrig din enhet.</p>
+
+      <div class="panel" style="margin-top:40px; border:1px solid var(--line-strong); border-radius:4px;">
+        <div class="panel-row" style="grid-template-columns:1fr; align-items:start;">
+          <div class="panel-label">Lösenord</div>
+          <div class="panel-control" style="width:100%; gap:10px;">
+            <input id="pw-read" type="password" placeholder="Lösenordet du fått" style="flex:1; min-width:0; font-family:var(--mono); font-size:1rem; color:var(--ink); background:var(--bg); border:1px solid var(--line-strong); border-radius:3px; padding:13px 16px;">
+            <button class="btn secondary" id="toggle-pw-read" type="button" style="padding:13px 18px;">Visa</button>
+          </div>
+        </div>
+        <div class="generate-row">
+          <button class="btn" id="btn-decrypt">Lås upp</button>
+          <span class="generate-note" id="read-status">krypterad med AES-256</span>
+        </div>
+      </div>
+
+      <div id="decrypted" style="display:none; margin-top:28px;">
+        <div style="background:var(--paper); border:1px solid var(--safe); border-radius:4px; padding:28px 30px;">
+          <div class="panel-label" style="color:var(--safe-deep); margin-bottom:14px;">✓ Upplåst meddelande</div>
+          <div id="decrypted-text" style="font-family:var(--sans); font-size:1.08rem; line-height:1.6; color:var(--ink); white-space:pre-wrap; word-break:break-word;"></div>
+          <div id="decrypted-files" style="margin-top:20px;"></div>
+        </div>
+        <p style="margin-top:16px; font-size:0.88rem; color:var(--ink-mute); font-family:var(--mono); letter-spacing:0.04em;">Stäng fliken när du läst klart, meddelandet finns bara i den här länken.</p>
+        <a href="/krypterad-lapp" class="btn secondary" style="display:inline-block; margin-top:16px; text-decoration:none;">Skapa en egen lapp →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="explain">
+  <div class="container">
+    <h2>Hur vet du att den är <em>säker</em>?</h2>
+    <div class="explain-grid">
+      <div class="explain-item">
+        <div class="num">01 · KRYPTERING</div>
+        <h3>Äkta AES-256-GCM</h3>
+        <p>Samma kryptering som banker och myndigheter använder. Din text blir oläslig utan rätt lösenord, och GCM upptäcker även om någon mixtrat med länken.</p>
+      </div>
+      <div class="explain-item">
+        <div class="num">02 · I LÄNKEN</div>
+        <h3>Text rör aldrig en server</h3>
+        <p>Skriver du bara text ligger den krypterad efter <span class="mono" style="font-size:0.85rem">#</span> i länken, den delen skickar webbläsaren aldrig vidare. Bifogar du <em>filer</em> krypteras de först och laddas sedan upp i låst form. Servern lagrar bara en oläslig klump och raderar den automatiskt.</p>
+      </div>
+      <div class="explain-item">
+        <div class="num">03 · LÖSENORD</div>
+        <h3>Nyckeln är ditt lösenord</h3>
+        <p>Vi förstärker lösenordet med <span class="mono" style="font-size:0.85rem">PBKDF2</span> (250 000 varv) innan det blir en nyckel. Det gör gissningsattacker mycket långsamma. Välj ändå ett starkt lösenord.</p>
+      </div>
+      <div class="explain-item">
+        <div class="num">04 · DELA SMART</div>
+        <h3>Skilj länk och lösenord åt</h3>
+        <p>Skicka länken på ett sätt och lösenordet på ett annat. Då räcker det inte att någon kommer över bara det ena, meddelandet förblir låst.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Mobile nav toggle
+(function() {
+  const toggle = document.getElementById('nav-toggle');
+  const links = document.getElementById('nav-links');
+  if (!toggle || !links) return;
+  toggle.addEventListener('click', () => {
+    const open = toggle.classList.toggle('open');
+    links.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      toggle.classList.remove('open');
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+})();
+
+// ===== Konfiguration =====
+// Stora filklumpar går DIREKT till mrrobot-funneln (inte via Vercel-rewriten),
+// så vi slipper Vercels proxy-storleksgräns på request-body. Domänen ligger i
+// CSP:ns connect-src. CORS på backend tillåter säkerkoll.se + vercel.app.
+// Går via Cloudflare-tunneln (sk-api.skribia.com), inte den gamla Tailscale-funneln
+// på mrrobot: där sätter Cloudflare cf-connecting-ip så per-IP-taket på /lapp håller,
+// och funneln (som lät vem som helst förbigå IP-taken) kan stängas.
+const LAPP_BASE = 'https://sk-api.skribia.com/sakerkoll-api/api';
+const MAX_TOTAL_FILE_BYTES = 25 * 1024 * 1024; // 25 MB filer (klienten); servern tillåter 30 MB krypterat
+const MAGIC = new Uint8Array([0x53, 0x4C, 0x41, 0x50, 0x50, 0x31]); // "SLAPP1"
+
+// ===== Krypto-hjälpare =====
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function bufToB64url(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64urlToBytes(str) {
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  const bin = atob(str);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+async function deriveKey(password, salt) {
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+// Krypterar råa bytes → Uint8Array (salt[16] + iv[12] + ciphertext)
+async function encryptBytes(plainBytes, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt);
+  const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, plainBytes);
+  const ct = new Uint8Array(ctBuf);
+  const out = new Uint8Array(16 + 12 + ct.length);
+  out.set(salt, 0);
+  out.set(iv, 16);
+  out.set(ct, 28);
+  return out;
+}
+// Dekrypterar en klump (salt+iv+ct) → råa bytes
+async function decryptBytes(blob, password) {
+  if (blob.length < 29) throw new Error('för kort');
+  const salt = blob.slice(0, 16);
+  const iv = blob.slice(16, 28);
+  const ct = blob.slice(28);
+  const key = await deriveKey(password, salt);
+  const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+  return new Uint8Array(ptBuf);
+}
+
+// ===== Kuvert (text + filer i en binär klump) =====
+// Format: MAGIC[6] | metaLen[4 BE] | meta-JSON | fil1-bytes | fil2-bytes …
+async function buildEnvelope(text, files) {
+  const fileBufs = [];
+  const fileMeta = [];
+  for (const f of files) {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    fileBufs.push(buf);
+    fileMeta.push({ name: f.name, type: f.type || 'application/octet-stream', size: buf.length });
+  }
+  const metaBytes = enc.encode(JSON.stringify({ v: 1, text: text || '', files: fileMeta }));
+  const totalFiles = fileBufs.reduce((a, b) => a + b.length, 0);
+  const out = new Uint8Array(MAGIC.length + 4 + metaBytes.length + totalFiles);
+  let o = 0;
+  out.set(MAGIC, o); o += MAGIC.length;
+  out[o] = (metaBytes.length >>> 24) & 0xff;
+  out[o + 1] = (metaBytes.length >>> 16) & 0xff;
+  out[o + 2] = (metaBytes.length >>> 8) & 0xff;
+  out[o + 3] = metaBytes.length & 0xff;
+  o += 4;
+  out.set(metaBytes, o); o += metaBytes.length;
+  for (const b of fileBufs) { out.set(b, o); o += b.length; }
+  return out;
+}
+function parseEnvelope(bytes) {
+  if (bytes.length < MAGIC.length + 4) return null;
+  for (let i = 0; i < MAGIC.length; i++) if (bytes[i] !== MAGIC[i]) return null;
+  let o = MAGIC.length;
+  const metaLen = ((bytes[o] << 24) | (bytes[o + 1] << 16) | (bytes[o + 2] << 8) | bytes[o + 3]) >>> 0;
+  o += 4;
+  if (o + metaLen > bytes.length) return null;
+  let meta;
+  try { meta = JSON.parse(dec.decode(bytes.slice(o, o + metaLen))); } catch { return null; }
+  o += metaLen;
+  const files = [];
+  for (const fm of (meta.files || [])) {
+    const fb = bytes.slice(o, o + fm.size);
+    o += fm.size;
+    files.push({ name: fm.name, type: fm.type, bytes: fb });
+  }
+  return { text: meta.text || '', files: files };
+}
+
+// ===== Småhjälpare =====
+function fmtSize(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' kB';
+  return (n / (1024 * 1024)).toFixed(1) + ' MB';
+}
+function extLabel(name) {
+  const m = /\.([a-z0-9]{1,5})$/i.exec(name || '');
+  return m ? m[1].toUpperCase() : 'FIL';
+}
+
+// ===== Visa/dölj lösenord =====
+function wireToggle(btnId, inputId) {
+  const btn = document.getElementById(btnId);
+  const input = document.getElementById(inputId);
+  if (!btn || !input) return;
+  btn.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Dölj' : 'Visa';
+  });
+}
+wireToggle('toggle-pw-create', 'pw-create');
+wireToggle('toggle-pw-read', 'pw-read');
+
+// ===== Lägesväxling baserat på #payload =====
+const payload = location.hash.slice(1);
+const isServerNote = payload.charAt(0) === '~';
+const serverNoteId = isServerNote ? payload.slice(1) : null;
+const modeCreate = document.getElementById('mode-create');
+const modeRead = document.getElementById('mode-read');
+
+if (payload && payload.length > 0) {
+  modeCreate.style.display = 'none';
+  modeRead.style.display = 'block';
+} else {
+  modeCreate.style.display = 'block';
+  modeRead.style.display = 'none';
+}
+
+// ===== SKAPA =====
+const btnEncrypt = document.getElementById('btn-encrypt');
+const secretEl = document.getElementById('secret');
+const pwCreateEl = document.getElementById('pw-create');
+const resultEl = document.getElementById('result');
+const resultUrlEl = document.getElementById('result-url');
+const resultExtraEl = document.getElementById('result-extra');
+const fileInputEl = document.getElementById('file-input');
+const attachListEl = document.getElementById('attach-list');
+const attachTotalEl = document.getElementById('attach-total');
+const fileOptionsRow = document.getElementById('file-options-row');
+const createNoteEl = document.getElementById('create-note');
+const uploadBar = document.getElementById('upload-bar');
+const uploadBarFill = document.getElementById('upload-bar-fill');
+const ttlSeg = document.getElementById('ttl-seg');
+const burnCheck = document.getElementById('burn-check');
+const burnWrap = document.getElementById('burn-wrap');
+
+let selectedFiles = [];
+let currentTtl = '7d';
+
+function totalFileBytes() {
+  return selectedFiles.reduce((a, f) => a + f.size, 0);
+}
+
+function renderAttachList() {
+  attachListEl.innerHTML = '';
+  selectedFiles.forEach((f, idx) => {
+    const item = document.createElement('div');
+    item.className = 'attach-item';
+
+    const icon = document.createElement('span');
+    icon.className = 'attach-icon';
+    icon.textContent = extLabel(f.name);
+
+    const info = document.createElement('div');
+    info.className = 'attach-info';
+    const nm = document.createElement('span');
+    nm.className = 'attach-name';
+    nm.textContent = f.name;
+    const sz = document.createElement('span');
+    sz.className = 'attach-size';
+    sz.textContent = fmtSize(f.size);
+    info.appendChild(nm);
+    info.appendChild(sz);
+
+    const rm = document.createElement('button');
+    rm.className = 'attach-remove';
+    rm.type = 'button';
+    rm.setAttribute('aria-label', 'Ta bort ' + f.name);
+    rm.textContent = '×';
+    rm.addEventListener('click', () => {
+      selectedFiles.splice(idx, 1);
+      updateCreateUI();
+    });
+
+    item.appendChild(icon);
+    item.appendChild(info);
+    item.appendChild(rm);
+    attachListEl.appendChild(item);
+  });
+}
+
+function updateCreateUI() {
+  renderAttachList();
+  const total = totalFileBytes();
+  const hasFiles = selectedFiles.length > 0;
+
+  fileOptionsRow.style.display = hasFiles ? 'grid' : 'none';
+
+  if (hasFiles) {
+    attachTotalEl.style.display = 'block';
+    const over = total > MAX_TOTAL_FILE_BYTES;
+    attachTotalEl.classList.toggle('over', over);
+    attachTotalEl.textContent = over
+      ? `Totalt ${fmtSize(total)} — för stort (max 25 MB). Ta bort något.`
+      : `Totalt ${fmtSize(total)} av 25 MB`;
+    createNoteEl.textContent = `${selectedFiles.length} ${selectedFiles.length === 1 ? 'fil' : 'filer'} · krypteras & laddas upp`;
+  } else {
+    attachTotalEl.style.display = 'none';
+    createNoteEl.textContent = 'bara text · inget skickas';
+  }
+}
+
+fileInputEl && fileInputEl.addEventListener('change', () => {
+  for (const f of Array.from(fileInputEl.files)) {
+    // Dedupe på namn+storlek
+    if (!selectedFiles.some(x => x.name === f.name && x.size === f.size)) {
+      selectedFiles.push(f);
+    }
+  }
+  fileInputEl.value = ''; // tillåt att välja samma fil igen efter borttagning
+  updateCreateUI();
+});
+
+ttlSeg && ttlSeg.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-ttl]');
+  if (!btn) return;
+  currentTtl = btn.dataset.ttl;
+  ttlSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+});
+
+burnCheck && burnCheck.addEventListener('change', () => {
+  burnWrap.classList.toggle('checked', burnCheck.checked);
+});
+
+// Ladda upp krypterad klump → returnerar serverns id
+function uploadBlob(blobBytes, ttl, burn, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', LAPP_BASE + '/lapp/upload?ttl=' + encodeURIComponent(ttl) + '&burn=' + (burn ? '1' : '0'));
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const r = JSON.parse(xhr.responseText);
+          if (r && r.id) return resolve(r);
+        } catch {}
+        return reject(new Error('Oväntat svar från servern.'));
+      }
+      let msg = 'Uppladdningen misslyckades. Försök igen.';
+      try { const r = JSON.parse(xhr.responseText); if (r && r.message) msg = r.message; } catch {}
+      reject(new Error(msg));
+    };
+    xhr.onerror = () => reject(new Error('Nätverksfel vid uppladdning. Kontrollera din anslutning.'));
+    xhr.send(blobBytes);
+  });
+}
+
+btnEncrypt && btnEncrypt.addEventListener('click', async () => {
+  const text = secretEl.value;
+  const pw = pwCreateEl.value;
+  const hasFiles = selectedFiles.length > 0;
+
+  if (!text.trim() && !hasFiles) { secretEl.focus(); return; }
+  if (pw.length < 4) {
+    alert('Välj ett lösenord på minst 4 tecken (gärna längre).');
+    pwCreateEl.focus();
+    return;
+  }
+  if (hasFiles && totalFileBytes() > MAX_TOTAL_FILE_BYTES) {
+    alert('Bilagorna är för stora — max 25 MB totalt. Ta bort någon fil.');
+    return;
+  }
+
+  btnEncrypt.disabled = true;
+  resultExtraEl.style.display = 'none';
+  try {
+    let url;
+    if (!hasFiles) {
+      // Bara text → allt göms i länken, inget rör servern (som tidigare).
+      btnEncrypt.textContent = 'Krypterar…';
+      const blob = await encryptBytes(enc.encode(text), pw);
+      url = location.origin + '/krypterad-lapp/#' + bufToB64url(blob);
+    } else {
+      // Text + filer → kryptera kuvert och ladda upp i låst form.
+      btnEncrypt.textContent = 'Krypterar…';
+      const envelope = await buildEnvelope(text, selectedFiles);
+      const blob = await encryptBytes(envelope, pw);
+
+      btnEncrypt.textContent = 'Laddar upp…';
+      uploadBar.style.display = 'block';
+      uploadBarFill.style.width = '0%';
+      const burn = !!burnCheck.checked;
+      const res = await uploadBlob(blob, currentTtl, burn, (p) => {
+        uploadBarFill.style.width = Math.round(p * 100) + '%';
+      });
+      url = location.origin + '/krypterad-lapp/#~' + res.id;
+
+      // Förklara för avsändaren vad som gäller.
+      const ttlText = { '1d': '1 dygn', '7d': '7 dagar', '30d': '30 dagar' }[currentTtl] || '7 dagar';
+      resultExtraEl.innerHTML = burn
+        ? `Filen ligger krypterad på servern och <strong>raderas direkt efter att mottagaren öppnat den</strong> (annars senast om ${ttlText}).`
+        : `Filen ligger krypterad på servern och <strong>raderas automatiskt om ${ttlText}</strong>.`;
+      resultExtraEl.style.display = 'block';
+    }
+    resultUrlEl.value = url;
+    resultEl.style.display = 'block';
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) {
+    alert(e && e.message ? e.message : 'Något gick fel. Prova igen.');
+  } finally {
+    btnEncrypt.disabled = false;
+    btnEncrypt.textContent = 'Kryptera & skapa länk';
+    uploadBar.style.display = 'none';
+  }
+});
+
+const btnCopyUrl = document.getElementById('btn-copy-url');
+btnCopyUrl && btnCopyUrl.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(resultUrlEl.value);
+    btnCopyUrl.textContent = 'Kopierad ✓';
+    setTimeout(() => { btnCopyUrl.textContent = 'Kopiera länk'; }, 1800);
+  } catch (e) {
+    resultUrlEl.select();
+    document.execCommand('copy');
+    btnCopyUrl.textContent = 'Kopierad ✓';
+    setTimeout(() => { btnCopyUrl.textContent = 'Kopiera länk'; }, 1800);
+  }
+});
+
+const btnNew = document.getElementById('btn-new');
+btnNew && btnNew.addEventListener('click', () => {
+  secretEl.value = '';
+  pwCreateEl.value = '';
+  selectedFiles = [];
+  if (burnCheck) { burnCheck.checked = false; burnWrap.classList.remove('checked'); }
+  resultEl.style.display = 'none';
+  resultExtraEl.style.display = 'none';
+  updateCreateUI();
+  secretEl.focus();
+});
+
+// ===== LÄS / LÅS UPP =====
+const btnDecrypt = document.getElementById('btn-decrypt');
+const pwReadEl = document.getElementById('pw-read');
+const decryptedEl = document.getElementById('decrypted');
+const decryptedTextEl = document.getElementById('decrypted-text');
+const decryptedFilesEl = document.getElementById('decrypted-files');
+const readStatusEl = document.getElementById('read-status');
+
+let serverBlobCache = null;   // cachad krypterad klump (så omförsök inte hämtar igen)
+let serverBurn = false;
+
+async function fetchNote(id) {
+  const res = await fetch(LAPP_BASE + '/lapp/' + encodeURIComponent(id), { cache: 'no-store' });
+  if (res.status === 404) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
+  if (res.status === 410) { const e = new Error('expired'); e.code = 'expired'; throw e; }
+  if (!res.ok) { const e = new Error('fetch_failed'); e.code = 'fetch_failed'; throw e; }
+  serverBurn = res.headers.get('X-Note-Burn') === '1';
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+function burnNote(id) {
+  // Best-effort radering efter lyckad upplåsning.
+  fetch(LAPP_BASE + '/lapp/' + encodeURIComponent(id) + '/burn', { method: 'POST', cache: 'no-store' }).catch(() => {});
+}
+
+function renderFiles(files) {
+  decryptedFilesEl.innerHTML = '';
+  if (!files || !files.length) return;
+  files.forEach(f => {
+    // Tvinga en ofarlig MIME-typ: om objekt-URL:en öppnas i en flik i
+    // stället för att laddas ner ska avsändarens text/html eller svg aldrig
+    // kunna köra på vårt ursprung. download-attributet nedan behålls.
+    const blob = new Blob([f.bytes], { type: 'application/octet-stream' });
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.className = 'dl-btn';
+    a.href = objUrl;
+    a.download = f.name || 'fil';
+
+    const icon = document.createElement('span');
+    icon.className = 'attach-icon';
+    icon.textContent = extLabel(f.name);
+
+    const info = document.createElement('span');
+    info.className = 'attach-info';
+    const nm = document.createElement('span');
+    nm.className = 'attach-name';
+    nm.textContent = f.name || 'fil';
+    const sz = document.createElement('span');
+    sz.className = 'attach-size';
+    sz.textContent = fmtSize(f.bytes.length);
+    info.appendChild(nm);
+    info.appendChild(sz);
+
+    const go = document.createElement('span');
+    go.className = 'dl-go';
+    go.textContent = 'Ladda ner ↓';
+
+    a.appendChild(icon);
+    a.appendChild(info);
+    a.appendChild(go);
+    decryptedFilesEl.appendChild(a);
+  });
+}
+
+function renderDecrypted(ptBytes) {
+  const env = parseEnvelope(ptBytes);
+  if (env) {
+    decryptedTextEl.textContent = env.text || '';
+    decryptedTextEl.style.display = env.text ? 'block' : 'none';
+    renderFiles(env.files);
+  } else {
+    decryptedTextEl.textContent = dec.decode(ptBytes);
+    decryptedTextEl.style.display = 'block';
+    decryptedFilesEl.innerHTML = '';
+  }
+}
+
+async function tryDecrypt() {
+  const pw = pwReadEl.value;
+  if (!pw) { pwReadEl.focus(); return; }
+  btnDecrypt.disabled = true;
+  btnDecrypt.textContent = 'Låser upp…';
+  readStatusEl.style.color = '';
+  try {
+    let blob;
+    if (isServerNote) {
+      if (!serverBlobCache) {
+        readStatusEl.textContent = 'hämtar krypterad fil…';
+        serverBlobCache = await fetchNote(serverNoteId);
+      }
+      blob = serverBlobCache;
+    } else {
+      blob = b64urlToBytes(payload);
+    }
+
+    const pt = await decryptBytes(blob, pw);
+    renderDecrypted(pt);
+    decryptedEl.style.display = 'block';
+    document.querySelector('#mode-read .panel').style.display = 'none';
+    decryptedEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    if (isServerNote && serverBurn) {
+      burnNote(serverNoteId);
+    }
+  } catch (e) {
+    if (e && e.code === 'not_found') {
+      readStatusEl.textContent = 'lappen finns inte längre (raderad eller utgången)';
+    } else if (e && e.code === 'expired') {
+      readStatusEl.textContent = 'lappen har gått ut';
+    } else if (e && e.code === 'fetch_failed') {
+      readStatusEl.textContent = 'kunde inte hämta filen — försök igen';
+    } else {
+      readStatusEl.textContent = 'fel lösenord — eller skadad länk';
+    }
+    readStatusEl.style.color = 'var(--accent-deep)';
+    pwReadEl.focus();
+    pwReadEl.select();
+  } finally {
+    btnDecrypt.disabled = false;
+    btnDecrypt.textContent = 'Lås upp';
+  }
+}
+btnDecrypt && btnDecrypt.addEventListener('click', tryDecrypt);
+pwReadEl && pwReadEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryDecrypt(); });
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

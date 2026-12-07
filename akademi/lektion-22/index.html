@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 22 | Vad är DDoS? | Säkerkoll Akademi</title>
+<meta name="description" content="DDoS-attacker använder hundratusentals hackade prylar för att översvämma en sajt. Lär dig exakt hur det går till, och varför din router kan vara del av nästa attack.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.scenario {
+  background: var(--paper); border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent); padding: 26px 28px;
+  margin: 22px 0; border-radius: 2px; position: relative;
+}
+.scenario::before {
+  content: 'så här händer det'; position: absolute; top: -10px; left: 22px;
+  background: var(--bg); font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent-deep); padding: 0 10px;
+}
+.scenario h3 { font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--ink); margin-bottom: 10px; }
+.scenario .steps { list-style: none; padding: 0; margin-top: 10px; counter-reset: step; }
+.scenario .steps li {
+  padding: 10px 0 10px 38px; position: relative;
+  color: var(--ink-soft); font-size: 0.96rem;
+  border-bottom: 1px dashed var(--line);
+}
+.scenario .steps li:last-child { border-bottom: none; }
+.scenario .steps li::before {
+  content: counter(step); counter-increment: step;
+  position: absolute; left: 0; top: 10px;
+  font-family: var(--mono); font-size: 0.72rem;
+  width: 24px; height: 24px; border: 1px solid var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent-deep);
+}
+
+.defense {
+  background: rgba(78, 122, 94, 0.06); border: 1.5px solid var(--safe);
+  padding: 20px 24px; margin: 22px 0; border-radius: 2px; position: relative;
+}
+.defense::before {
+  content: 'försvar'; position: absolute; top: -10px; left: 22px;
+  background: var(--bg); font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--safe-deep); padding: 0 10px;
+}
+.defense ul { margin: 6px 0; padding-left: 22px; }
+.defense ul li { margin-bottom: 6px; font-size: 0.96rem; color: var(--ink-soft); }
+.defense ul li strong { color: var(--ink); }
+
+.viz {
+  background: var(--paper); border: 1px solid var(--line-strong);
+  padding: 26px; margin: 22px 0; border-radius: 2px;
+  font-family: var(--mono); font-size: 0.84rem;
+  line-height: 1.65; color: var(--ink);
+  white-space: pre; overflow-x: auto;
+}
+
+.locked-cta { margin-top: 60px; padding: 38px 36px; background: var(--bg-deep); border-top: 2px solid var(--ink); text-align: center; }
+.locked-cta h3 { font-size: 1.7rem; font-style: italic; margin-bottom: 12px; }
+.locked-cta p { color: var(--ink-soft); max-width: 50ch; margin: 0 auto 22px; }
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo"><span class="logo-mark"></span><span>Säkerkoll</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left"><span class="dot"></span><span id="acc-label">akademin körs anonymt, inget sparas</span><span class="progress" id="acc-progress"></span></div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span class="here">Lektion 22, DDoS</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 22 · attacker</span>
+    <h1 style="margin-top:18px;">Vad är <em>DDoS-attacker?</em></h1>
+    <p class="sub">DDoS = Distributed Denial of Service. Istället för att hacka sig in i en sajt försöker angriparen översvämma den med så mycket trafik att den blir oanvändbar för riktiga besökare. Och attacken kommer från tusentals olika datorer samtidigt, ofta från hackade hemroutrar.</p>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on">
+  <div class="container-narrow">
+
+    <p class="lead">DDoS skiljer sig från andra attacker på en viktig sak: angriparen försöker inte stjäla data eller ta över sajten. Hen försöker bara stänga av den. Det är en barriär framför dörren, inte ett inbrott. Skadan är ekonomisk, varje minut sajten är nere förlorar företaget pengar och förtroende.</p>
+
+    <h2><span class="section-num">01</span>Vad DDoS egentligen är</h2>
+    <p>En webbserver kan hantera ett visst antal besökare samtidigt, säg 10 000. Skickas det in 1 miljon förfrågningar per sekund kommer servern att stanna eller krascha. Riktiga användare kan inte komma fram för att servern är upptagen med skräp-trafik.</p>
+
+    <p>Det är inte hemligt att DDoS händer, det syns som att sajten blir långsam, timeout, eller helt enkelt går ner. Skillnaden mot "vanliga" tekniska problem är att DDoS är medvetet och rikat mot ett mål.</p>
+
+    <p>"Distributed" i namnet är nyckelordet. Trafiken kommer inte från en dator (DoS), den kommer från tusentals olika IP-adresser samtidigt. Det är därför det är svårt att blockera: du kan inte bara "stänga av den IP:n".</p>
+
+    <h2><span class="section-num">02</span>Var trafiken kommer ifrån, botnets</h2>
+    <p>En enskild angripare har inte 100 000 datorer. De använder ett <strong>botnet</strong>: ett nätverk av hackade prylar runt om i världen som angriparen styr på distans.</p>
+
+    <p>2026 är det mesta i botnets <em>inte</em> traditionella datorer, det är IoT-prylar:</p>
+    <ul>
+      <li>Hem-routrar med default-lösenordet "admin/admin" kvar</li>
+      <li>WiFi-kameror från billiga märken</li>
+      <li>Smarta TV-apparater som aldrig uppdateras</li>
+      <li>"Smart" termostater, dörrklockor, lampor</li>
+      <li>Industriella sensorer som glömts bort</li>
+    </ul>
+
+    <p>De här prylarna är online 24/7, har en internetuppkoppling, och är dåligt säkrade. Perfekt för en angripare.</p>
+
+    <div class="viz">           ┌──── ANGRIPARE ─────┐
+           │   (Command Server)  │
+           └──────────┬──────────┘
+                      │
+        ┌─────────────┼─────────────┐
+        │             │             │
+   ┌────▼───┐    ┌────▼───┐    ┌────▼───┐
+   │ Router │    │ Kamera │    │  TV    │   ... × 100 000
+   │  (hack)│    │  (hack)│    │  (hack)│
+   └────┬───┘    └────┬───┘    └────┬───┘
+        │             │             │
+        └─────────────┼─────────────┘
+                      ▼
+              ┌───────────────┐
+              │   MÅL-SAJT    │  ← 5 miljoner requests/sek
+              │   (kraschar)  │
+              └───────────────┘</div>
+
+    <h2><span class="section-num">03</span>Hur en attack går till, konkret</h2>
+
+    <div class="scenario">
+      <h3>"Betala 5 BTC eller webshopen är nere på Black Friday"</h3>
+      <ol class="steps">
+        <li>En angripare har redan ett botnet på 80 000 hackade IoT-prylar runt om i världen. De har "infekterats" tidigare via Mirai-liknande malware som söker efter prylar med default-lösenord.</li>
+        <li>Angriparen skickar ett kommando till sitt command-server: "Skicka 1000 requests/sek till example-shop.se från varje bot."</li>
+        <li>Tre sekunder senare börjar 80 000 IoT-prylar samtidigt skicka HTTP-requests mot webshopen. 80 miljoner requests per sekund.</li>
+        <li>Webbservern hanterar 50 000 requests/sek normalt. Den når CPU-tak inom 2 sekunder och slutar svara.</li>
+        <li>Riktiga kunder ser "den här sidan svarar inte" i sin browser. Black Friday-trafiken försvinner till konkurrenten.</li>
+        <li>Angriparen skickar ett mejl till webshopen: "Betala 5 BTC innan kl 18:00 så slutar attacken."</li>
+        <li>Webshopen tappar 2 miljoner kr i försäljning första timmen. De överväger att betala.</li>
+      </ol>
+    </div>
+
+    <h2><span class="section-num">04</span>Olika typer av DDoS</h2>
+    <ul>
+      <li><strong>Volymetrisk</strong>: översvämma bandbredden. Skickar så mycket data att ledningen till sajten fylls. Mäts i Gbps eller Tbps.</li>
+      <li><strong>Protocol attack</strong>: utnyttja svagheter i TCP/IP. Klassisk: SYN flood, skickar massor av "hej vill koppla upp"-paket utan att slutföra. Servern reserverar minne för varje. Tar slut.</li>
+      <li><strong>Application layer (L7)</strong>: riktig HTTP-trafik som ser legitim ut. Skickar t.ex. dyrara förfrågningar (sök-querys, login-attempts) som tvingar servern att jobba hårt.</li>
+      <li><strong>Amplification</strong>: angriparen skickar små förfrågningar till felkonfigurerade tredje-parts-servrar (DNS, NTP), som svarar med stora paket till offrets IP. 1 MB in → 50 MB ut. Hävstångseffekt.</li>
+    </ul>
+
+    <h2><span class="section-num">05</span>Den största attacken hittills</h2>
+    <p>Oktober 2024, Cloudflare blockerade en attack på 5,6 Tbps. Det är fem och en halv terabit per sekund. För perspektiv: hela Sveriges utlandstrafik är ungefär 10 Tbps. En enskild attack utgjorde alltså mer än hälften av Sveriges totala internettrafik.</p>
+
+    <p>Attacken kom från ett botnet på cirka 13 000 hackade Mikrotik-routrar runt om i världen. Varje router skickade i snitt 430 Gbps. Sajten som var målet, ett Cloudflare-skyddat e-handelsföretag, märkte inget.</p>
+
+    <h2><span class="section-num">06</span>Varför du som privatperson bör bry dig</h2>
+    <p>Du är troligen inte målet för en DDoS. Men du kan vara <em>delen</em> av nästa attack.</p>
+
+    <p>Om din router har default-admin-lösenordet, är felkonfigurerad eller kör en gammal firmware, kan den vara hackad just nu, utan att du märker det. Den verkar fungera som vanligt, men i bakgrunden skickar den DDoS-trafik mot någon annans sajt. Du betalar för el och bandbredd som används till brott.</p>
+
+    <p>Samma sak gäller din WiFi-kamera, din smart-TV, dina IoT-prylar.</p>
+
+    <h2><span class="section-num">07</span>Försvar</h2>
+
+    <div class="defense">
+      <ul>
+        <li><strong>För sajter:</strong> använd en CDN/skydd som <strong>Cloudflare</strong> (gratis tier funkar för de flesta), AWS Shield, eller liknande. De har tillräcklig kapacitet att absorbera attacker och kan filtrera ut botnet-trafik på sin sida.</li>
+        <li><strong>För hemnätverket:</strong> byt routerns admin-lösenord från default till något långt. Bara den ändringen tar dig ur 90% av botnet-faror.</li>
+        <li><strong>Uppdatera router-firmware.</strong> Logga in på <code>192.168.1.1</code>, leta efter "Firmware Update" eller "System Update". Aktivera autouppdatering om det finns.</li>
+        <li><strong>Stäng av UPnP</strong> i routern. Det är en funktion som öppnar portar automatiskt och är en av de vanligaste sätten IoT-prylar exponeras mot internet.</li>
+        <li><strong>För IoT-prylar:</strong> sätt dem på ett separat WiFi-nätverk (gäst-WiFi) skilt från din vanliga dator. Då kan en hackad kamera inte också nå din PC.</li>
+        <li><strong>Kontrollera din routers status:</strong> sajten <code>shodan.io</code> indexerar internet-exponerade enheter. Sök på din publika IP, om din router/IoT-prylar dyker upp där så är de exponerade.</li>
+      </ul>
+    </div>
+
+    <h2><span class="section-num">08</span>Vad du lärt dig</h2>
+    <ul>
+      <li>DDoS = översvämma en sajt så den blir oanvändbar för riktiga besökare</li>
+      <li>"Distributed" = trafiken kommer från tusentals hackade prylar (botnet)</li>
+      <li>2026 är botnets mest IoT-prylar, routrar, kameror, smart-TV med default-lösenord</li>
+      <li>Försvar för sajter: CDN som Cloudflare</li>
+      <li>Försvar för dig: byt admin-lösenord på routern, uppdatera firmware, separera IoT-nätet</li>
+      <li>Din router kan vara del av nästa attack utan att du märker det</li>
+    </ul>
+
+  </div>
+</article>
+
+<section>
+  <div class="container-narrow">
+    <div class="locked-cta">
+      <h3>Din router är en <em>liten dator också</em>.</h3>
+      <p>Nästa lektion: Man-in-the-Middle, när någon på samma WiFi som du läser allt du skickar. Klassiskt scenario från café och flygplatser.</p>
+      <a class="btn" href="/akademi/lektion-23">
+        Nästa: Man-in-the-Middle
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>SakerkollLesson.init({});</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

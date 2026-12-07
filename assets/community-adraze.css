@@ -1,0 +1,301 @@
+/* Säkerkoll community: samma design som chatten i AdRaze-webbläsaren (adraze/browser/ui/chatt.css), 2026-12-03.
+   Laddas sist på /community och gäller bara den inloggade chatten (#app-view) och dess rutor. Ingen JS ändrad. */
+
+#app-view, .modal-overlay, .ctx-menu, .lightbox, .stx-ov {
+  --bg: #ffffff; --bg-alt: #f2f1ec; --bg-deep: #e4ebf3; --paper: #ffffff;
+  --ink: #1f1e1b; --ink-soft: #3d5670; --ink-mute: #6f6d66; --ink-faint: #a3b1c0;
+  --line: #e1dfd8; --line-strong: #bccad8;
+  --accent: #ff4b1f; --accent-deep: #d93a12; --accent-ink: #ffffff;
+  --safe: #2f9e67; --safe-deep: #2f9e67; --warn: #cf9128; --danger: #d64b45;
+  --field: #fbf8f4; --shadow: rgba(14, 42, 71, .28);
+  --them: #f4f2ed; --them-line: rgba(31, 30, 27, .06); --quote-them: rgba(31, 30, 27, .055);
+  --me-bg: color-mix(in oklab, #ff4b1f 90%, #000);
+  --r-bub: 18px;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: var(--sans);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+html[data-theme="dark"] #app-view, html[data-theme="dark"] .modal-overlay, html[data-theme="dark"] .ctx-menu, html[data-theme="dark"] .lightbox, html[data-theme="dark"] .stx-ov {
+  --bg: #151413; --bg-alt: #262523; --bg-deep: #1c1b19; --paper: #1f1e1c;
+  --ink: #eeede8; --ink-soft: #c8c5c1; --ink-mute: #918e8a; --ink-faint: #5d5b58;
+  --line: #2e2d2a; --line-strong: #3f3e3a;
+  --accent-deep: #ff6a43;
+  --field: #262523; --shadow: rgba(0, 0, 0, .6);
+  --them: #262422; --them-line: rgba(255, 255, 255, .05); --quote-them: rgba(255, 255, 255, .06);
+  --me-bg: color-mix(in oklab, #ff4b1f 86%, #000);
+}
+
+#app-view, .modal-overlay { font-family: var(--sans); font-size: 14px; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#app-view svg { stroke-linecap: round; stroke-linejoin: round; }
+#app-view ::selection, .modal ::selection { background: rgba(255, 75, 31, .25); color: inherit; }
+
+/* ===== Ramen: en panel som i AdRaze (lista + chatt sida vid sida) ===== */
+#app-view { padding: 18px 0 28px; }
+#app-view .container { max-width: 1240px; }
+#app-view .app-bar { height: 46px; margin: 0; padding: 0 8px 0 12px; gap: 8px; flex-wrap: nowrap; background: var(--paper); border: 1px solid var(--line); border-bottom: none; border-radius: 14px 14px 0 0; }
+#app-view .app-bar .who { gap: 10px; min-width: 0; }
+#app-view .app-bar .who > div { min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+#app-view .avatar { font-family: var(--sans); font-weight: 700; color: var(--bg); background: var(--ink); }
+#app-view #my-avatar { width: 28px; height: 28px; font-size: 11px; }
+#app-view #my-avatar:hover { box-shadow: 0 0 0 2px var(--accent); }
+#app-view .cam-badge { width: 15px; height: 15px; right: -3px; bottom: -3px; border: 2px solid var(--paper); background: var(--accent); }
+#app-view .cam-badge svg { width: 8px; height: 8px; }
+#app-view .who-name { font-family: var(--sans); font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app-view .who-sub { font-family: var(--mono); font-size: 10px; letter-spacing: .04em; color: var(--ink-mute); white-space: nowrap; }
+#app-view .app-bar > div:last-child { gap: 2px !important; flex-shrink: 0; }
+#app-view .app-bar .btn.secondary.small { border: none; background: transparent; color: var(--ink-soft); padding: 6px 10px; border-radius: 8px; font-weight: 550; font-size: 12.5px; }
+#app-view .app-bar .btn.secondary.small::before { display: none; }
+#app-view .app-bar .btn.secondary.small:hover { background: var(--bg-alt); color: var(--ink); }
+
+#app-view .rec-nudge { margin: 0; border-radius: 0; border: 1px solid var(--line); border-bottom: none; border-left: 3px solid var(--accent); font-size: 12.5px; padding: 10px 12px; }
+
+#app-view .container { display: flex; flex-direction: column; height: calc(100vh - 112px); height: calc(100dvh - 112px); min-height: 520px; }
+#app-view .app-bar, #app-view .rec-nudge { flex-shrink: 0; }
+#app-view .layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; align-items: stretch; flex: 1; min-height: 0; height: auto; border: 1px solid var(--line); border-radius: 0 0 14px 14px; overflow: hidden; background: var(--bg); }
+#app-view .sidebar { border: none; border-right: 1px solid var(--line); border-radius: 0; overflow-y: auto; background: var(--paper); height: 100%; }
+#app-view .chat { border: none; border-radius: 0; height: 100%; min-height: 0; background: var(--bg); }
+
+/* ===== Sidolistan ===== */
+#app-view .side-sec { padding: 14px; border-bottom: 1px solid var(--line); }
+#app-view .side-sec:last-child { border-bottom: none; }
+#app-view .side-title { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--ink-mute); margin-bottom: 10px; }
+#app-view .side-head { margin-bottom: 10px; }
+#app-view .add-row { gap: 8px; }
+#app-view .contact { gap: 10px; padding: 8px; border-radius: 10px; }
+#app-view .contact:hover { background: var(--bg-alt); }
+#app-view .contact.active { background: rgba(255, 75, 31, .1); }
+#app-view .contact .avatar { width: 34px; height: 34px; font-size: 12px; }
+#app-view .contact .cname, #app-view .req-item .cname { font-size: 14px; font-weight: 550; color: var(--ink); }
+#app-view .badge { min-width: 20px; height: 20px; border-radius: 999px; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 11px; font-weight: 700; }
+#app-view .req-item { padding: 6px 4px; font-size: 13px; }
+#app-view .empty-hint { font-family: var(--sans); font-style: normal; font-size: 12.5px; line-height: 1.5; color: var(--ink-mute); padding: 4px 2px; }
+#app-view .grp-avatar, #app-view .upd-avatar { background: var(--accent); color: #fff; }
+#app-view .mini-btn { background: transparent; color: var(--accent-deep); border: 1px solid rgba(255, 75, 31, .4); border-radius: 999px; font-family: var(--sans); font-size: 11.5px; font-weight: 650; padding: 3px 10px; }
+#app-view .mini-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ===== Fält ===== */
+#app-view input[type=text], #app-view input[type=password], .modal input[type=text], .modal input[type=password], #app-view textarea, .modal textarea, .acc-form input, #rp-details {
+  font-family: var(--sans); font-size: 14px; color: var(--ink); background: var(--field); border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; outline: none;
+}
+#app-view .add-row input { padding: 8px 10px; font-size: 13px; }
+#app-view input:focus, #app-view textarea:focus, .modal input:focus, .modal textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 75, 31, .15); }
+#app-view input::placeholder, #app-view textarea::placeholder, .modal input::placeholder, .modal textarea::placeholder { color: var(--ink-faint); }
+
+/* ===== Knappar (vätskefyllning som i AdRaze) ===== */
+#app-view .btn, .modal .btn {
+  position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 10px 16px;
+  font-family: var(--sans); font-weight: 650; font-size: 13.5px; letter-spacing: 0; cursor: pointer; transition: color .25s, border-color .3s; white-space: nowrap; text-decoration: none; transform: none;
+}
+#app-view .btn::before, .modal .btn::before { content: ''; position: absolute; inset: 0; background: var(--ink); transform: translateY(101%); transition: transform .3s cubic-bezier(.2, .7, .2, 1); z-index: -1; }
+#app-view .btn:hover:not(:disabled)::before, .modal .btn:hover:not(:disabled)::before { transform: translateY(0); }
+#app-view .btn:hover:not(:disabled), .modal .btn:hover:not(:disabled) { background: var(--accent); border-color: var(--ink); }
+html[data-theme="dark"] #app-view .btn:hover:not(:disabled), html[data-theme="dark"] .modal .btn:hover:not(:disabled) { color: var(--bg); }
+#app-view .btn:disabled, .modal .btn:disabled { opacity: .5; cursor: default; }
+#app-view .btn.secondary, .modal .btn.secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+#app-view .btn.secondary:hover:not(:disabled), .modal .btn.secondary:hover:not(:disabled) { background: transparent; color: var(--bg); border-color: var(--ink); }
+#app-view .btn.small, .modal .btn.small { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+html[data-theme="dark"] #app-view .btn:not(.secondary), html[data-theme="dark"] .modal .btn:not(.secondary) { background: var(--accent); color: #fff; }
+#app-view .link-btn, .modal .link-btn { font-family: var(--sans); color: var(--accent-deep); font-size: 12.5px; }
+#app-view .link-btn:hover, .modal .link-btn:hover { color: var(--ink); }
+#app-view .icon-btn { background: transparent; border: 1px solid var(--line-strong); border-radius: 8px; padding: 5px 10px; font-size: 12px; color: var(--ink-soft); }
+#app-view .icon-btn:hover { background: var(--bg-alt); color: var(--ink); }
+#app-view .msg-error, .modal .msg-error { color: var(--danger); font-size: 12.5px; }
+
+/* ===== Chattrutan ===== */
+#app-view .chat-empty p { font-family: var(--sans); font-style: normal; font-size: 14px; line-height: 1.5; color: var(--ink-mute); }
+#app-view .chat-head { height: 52px; flex-shrink: 0; padding: 0 12px 0 12px; gap: 10px; border-bottom: 1px solid var(--line); background: var(--paper); }
+#app-view .chat-head .back { width: 32px; height: 32px; display: none; place-items: center; border-radius: 8px; font-size: 22px; line-height: 1; color: var(--ink-soft); padding: 0; }
+#app-view .chat-head .back:hover { background: var(--bg-alt); }
+#app-view .chat-head #peer-avatar { width: 34px !important; height: 34px !important; font-size: 12px !important; }
+#app-view .chat-head #peer-name { font-family: var(--sans); font-weight: 700; font-size: 14px !important; }
+#app-view .chat-head #peer-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+#app-view .chat-head #chat-info { margin-left: auto; }
+#app-view .e2e-tag { display: none; }
+#app-view .fs-btn { margin-left: auto; width: 32px; height: 32px; padding: 0; border: none; border-radius: 8px; color: var(--ink-soft); }
+#app-view #chat-info:not([style*="none"]) ~ .fs-btn { margin-left: 0; }
+#app-view .fs-btn svg { width: 17px; height: 17px; }
+#app-view .fs-btn:hover { background: var(--bg-alt); color: var(--ink); }
+
+#app-view .chat-body { padding: 10px 16px 14px; gap: 0; overscroll-behavior: contain; }
+#app-view .chat.fullscreen { background: var(--bg); }
+#app-view .chat.fullscreen .chat-body { padding-left: max(18px, 4vw); padding-right: max(18px, 4vw); }
+
+#app-view .chat-foot-wrap { flex-shrink: 0; border-top: 1px solid var(--line); background: var(--paper); }
+#app-view .chat-foot { padding: 10px; gap: 6px; border-top: none; align-items: flex-end; }
+#app-view .chat-foot textarea { border-radius: 18px; padding: 9px 14px; line-height: 1.4; max-height: 140px; background: var(--field); }
+#app-view .attach-btn { width: 38px; height: 38px; background: transparent; border: 1px solid var(--line-strong); color: var(--ink-soft); }
+#app-view .attach-btn:hover { background: var(--bg-alt); color: var(--ink); }
+#app-view .attach-btn svg { width: 18px; height: 18px; }
+#app-view #chat-send { border-radius: 18px; height: 38px; padding: 0 14px; }
+#app-view .reply-bar { margin: 8px 12px 0; padding: 7px 10px; font-size: 12.5px; }
+#app-view .reply-bar .rb-who { font-size: 10px; }
+#app-view .attach-preview { padding: 10px 12px 0; }
+#app-view .attach-preview img { width: 56px; height: 56px; }
+
+/* ===== Bubblor ===== */
+#app-view .bubble { max-width: min(80%, 36em); padding: 7px 12px 7px; margin-top: 10px; border-radius: var(--r-bub); font-size: 14px; line-height: 1.42; overflow-wrap: anywhere; word-break: normal; }
+#app-view .bubble.them { background: var(--them); color: var(--ink); box-shadow: inset 0 0 0 1px var(--them-line); border-bottom-left-radius: 5px; }
+#app-view .bubble.me { background: var(--me-bg); color: #fff; border-bottom-right-radius: 5px; }
+html[data-theme="dark"] #app-view .bubble.me { background: var(--me-bg); color: #fff; }
+html[data-theme="dark"] #app-view .bubble.them { background: var(--them); }
+#app-view .bubble .time { display: block; text-align: right; margin-top: 2px; font: 500 10.5px/1 var(--mono); letter-spacing: .01em; font-variant-numeric: tabular-nums; opacity: .6; }
+#app-view .bubble.me .time { opacity: .78; }
+#app-view .bubble.has-av { margin-top: 14px; }
+#app-view .bubble .bub-av { font-family: var(--sans); font-weight: 700; font-size: 9.5px; border-color: var(--bg); background: var(--ink); color: var(--bg); box-shadow: none; }
+#app-view .bubble .bub-sender { font-size: 11.5px; font-weight: 650; color: var(--ink-mute); }
+#app-view .bubble.unreadable { background: transparent; color: var(--ink-mute); border: none; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 13px; }
+#app-view .bubble .quote { margin: 2px -4px 6px; padding: 6px 10px 6px 9px; border-left: 3px solid rgba(255, 255, 255, .75); background: rgba(255, 255, 255, .16); border-radius: 4px 12px 12px 4px; font-size: 12.5px; }
+#app-view .bubble.them .quote { border-left-color: var(--accent); background: var(--quote-them); }
+#app-view .bubble .quote .q-who { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+#app-view .bubble.them .quote .q-who { color: var(--accent-deep); opacity: 1; }
+#app-view .bubble.img { padding: 3px; max-width: min(78%, 340px); }
+#app-view .bubble.img .img-wrap { border-radius: calc(var(--r-bub) - 3px); }
+#app-view .bubble.img .time { padding: 0 9px 5px; }
+#app-view .chat.fullscreen .bubble { max-width: min(68%, 680px); }
+#app-view .chat.fullscreen .bubble.img { max-width: min(68%, 460px); }
+#app-view .bubble.skin { border-radius: 22px; }
+#app-view .bubble.sticker { background: transparent; box-shadow: none; }
+#app-view a.sk-link { text-decoration-thickness: 1.5px; }
+#app-view .bubble.them:not(.colored) a.sk-link { color: var(--accent-deep); }
+#app-view .lp-card { padding: 9px 11px; max-width: 320px; }
+#app-view .bubble.me .lp-card { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .25); }
+#app-view .seen { font-size: 10px; letter-spacing: .05em; margin: 4px 4px 0 0; }
+#app-view .typing-row { margin-top: 10px; }
+#app-view .typing { background: var(--them); box-shadow: inset 0 0 0 1px var(--them-line); border-radius: var(--r-bub); padding: 11px 13px; }
+#app-view .typing-row .typing-who { font-size: 10px; }
+
+/* Uppdateringar (anslagstavlan) */
+#app-view .ann-item { background: var(--them); border: none; box-shadow: inset 0 0 0 1px var(--them-line); border-left: 3px solid var(--accent); border-radius: 4px 14px 14px 4px; padding: 12px 14px; margin-top: 10px; }
+#app-view .ann-item .ann-title { font-family: var(--sans); font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+#app-view .ann-item .ann-body { font-size: 14px; }
+
+/* ===== Rutor, meny, lightbox ===== */
+.modal-overlay { background: rgba(14, 42, 71, .45); backdrop-filter: none; padding: 14px; }
+html[data-theme="dark"] .modal-overlay { background: rgba(0, 0, 0, .6); }
+.modal { background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 16px; padding: 22px 20px; box-shadow: 0 24px 60px -28px var(--shadow); }
+.modal h3 { font-family: var(--sans); font-size: 17px; font-weight: 750; letter-spacing: -.01em; }
+.modal .sub { font-size: 12.5px; color: var(--ink-mute); margin-bottom: 14px; line-height: 1.5; }
+.modal-actions { gap: 8px; margin-top: 18px; }
+.pick-list { gap: 4px; border-radius: 10px; padding: 6px; }
+.pick-row { padding: 7px 8px; border-radius: 8px; }
+.pick-row input { accent-color: var(--accent); }
+.member-row { padding: 8px 2px; }
+.member-row .mm-kick { border-color: rgba(214, 75, 69, .4); color: var(--danger); border-radius: 7px; font-size: 11.5px; font-weight: 650; padding: 4px 9px; }
+.member-row .mm-kick:hover { background: var(--danger); color: #fff; }
+.acc-card { border-radius: 12px; padding: 12px 14px; background: transparent; }
+.acc-h { font-size: 13.5px; font-weight: 650; }
+.acc-p { font-size: 12px; }
+.acc-ok, .acc-msg.ok { color: var(--safe); }
+.acc-msg { color: var(--danger); font-size: 12px; }
+.bs-title, .bs-label { font-size: 10px; }
+.bs-frame.on { border-color: var(--accent); }
+.rp-reasons label { border-radius: 9px; font-size: 13px; padding: 8px 10px; }
+.rp-reasons input { accent-color: var(--accent); }
+.rp-reasons label:has(input:checked) { border-color: var(--accent); }
+.rp-done .big { font-family: var(--sans); font-size: 17px; font-weight: 750; }
+.profile-others button { border-color: rgba(214, 75, 69, .4); color: var(--danger); font-size: 12.5px; font-weight: 650; border-radius: 9px; padding: 8px 10px; }
+.profile-others button:hover { background: var(--danger); color: #fff; }
+.lk-host { font-size: 15px; font-weight: 650; }
+.ctx-menu { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 18px 40px -16px var(--shadow); padding: 5px; }
+.ctx-menu button { font-family: var(--sans); border-radius: 7px; padding: 8px 10px; font-size: 13px; color: var(--ink); }
+.ctx-menu button.danger { color: var(--danger); }
+.ctx-menu button.danger:hover { background: rgba(214, 75, 69, .12); }
+.lightbox { background: rgba(8, 10, 14, .9); padding: 20px; }
+.stx-top { font-family: var(--sans); font-weight: 700; font-size: 16px; }
+.stx-bar button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.stx-bar button.primary:hover { background: var(--accent-deep); }
+
+/* ===== AdRazes nya chattutseende (2026-11-17): tapet med streckteckningar, pip på bubblorna, mjuk skugga,
+   brickor för "Öppnat", rund skrivruta med rund skicka-knapp, större bilder i listan. ===== */
+#app-view { --wall: #efeae2; --bar: #f4f2ee; --chip: rgba(255, 255, 255, .92); --chip-ink: #5c5a54; --them: #ffffff; --them-line: transparent;
+  --bub-shadow: 0 1px .5px rgba(31, 30, 27, .16); --wall-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22280%22 viewBox=%220 0 280 280%22 fill=%22none%22 stroke=%22%233b2f25%22 stroke-opacity=%22.075%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M30 22l12 4v9c0 7-5 12-12 15-7-3-12-8-12-15v-9z%22/%3E%3Cpath d=%22M25 34l4 4 7-8%22/%3E%3Cpath d=%22M96 30h30a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-16l-9 8v-8h-5a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z%22 transform=%22rotate%28-8 108 46%29%22/%3E%3Cpath d=%22M196 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3Ccircle cx=%22248%22 cy=%2262%22 r=%2213%22/%3E%3Cpath d=%22M239 71l18-18%22/%3E%3Cpath d=%22M58 96l-10 18h10l-4 16 16-22H60l6-12z%22 transform=%22rotate%2810 58 113%29%22/%3E%3Cpath d=%22M140 100v26l7-6 5 11 5-2-5-11h9z%22 transform=%22rotate%28-14 150 116%29%22/%3E%3Crect x=%22208%22 y=%22118%22 width=%2226%22 height=%2220%22 rx=%224%22 transform=%22rotate%286 221 128%29%22/%3E%3Cpath d=%22M213 118v-6a8 8 0 0 1 16 0v6%22 transform=%22rotate%286 221 128%29%22/%3E%3Cpath d=%22M30 176c0-8 12-10 14-2 2-8 14-6 14 2 0 10-14 18-14 18s-14-8-14-18z%22 transform=%22rotate%28-10 44 184%29%22/%3E%3Crect x=%22100%22 y=%22170%22 width=%2234%22 height=%2224%22 rx=%225%22 transform=%22rotate%288 117 182%29%22/%3E%3Cpath d=%22M108 178h18M108 186h11%22 transform=%22rotate%288 117 182%29%22/%3E%3Ccircle cx=%22182%22 cy=%22186%22 r=%224%22/%3E%3Ccircle cx=%22198%22 cy=%22186%22 r=%224%22/%3E%3Ccircle cx=%22214%22 cy=%22186%22 r=%224%22/%3E%3Cpath d=%22M250 200l6 6-6 6-6-6z%22/%3E%3Cpath d=%22M20 244h22M31 233v22%22/%3E%3Cpath d=%22M86 236a14 14 0 1 1 6 12l-8 3z%22/%3E%3Cpath d=%22M150 232l16 8-16 8 4-8z%22 transform=%22rotate%28-20 158 240%29%22/%3E%3Cpath d=%22M216 240c6-8 16-8 22 0s16 8 22 0%22 /%3E%3C/svg%3E"); }
+html[data-theme="dark"] #app-view { --wall: #0f0e0d; --bar: #1c1b19; --chip: rgba(38, 37, 35, .94); --chip-ink: #a5a29c; --them: #25231f; --them-line: transparent;
+  --bub-shadow: 0 1px .5px rgba(0, 0, 0, .5); --wall-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22280%22 viewBox=%220 0 280 280%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%22.055%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M30 22l12 4v9c0 7-5 12-12 15-7-3-12-8-12-15v-9z%22/%3E%3Cpath d=%22M25 34l4 4 7-8%22/%3E%3Cpath d=%22M96 30h30a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-16l-9 8v-8h-5a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z%22 transform=%22rotate%28-8 108 46%29%22/%3E%3Cpath d=%22M196 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3Ccircle cx=%22248%22 cy=%2262%22 r=%2213%22/%3E%3Cpath d=%22M239 71l18-18%22/%3E%3Cpath d=%22M58 96l-10 18h10l-4 16 16-22H60l6-12z%22 transform=%22rotate%2810 58 113%29%22/%3E%3Cpath d=%22M140 100v26l7-6 5 11 5-2-5-11h9z%22 transform=%22rotate%28-14 150 116%29%22/%3E%3Crect x=%22208%22 y=%22118%22 width=%2226%22 height=%2220%22 rx=%224%22 transform=%22rotate%286 221 128%29%22/%3E%3Cpath d=%22M213 118v-6a8 8 0 0 1 16 0v6%22 transform=%22rotate%286 221 128%29%22/%3E%3Cpath d=%22M30 176c0-8 12-10 14-2 2-8 14-6 14 2 0 10-14 18-14 18s-14-8-14-18z%22 transform=%22rotate%28-10 44 184%29%22/%3E%3Crect x=%22100%22 y=%22170%22 width=%2234%22 height=%2224%22 rx=%225%22 transform=%22rotate%288 117 182%29%22/%3E%3Cpath d=%22M108 178h18M108 186h11%22 transform=%22rotate%288 117 182%29%22/%3E%3Ccircle cx=%22182%22 cy=%22186%22 r=%224%22/%3E%3Ccircle cx=%22198%22 cy=%22186%22 r=%224%22/%3E%3Ccircle cx=%22214%22 cy=%22186%22 r=%224%22/%3E%3Cpath d=%22M250 200l6 6-6 6-6-6z%22/%3E%3Cpath d=%22M20 244h22M31 233v22%22/%3E%3Cpath d=%22M86 236a14 14 0 1 1 6 12l-8 3z%22/%3E%3Cpath d=%22M150 232l16 8-16 8 4-8z%22 transform=%22rotate%28-20 158 240%29%22/%3E%3Cpath d=%22M216 240c6-8 16-8 22 0s16 8 22 0%22 /%3E%3C/svg%3E"); }
+
+#app-view .chat { background: var(--wall); }
+#app-view #chat-active { background: var(--wall) var(--wall-img) 0 0 / 280px 280px; }
+#app-view .chat-body { padding-top: 8px; }
+#app-view .chat-empty { background: var(--wall) var(--wall-img) 0 0 / 280px 280px; }
+#app-view .chat-empty p { background: var(--chip); color: var(--chip-ink); padding: 10px 16px; border-radius: 12px; box-shadow: var(--bub-shadow); }
+
+/* Bubblor: mjuk skugga och pip på den första i varje följd (den som har profilbilden) */
+#app-view .bubble { box-shadow: var(--bub-shadow); padding: 6px 10px 7px 11px; }
+#app-view .bubble.them { box-shadow: var(--bub-shadow); }
+#app-view .bubble.sticker, #app-view .bubble.unreadable { box-shadow: none; }
+#app-view .bubble.has-av:not(.sticker):not(.skin):not(.unreadable)::after { content: ''; position: absolute; top: 0; width: 9px; height: 13px; background: inherit; pointer-events: none; }
+#app-view .bubble.them.has-av:not(.sticker):not(.skin):not(.unreadable) { border-top-left-radius: 0; border-bottom-left-radius: var(--r-bub); }
+#app-view .bubble.them.has-av::after { left: -8px; clip-path: polygon(100% 0, 0 0, 100% 100%); }
+#app-view .bubble.me.has-av:not(.sticker):not(.skin):not(.unreadable) { border-top-right-radius: 0; border-bottom-right-radius: var(--r-bub); }
+#app-view .bubble.me.has-av::after { right: -8px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+#app-view .bubble.them:not(.has-av) { border-bottom-left-radius: var(--r-bub); }
+#app-view .bubble.me:not(.has-av) { border-bottom-right-radius: var(--r-bub); }
+#app-view .bubble.img.them.has-av::after { background: var(--them); }
+#app-view .bubble.img.me.has-av::after { background: var(--me-bg); }
+#app-view .bubble.them, #app-view .typing-row { margin-left: 40px; }
+#app-view .bubble.me { margin-right: 40px; }
+#app-view .bubble.skin.sk-them { margin-left: 74px; }
+#app-view .bubble.skin.sk-me { margin-right: 74px; }
+#app-view .bubble .bub-av { top: 0; width: 30px; height: 30px; border: none; box-shadow: var(--bub-shadow); }
+#app-view .bubble.them .bub-av { left: -40px; right: auto; }
+#app-view .bubble.me .bub-av { right: -40px; left: auto; }
+#app-view .bubble.skin.sk-them .bub-av { left: -74px; right: auto; }
+#app-view .bubble.skin.sk-me .bub-av { right: -74px; left: auto; }
+#app-view .bubble .time { font: 500 10.5px/1 var(--sans); letter-spacing: 0; }
+#app-view .typing { box-shadow: var(--bub-shadow); border-top-left-radius: 0; }
+#app-view .seen { font: 500 10.5px/1 var(--sans); letter-spacing: 0; color: var(--chip-ink); background: var(--chip); padding: 4px 8px; border-radius: 999px; margin: 5px 40px 0 0; box-shadow: var(--bub-shadow); }
+#app-view .ann-item { background: var(--them); box-shadow: var(--bub-shadow); }
+
+/* Rubriken över chatten */
+#app-view .chat-head { height: 58px; padding: 0 10px 0 8px; background: var(--bar); }
+#app-view .chat-head #peer-avatar { width: 40px !important; height: 40px !important; font-size: 13px !important; }
+#app-view .chat-head #peer-name { font-size: 15px !important; font-weight: 650; }
+
+/* Skrivfältet: en rund ruta och en rund skicka-knapp */
+#app-view .chat-foot-wrap { background: var(--bar); }
+#app-view .chat-foot { padding: 8px 10px; gap: 4px; }
+#app-view .attach-btn { width: 42px; height: 42px; border: none; background: transparent; color: var(--ink-mute); }
+#app-view .attach-btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+#app-view .attach-btn svg { width: 21px; height: 21px; }
+#app-view .chat-foot textarea { margin: 0 4px; border: 1px solid transparent; border-radius: 22px; background: var(--paper); padding: 10px 16px; min-height: 42px; font-size: 14.5px; box-shadow: var(--bub-shadow); }
+#app-view .chat-foot textarea:focus { border-color: transparent; box-shadow: var(--bub-shadow), 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+#app-view #chat-send { width: 42px; height: 42px; flex-shrink: 0; padding: 0; border-radius: 50%; font-size: 0; gap: 0; }
+#app-view #chat-send::after { content: ''; width: 20px; height: 20px; margin-left: 2px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.4 20.4 21.6 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.4 20.4 21.6 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z'/%3E%3C/svg%3E") center / contain no-repeat; }
+#app-view #chat-send:hover:not(:disabled) { color: var(--bg); }
+#app-view .reply-bar { background: var(--paper); border-radius: 0 10px 10px 0; box-shadow: var(--bub-shadow); }
+
+/* Listan med kontakter och grupper */
+#app-view .side-sec { padding: 12px 10px; }
+#app-view .side-title { padding: 0 6px; }
+#app-view .side-head { padding-right: 4px; }
+#app-view .add-row { padding: 0 4px; }
+#app-view .add-row input { border-radius: 999px; padding: 9px 14px; background: var(--bar); border-color: transparent; }
+#app-view .add-row .btn { border-radius: 999px; }
+#app-view .contact { gap: 12px; padding: 9px 8px; border-radius: 12px; }
+#app-view .contact .avatar { width: 46px; height: 46px; font-size: 15px; }
+#app-view .contact .cname { font-size: 14.5px; font-weight: 600; }
+#app-view .contact + .contact::before { content: ''; position: absolute; top: 0; left: 66px; right: 8px; height: 1px; background: var(--line); }
+#app-view .contact:hover + .contact::before, #app-view .contact.active + .contact::before, #app-view .contact:hover::before, #app-view .contact.active::before { background: transparent; }
+#app-view .contact:hover { background: var(--bar); }
+#app-view .contact.active { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+
+/* ===== Mobil: en sak i taget, som den smala AdRaze-panelen ===== */
+@media (max-width: 860px) {
+  #app-view { padding: 10px 0 16px; }
+  #app-view .container { padding-left: 10px; padding-right: 10px; }
+  #app-view .who-sub { display: none; }
+  #app-view .container { height: calc(100vh - 84px); height: calc(100dvh - 84px); min-height: 440px; }
+  #app-view .layout { grid-template-columns: 1fr; }
+  #app-view .sidebar { border-right: none; }
+  #app-view .chat { height: 100%; }
+  #app-view .chat-head { padding-left: 6px; }
+  #app-view .chat-head .back { display: grid; }
+}
+@media (max-width: 560px) {
+  #app-view .app-bar .btn.secondary.small svg { margin-right: 0 !important; }
+  #app-view .app-bar .btn.secondary.small { font-size: 0; padding: 7px 8px; }
+  #app-view .app-bar .btn.secondary.small svg { width: 16px !important; height: 16px !important; }
+  #app-view #btn-logout { font-size: 12px; }
+}

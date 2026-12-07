@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 29 | JWT, JSON Web Tokens | Säkerkoll Akademi</title>
+<meta name="description" content="JWT är inte krypterad, den är signerad. Tre delar separerade av punkter. Lär dig hur de fungerar, varför de inte är hemliga, och klassiska fallgroparna alg:none och weak secret.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d4;
+  --bg-deep: #e5ddc9;
+  --ink: #0e2a47;
+  --ink-soft: #3d5570;
+  --ink-mute: #6b7a8f;
+  --ink-faint: #a8b0bc;
+  --line: rgba(14, 42, 71, 0.12);
+  --line-strong: rgba(14, 42, 71, 0.25);
+  --paper: #faf6ed;
+  --accent: #c76a4a;
+  --accent-deep: #a85336;
+  --safe: #4e7a5e;
+  --safe-deep: #36583f;
+  --warn: #b8935a;
+  --danger: #a85336;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  z-index: 100;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.055 0 0 0 0 0.165 0 0 0 0 0.28 0 0 0 0.15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+.guides {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.guides::before, .guides::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.guides::before { left: 40px; }
+.guides::after { right: 40px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-variation-settings: 'opsz' 144; }
+h2 { font-variation-settings: 'opsz' 72; }
+em { font-style: italic; color: var(--accent); }
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--ink-soft);
+}
+.mono { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+.container-narrow { max-width: 760px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+
+/* --- Nav --- */
+nav.top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(244, 239, 230, 0.78);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 18px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  position: relative;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.active { color: var(--ink); font-weight: 500; }
+.nav-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  margin: -10px;
+}
+.nav-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  margin: 5px 0;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --- Nav login button --- */
+.nav-login {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; background: var(--ink); color: var(--paper);
+  border-radius: 2px;
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 500;
+  text-decoration: none; letter-spacing: 0.02em;
+  transition: background 0.2s, color 0.2s;
+  margin-left: 22px; white-space: nowrap;
+}
+.nav-login:hover { background: var(--accent-deep); }
+.nav-login.logged {
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--ink); padding: 7.5px 16px;
+}
+.nav-login.logged:hover { background: var(--ink); color: var(--paper); }
+.nav-login.logged:hover .nl-dot { background: var(--paper); box-shadow: none; }
+.nav-login .nl-dot {
+  width: 7px; height: 7px; background: var(--safe); border-radius: 50%;
+  display: inline-block; box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.18);
+}
+.nav-login .nl-pill {
+  font-family: var(--mono); font-size: 0.78rem;
+  letter-spacing: 0.1em; font-weight: 500;
+}
+@media (max-width: 820px) {
+  .nav-login { margin-left: 0; margin-top: 12px; align-self: stretch; justify-content: center; }
+}
+
+/* --- Account strip --- */
+.account-strip {
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.account-strip .inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 40px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.account-strip .left { display: inline-flex; align-items: center; gap: 12px; }
+.account-strip .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink-faint); display: inline-block;
+}
+.account-strip.logged .dot { background: var(--safe); box-shadow: 0 0 0 3px rgba(78, 122, 94, 0.15); }
+.account-strip a {
+  color: var(--ink); text-decoration: none;
+  border-bottom: 1px solid var(--ink-faint); padding-bottom: 1px;
+}
+.account-strip a:hover { border-color: var(--ink); }
+.account-strip .pill { color: var(--ink); font-weight: 500; letter-spacing: 0.1em; }
+.account-strip .progress { font-size: 0.7rem; color: var(--ink-mute); }
+@media (max-width: 720px) {
+  .account-strip .inner { padding: 0 24px; gap: 10px; }
+  .account-strip .progress { display: none; }
+}
+
+/* --- Done state on next-block --- */
+.next-block.done {
+  background: rgba(78, 122, 94, 0.08);
+  border-top-color: var(--safe);
+}
+.next-block .done-stamp {
+  display: none;
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--safe-deep);
+  border: 1px dashed var(--safe);
+  padding: 4px 9px; margin-bottom: 8px;
+  background: rgba(78, 122, 94, 0.05);
+  align-self: flex-start;
+}
+.next-block.done .done-stamp { display: inline-block; }
+
+/* --- Breadcrumb --- */
+.crumb {
+  padding: 28px 0 0;
+}
+.crumb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.crumb-row a { color: var(--ink-soft); text-decoration: none; }
+.crumb-row a:hover { color: var(--ink); }
+.crumb-row .sep { color: var(--ink-faint); }
+.crumb-row .here { color: var(--ink); }
+
+/* --- Lesson hero --- */
+.lesson-hero {
+  padding: 50px 0 60px;
+}
+.lesson-hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+}
+.lesson-hero .sub {
+  margin-top: 28px;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  max-width: 54ch;
+}
+
+/* --- Track toggle --- */
+.track-section {
+  padding: 24px 0 40px;
+}
+.track-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 26px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.track-card-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.track-card-label .small {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.track-card-label .big {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.track-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.track-toggle button {
+  background: transparent;
+  border: none;
+  padding: 11px 26px;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+  letter-spacing: 0.02em;
+}
+.track-toggle button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.track-toggle button:not(.on):hover { background: var(--bg-alt); }
+
+/* --- Track content --- */
+.track-pane { display: none; }
+.track-pane.on { display: block; }
+
+article.lesson-body {
+  padding: 20px 0 60px;
+}
+article.lesson-body h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin-top: 56px;
+  margin-bottom: 20px;
+}
+article.lesson-body h2:first-child { margin-top: 0; }
+article.lesson-body h3 {
+  font-size: 1.25rem;
+  font-style: italic;
+  margin-top: 36px;
+  margin-bottom: 14px;
+}
+article.lesson-body p {
+  font-size: 1.06rem;
+  color: var(--ink);
+  margin-bottom: 18px;
+  max-width: 64ch;
+}
+article.lesson-body p.lead {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin-bottom: 30px;
+  line-height: 1.45;
+  max-width: 56ch;
+}
+article.lesson-body strong { font-weight: 600; color: var(--ink); }
+article.lesson-body code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--bg-alt);
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+}
+
+.section-num {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.callout {
+  background: var(--paper);
+  border-left: 3px solid var(--accent);
+  padding: 22px 26px;
+  margin: 28px 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink);
+  line-height: 1.45;
+  max-width: 64ch;
+}
+
+.warn {
+  background: rgba(184, 147, 90, 0.1);
+  border-left: 3px solid var(--warn);
+  padding: 18px 22px;
+  margin: 24px 0;
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+  max-width: 64ch;
+}
+.warn strong { color: var(--ink); }
+
+/* --- Live hash demo --- */
+.demo {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  padding: 32px 32px 28px;
+  margin: 36px 0;
+  position: relative;
+}
+.demo::before {
+  content: 'prova själv';
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 0 10px;
+}
+.demo-label {
+  display: block;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+.demo-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 1.15rem;
+  padding: 10px 0;
+  outline: none;
+  color: var(--ink);
+}
+.demo-input::placeholder {
+  color: var(--ink-faint);
+  font-style: italic;
+  font-family: var(--serif);
+}
+.demo-arrow {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin: 22px 0 12px;
+}
+.demo-arrow::before { content: '↓ '; }
+.demo-arrow::after { content: ' ↓'; }
+.demo-output {
+  background: var(--bg);
+  border: 1px dashed var(--line-strong);
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--ink);
+  word-break: break-all;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  min-height: 76px;
+}
+.demo-output.muted { color: var(--ink-faint); font-style: italic; }
+.demo-meta {
+  margin-top: 14px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.demo-meta strong { color: var(--ink); font-weight: 500; }
+
+.demo .salt-row {
+  margin-top: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo .salt-row label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.demo .salt-row .salt-value {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--bg-alt);
+  padding: 4px 10px;
+  border-radius: 2px;
+}
+.demo .salt-row button {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  padding: 6px 12px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  border-radius: 2px;
+}
+.demo .salt-row button:hover { border-color: var(--ink); color: var(--ink); }
+
+/* --- Quiz --- */
+.quiz-section {
+  padding: 40px 0 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+}
+.quiz-section h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  margin-bottom: 28px;
+}
+.q {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 26px 28px;
+  margin-bottom: 18px;
+}
+.q-text {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+.q-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.q-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-align: left;
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  color: var(--ink);
+  border-radius: 2px;
+  line-height: 1.4;
+}
+.q-opt:hover { border-color: var(--ink-soft); }
+.q-opt .letter {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-mute);
+  min-width: 18px;
+  margin-top: 3px;
+}
+.q-opt.right {
+  border-color: var(--safe);
+  background: rgba(78, 122, 94, 0.08);
+}
+.q-opt.right .letter { color: var(--safe-deep); }
+.q-opt.wrong {
+  border-color: var(--danger);
+  background: rgba(168, 83, 54, 0.08);
+}
+.q-opt.wrong .letter { color: var(--danger); }
+.q-opt.disabled { cursor: default; opacity: 0.6; }
+.q-explain {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--bg-alt);
+  border-left: 2px solid var(--accent);
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  display: none;
+}
+.q-explain.show { display: block; }
+
+/* --- Next --- */
+.next-block {
+  margin-top: 60px;
+  padding: 38px 36px;
+  background: var(--bg-deep);
+  border-top: 2px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.next-block .small {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.next-block h3 {
+  font-size: 1.6rem;
+  font-style: italic;
+  margin-top: 4px;
+}
+.btn {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 13px 26px;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn:hover { background: var(--accent-deep); }
+.btn:active { transform: scale(0.98); }
+.btn.disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.btn.ghost:hover { background: var(--ink); color: var(--paper); }
+.btn .arrow { display: inline-block; transition: transform 0.2s; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+footer {
+  padding: 50px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+}
+.foot-row a { color: var(--ink-soft); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+
+@media (max-width: 820px) {
+  .container, .container-narrow { padding: 0 24px; }
+  .nav-inner { padding: 16px 24px; }
+  .guides { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: fixed;
+    top: 60px; left: 0; right: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s;
+  }
+  .nav-links.open { max-height: 500px; padding: 12px 0; }
+  .nav-links a { padding: 14px 24px; border-bottom: 1px solid var(--line); width: 100%; }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links a.active { color: var(--accent); }
+  .track-card { flex-direction: column; align-items: flex-start; }
+  .track-toggle button { padding: 10px 18px; font-size: 0.84rem; }
+  .next-block { flex-direction: column; align-items: flex-start; }
+  .demo { padding: 24px 22px 22px; }
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå VI · Fundament</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 29</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 29 · fundament</span>
+    <h1 style="margin-top:18px;">JWT är inte <em>hemlig.</em></h1>
+    <p class="sub">JSON Web Tokens är moderna sajters favorit-mekanism för inloggning. De ser kryptografiska ut. De är det inte, innehållet är läsbart för alla. Här är vad som är signerat, vad som inte är det, och de fallgropar som krossat även stora aktörer.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================== -->
+<!-- ============== EASY TRACK ================ -->
+<!-- =========================================== -->
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">En JWT är en lapp med tre delar separerade av punkter. Första delen säger hur den är signerad. Andra delen är data, vem du är, vad du får göra. Tredje delen är signaturen. Allt utom signaturen kan läsas av vem som helst.</p>
+
+    <h2><span class="section-num">01</span>Anatomi: tre delar, två punkter</h2>
+    <p>En typisk JWT ser ut så här:</p>
+
+    <div class="callout" style="font-family: var(--mono); font-size: 0.82rem; font-style: normal; line-height: 1.6; word-break: break-all;">
+      <span style="color:#a85336;">eyJhbGciOiJIUzI1NiJ9</span><strong>.</strong><span style="color:#36583f;">eyJzdWIiOiJhZGEifQ</span><strong>.</strong><span style="color:#0e2a47;">xK9k7Pq...3jLm</span>
+    </div>
+
+    <p>Tre delar, alla base64-kodade:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong style="color:#a85336;">Header</strong>: vilken algoritm token är signerad med (t.ex. HS256)</li>
+      <li><strong style="color:#36583f;">Payload</strong>: själva data: vem användaren är, när tokenen går ut</li>
+      <li><strong style="color:#0e2a47;">Signatur</strong>: bevis att tokenen inte är manipulerad</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>JWT är inte krypterad, den är signerad</h2>
+    <p>Det här är det viktigaste att förstå: <strong>vem som helst kan läsa innehållet i en JWT</strong>. Det är inte gömt. Det är bara base64-kodat, precis som vi såg i lektion 27 om Basic Auth.</p>
+    <div class="warn">
+      <strong>Konsekvens:</strong> Lägg aldrig hemligheter i JWT-payloaden. Inga lösenord, ingen personnummer, inga API-nycklar. Allt är synligt för den som har tokenen.
+    </div>
+    <p>Vad signaturen gör är annat: den bevisar att tokenen kommer från en server som har en specifik hemlig nyckel, så ingen kan ändra "min användare" till "någon annans användare" utan att signaturen blir ogiltig.</p>
+
+    <h2><span class="section-num">03</span>Hur den används i en request</h2>
+    <p>Tokenen följer med i Authorization-headern, med prefixet <code>Bearer</code>:</p>
+    <div class="callout" style="font-family: var(--mono); font-size: 0.88rem; font-style: normal;">
+      Authorization: Bearer eyJhbGc...3jLm
+    </div>
+    <p>Servern tar emot, verifierar signaturen, och om allt stämmer behandlar requesten som inloggad. Inget databas-uppslag behövs, servern litar på sin egen signatur.</p>
+
+    <h2><span class="section-num">04</span>Prova själv, dekoda en JWT</h2>
+    <p>Skriv vad du vill i payloaden. Du får tillbaka en riktig JWT. Klicka dekoda för att se hur lätt innehållet plockas isär.</p>
+
+    <div class="demo">
+      <label class="demo-label" for="easy-payload">Payload (vad som finns i tokenen)</label>
+      <input type="text" class="demo-input" id="easy-payload" placeholder='t.ex. {"sub":"ada","roll":"admin"}' autocomplete="off" spellcheck="false" value='{"sub":"ada","roll":"admin"}'>
+
+      <div class="demo-arrow">resulterande JWT</div>
+      <div class="demo-output muted" id="easy-output" style="font-size: 0.82rem;">väntar...</div>
+
+      <div class="salt-row">
+        <button id="easy-decode" type="button">dekoda tillbaka →</button>
+      </div>
+
+      <div class="demo-arrow">dekodad header + payload (signaturen är binär)</div>
+      <div class="demo-output muted" id="easy-decoded" style="font-size: 0.84rem;">tryck dekoda</div>
+
+      <div class="demo-meta">
+        <span>Hemlighet: <strong>nej, allt är synligt</strong></span>
+        <span>Signatur bevisar: <strong>tokenen är inte manipulerad</strong></span>
+      </div>
+    </div>
+
+    <h2><span class="section-num">05</span>Vad det betyder för dig</h2>
+    <p>JWT är ett bra verktyg när det används rätt, och en katastrof när det används fel. Som användare kan du inte styra det, men förstår du strukturen kan du också förstå när du läser i nyheter att en sajt blev hackad genom "JWT-fallgropen", som vi tar i djupare-spåret.</p>
+    <p>Nästa lektion (<strong>30</strong>) avslutar fundamentet med <em>TLS</em>, det krypterade lagret under HTTP som hindrar allt vi pratat om från att läsas av folk i mitten.</p>
+
+  </div>
+</article>
+
+<!-- =========================================== -->
+<!-- ============== DEEP TRACK ================ -->
+<!-- =========================================== -->
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">JWT specificeras i RFC 7519. Formatet är <code>BASE64URL(header) . BASE64URL(payload) . BASE64URL(signature)</code>. Signaturen genereras av en av cirka tio definierade algoritmer. Det är där säkerheten bor, och historiskt också där den brustit.</p>
+
+    <h2><span class="section-num">01</span>Standard-claims i payload</h2>
+    <p>RFC 7519 definierar registrerade claims med tre bokstäver, alla valfria men starkt rekommenderade:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><code>iss</code>, issuer, vem signerade tokenen</li>
+      <li><code>sub</code>, subject, oftast användar-ID</li>
+      <li><code>aud</code>, audience, vilken tjänst tokenen är till för</li>
+      <li><code>exp</code>, expiration time (Unix-timestamp). Måste verifieras.</li>
+      <li><code>iat</code>, issued at, när tokenen utfärdades</li>
+      <li><code>nbf</code>, not before, tokenen är inte giltig före denna tid</li>
+      <li><code>jti</code>, JWT-ID, unikt per token. Används för revokerings-listor.</li>
+    </ul>
+
+    <h2><span class="section-num">02</span>Signaturalgoritmer, de vanliga</h2>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li><strong>HS256</strong>: HMAC + SHA-256. Symmetrisk: samma hemliga nyckel signerar och verifierar. Bra för mono-tjänster, dåligt om flera parter måste verifiera.</li>
+      <li><strong>RS256</strong>: RSA + SHA-256. Asymmetrisk: privat nyckel signerar, publik nyckel verifierar. Standard för OIDC.</li>
+      <li><strong>ES256</strong>: ECDSA på P-256-kurvan. Som RS256 men kortare nycklar och signaturer.</li>
+      <li><strong>EdDSA</strong>: Ed25519. Modern, snabb, säker. Använd om plattformen stödjer det.</li>
+      <li><strong>none</strong>: ingen signatur. Ska <em>aldrig</em> accepteras i produktion. Mer om denna nedan.</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>Fallgrop 1: alg:none-attacken</h2>
+    <p>I tidiga JWT-bibliotek (pre-2015) kunde en angripare:</p>
+    <ol style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li>Ta en giltig token</li>
+      <li>Ändra header till <code>{"alg":"none","typ":"JWT"}</code></li>
+      <li>Ändra payload till vad de vill (typ <code>"sub":"admin"</code>)</li>
+      <li>Skicka tokenen utan signatur</li>
+      <li>Servern verifierade enligt det <em>klienten</em> sa i header, alg "none" → inget att verifiera → access beviljas</li>
+    </ol>
+    <div class="warn">
+      <strong>Lärdom:</strong> Servern måste alltid veta vilken algoritm den förväntar sig. Lita aldrig på <code>alg</code>-fältet från klienten. Moderna bibliotek kräver explicit allow-list av algoritmer.
+    </div>
+
+    <h2><span class="section-num">04</span>Fallgrop 2: weak HMAC secret</h2>
+    <p>HS256-säkerheten bygger helt på att hemligheten är okänd. Om utvecklaren använt <code>secret</code>, <code>changeme</code>, eller appens namn, kan en angripare brute-forca den offline på sekunder med <code>hashcat -m 16500</code>. Då kan de signera vilken token de vill.</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li>HMAC-secret för HS256 ska vara minst 256 bitar (32 bytes) slumpat</li>
+      <li>Använd RS256/EdDSA om publik nyckel ska finnas på andra system</li>
+      <li>Audit-revisorer brute-forcar JWT som standard-check, så ska du</li>
+    </ul>
+
+    <h2><span class="section-num">05</span>Fallgrop 3: revokering</h2>
+    <p>JWT är stateless. Det är poängen, och problemet. Om en token läcker innan exp, kan du inte enkelt revokera den. Lösningar:</p>
+    <ul style="margin-bottom:18px; padding-left: 22px; color: var(--ink-soft); max-width:64ch;">
+      <li>Kort <code>exp</code> + refresh tokens (kort access token, lång refresh på server-state)</li>
+      <li>Revokerings-databas indexerad på <code>jti</code> (negerar fördelen med stateless)</li>
+      <li>Roterande signaturnycklar med <em>key ID</em> (<code>kid</code>) i headern</li>
+    </ul>
+
+    <h2><span class="section-num">06</span>Prova själv, signera och verifiera</h2>
+    <p>Skriv en payload och en hemlighet. Du får en JWT signerad med HS256, direkt i din browser, ingen server inblandad. Ändra sedan hemligheten och se signaturen ändras totalt.</p>
+
+    <div class="demo">
+      <label class="demo-label" for="deep-payload">Payload (JSON)</label>
+      <input type="text" class="demo-input" id="deep-payload" placeholder='{"sub":"ada","exp":1761000000}' autocomplete="off" spellcheck="false" value='{"sub":"ada","roll":"admin","exp":1761000000}'>
+
+      <label class="demo-label" for="deep-secret" style="margin-top:14px;">HMAC-hemlighet (HS256)</label>
+      <input type="text" class="demo-input" id="deep-secret" placeholder="t.ex. en lång slumpad sträng" autocomplete="off" spellcheck="false" value="changeme">
+
+      <div class="demo-arrow">resulterande JWT</div>
+      <div class="demo-output muted" id="deep-output" style="font-size: 0.8rem;">väntar...</div>
+
+      <div class="salt-row">
+        <button id="deep-none-attack" type="button">simulera alg:none-attack</button>
+      </div>
+
+      <div class="demo-arrow">vad alg:none-attacken skulle ge en angripare</div>
+      <div class="demo-output muted" id="deep-attack" style="font-size: 0.8rem;">tryck för att se</div>
+
+      <div class="demo-meta">
+        <span>Algoritm: <strong>HS256</strong></span>
+        <span>Verktyg en angripare skulle använda: <strong>hashcat -m 16500</strong></span>
+      </div>
+    </div>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp" id="done-stamp">lektion 29 · klarad ✓</span>
+        <span class="small">Nästa upp</span>
+        <h3>Lektion 30 &mdash; TLS-handshake</h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">Vad händer på 200 ms när du ser hänglåset i adressfältet. Certifikat, nyckelutbyte, och varför HTTPS skyddar allt vi pratat om i fundamentet.</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Nästa lektion
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script>
+const Auth = window.SakerkollAuth;
+
+// ---- Nav login button ----
+(function () {
+  const el = document.getElementById('nav-login');
+  if (!el) return;
+  const data = Auth && Auth.get();
+  if (data) {
+    el.classList.add('logged');
+    el.innerHTML = '<span class="nl-dot"></span> Kontonummer <span class="nl-pill">•••• ' + data.account.slice(-4) + '</span>';
+  } else {
+    el.textContent = 'Logga in';
+  }
+})();
+
+// ---- Account strip ----
+(function () {
+  const TOTAL = 9;
+  const strip = document.getElementById('account-strip');
+  const label = document.getElementById('acc-label');
+  const progress = document.getElementById('acc-progress');
+  const action = document.getElementById('acc-action');
+  const data = Auth && Auth.get();
+  if (data) {
+    const last4 = data.account.slice(-4);
+    const done = Object.keys(data.lessons || {}).length;
+    strip.classList.add('logged');
+    label.innerHTML = 'Inloggad · kontonummer <span class="pill">•••• ' + last4 + '</span>';
+    progress.textContent = '· ' + done + ' av ' + TOTAL + ' lektioner klara';
+    action.textContent = 'se konto →';
+  } else {
+    action.textContent = 'skapa kontonummer →';
+  }
+})();
+
+// ---- Pre-mark next-block if lesson already done ----
+if (Auth && Auth.isLessonComplete('29')) {
+  document.getElementById('next-block').classList.add('done');
+}
+
+// ---- Mobile nav ----
+const toggle = document.getElementById('nav-toggle');
+const navLinks = document.getElementById('nav-links');
+toggle.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+});
+
+// ---- Track switcher ----
+const btnEasy = document.getElementById('btn-easy');
+const btnDeep = document.getElementById('btn-deep');
+const paneEasy = document.getElementById('pane-easy');
+const paneDeep = document.getElementById('pane-deep');
+
+function setTrack(track) {
+  const easy = track === 'easy';
+  btnEasy.classList.toggle('on', easy);
+  btnDeep.classList.toggle('on', !easy);
+  btnEasy.setAttribute('aria-selected', easy);
+  btnDeep.setAttribute('aria-selected', !easy);
+  paneEasy.classList.toggle('on', easy);
+  paneDeep.classList.toggle('on', !easy);
+  try { sessionStorage.setItem('akademi-track', track); } catch (e) {}
+}
+btnEasy.addEventListener('click', () => setTrack('easy'));
+btnDeep.addEventListener('click', () => setTrack('deep'));
+
+try {
+  const saved = sessionStorage.getItem('akademi-track');
+  if (saved === 'deep') setTrack('deep');
+} catch (e) {}
+
+// ---- base64url helpers ----
+function b64urlEncode(bytes) {
+  let s = '';
+  if (typeof bytes === 'string') {
+    s = btoa(unescape(encodeURIComponent(bytes)));
+  } else {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    s = btoa(bin);
+  }
+  return s.replace(/=+$/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+function b64urlDecode(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  try { return decodeURIComponent(escape(atob(s))); } catch (e) { return ''; }
+}
+
+async function hmacSha256(key, msg) {
+  const enc = new TextEncoder();
+  const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, enc.encode(msg));
+  return new Uint8Array(sig);
+}
+
+async function makeJwt(payload, secret) {
+  const header = JSON.stringify({ alg: 'HS256', typ: 'JWT' });
+  const headerB64 = b64urlEncode(header);
+  const payloadB64 = b64urlEncode(payload);
+  const signingInput = headerB64 + '.' + payloadB64;
+  const sigBytes = await hmacSha256(secret, signingInput);
+  const sigB64 = b64urlEncode(sigBytes);
+  return signingInput + '.' + sigB64;
+}
+
+function makeAlgNoneJwt(payload) {
+  const header = JSON.stringify({ alg: 'none', typ: 'JWT' });
+  return b64urlEncode(header) + '.' + b64urlEncode(payload) + '.';
+}
+
+function tryPrettyJson(s) {
+  try { return JSON.stringify(JSON.parse(s), null, 2); } catch (e) { return s; }
+}
+
+// ---- Easy demo: make + decode JWT ----
+const easyPayload = document.getElementById('easy-payload');
+const easyOutput = document.getElementById('easy-output');
+const easyDecodeBtn = document.getElementById('easy-decode');
+const easyDecoded = document.getElementById('easy-decoded');
+const EASY_SECRET = 'demo-secret';
+
+async function renderEasy() {
+  const p = easyPayload.value;
+  if (!p) {
+    easyOutput.classList.add('muted');
+    easyOutput.textContent = 'väntar...';
+    return;
+  }
+  const jwt = await makeJwt(p, EASY_SECRET);
+  easyOutput.classList.remove('muted');
+  easyOutput.textContent = jwt;
+}
+easyPayload.addEventListener('input', renderEasy);
+easyDecodeBtn.addEventListener('click', async () => {
+  const p = easyPayload.value;
+  if (!p) return;
+  const jwt = await makeJwt(p, EASY_SECRET);
+  const [h, pp] = jwt.split('.');
+  easyDecoded.classList.remove('muted');
+  easyDecoded.textContent =
+    'Header:\n' + tryPrettyJson(b64urlDecode(h)) +
+    '\n\nPayload:\n' + tryPrettyJson(b64urlDecode(pp));
+});
+renderEasy();
+
+// ---- Deep demo: signed JWT + alg:none attack ----
+const deepPayload = document.getElementById('deep-payload');
+const deepSecret = document.getElementById('deep-secret');
+const deepOutput = document.getElementById('deep-output');
+const deepAttackBtn = document.getElementById('deep-none-attack');
+const deepAttack = document.getElementById('deep-attack');
+
+async function renderDeep() {
+  const p = deepPayload.value;
+  const s = deepSecret.value;
+  if (!p || !s) {
+    deepOutput.classList.add('muted');
+    deepOutput.textContent = 'väntar...';
+    return;
+  }
+  const jwt = await makeJwt(p, s);
+  deepOutput.classList.remove('muted');
+  deepOutput.textContent = jwt;
+}
+deepPayload.addEventListener('input', renderDeep);
+deepSecret.addEventListener('input', renderDeep);
+deepAttackBtn.addEventListener('click', () => {
+  const p = deepPayload.value;
+  if (!p) return;
+  let altered = p;
+  try {
+    const obj = JSON.parse(p);
+    obj.roll = 'admin';
+    obj.sub = 'attacker';
+    altered = JSON.stringify(obj);
+  } catch (e) { /* keep raw */ }
+  const noneJwt = makeAlgNoneJwt(altered);
+  deepAttack.classList.remove('muted');
+  deepAttack.textContent =
+    noneJwt +
+    '\n\nHeader-delen säger nu alg:none, payloaden har manipulerats,' +
+    '\noch signaturen är BORTA. Sårbara bibliotek accepterar denna.';
+});
+renderDeep();
+
+// ---- Mini-quiz ----
+const questions = [
+  {
+    q: 'En JWT består av tre delar separerade av punkter. Vilken information är synlig för någon som har tokenen?',
+    opts: [
+      { t: 'Bara signaturen — header och payload är krypterade.', ok: false, why: 'Tvärtom. Header och payload är base64-kodade men inte krypterade — de kan läsas av vem som helst.' },
+      { t: 'Alla tre delarna är krypterade, bara servern kan läsa.', ok: false, why: 'Nej. JWT är som standard signerad, inte krypterad. Innehållet är öppet.' },
+      { t: 'Header och payload är läsbara, signaturen är binär.', ok: true, why: 'Just det. Header säger vilken algoritm, payload innehåller alla claims (user-ID, behörigheter, exp). Vem som helst kan dekoda dem.' },
+      { t: 'Bara header är läsbar, payload är skyddad.', ok: false, why: 'Båda är base64-kodade och läsbara. Det är därför man aldrig ska lägga hemligheter i payloaden.' },
+    ]
+  },
+  {
+    q: 'Vad är "alg:none"-attacken?',
+    opts: [
+      { t: 'En attack där angriparen knäcker HMAC-hemligheten med en ordlista.', ok: false, why: 'Det är weak-secret-attacken (också allvarlig — men annan). alg:none är något annorlunda.' },
+      { t: 'En attack där angriparen ändrar alg-fältet till "none" och tar bort signaturen — servrar som litar på alg-fältet accepterar token utan att verifiera.', ok: true, why: 'Just det. Servern måste alltid veta vilken algoritm den förväntar sig — aldrig lita på <code>alg</code>-fältet från klienten.' },
+      { t: 'En attack där angriparen ändrar payloaden men signaturen följer med.', ok: false, why: 'Det går inte — ändras payloaden blir signaturen ogiltig och servern avvisar.' },
+      { t: 'En attack där angriparen får tag i den privata RSA-nyckeln.', ok: false, why: 'Det vore förstås katastrof, men en separat fråga. alg:none handlar om logikfel i verifieringen.' },
+    ]
+  },
+  {
+    q: 'Varför är det svårt att revokera en JWT som läckt?',
+    opts: [
+      { t: 'För att JWT inte har någon exp-claim.', ok: false, why: 'JWT har <code>exp</code>-claim. Problemet är att exp kan ligga långt i framtiden.' },
+      { t: 'För att JWT är stateless — servern lagrar inget om utfärdade tokens, så den kan inte "glömma" en specifik token.', ok: true, why: 'Just det. Hela poängen med JWT är att slippa server-side state. Det är också nackdelen vid revokering — du måste antingen ha kort exp + refresh tokens, eller en revokeringslista (som bryter stateless-fördelen).' },
+      { t: 'För att JWT är krypterad och servern kan inte läsa innehållet.', ok: false, why: 'JWT är inte krypterad. Servern kan läsa och verifiera vad som helst — den lagrar bara inte historik.' },
+      { t: 'För att browser-cachning hindrar revokering.', ok: false, why: 'Browser-cache styr inte JWT-acceptans. Det är serverns logik som avgör.' },
+    ]
+  }
+];
+
+const quizDiv = document.getElementById('quiz');
+const nextBtn = document.getElementById('next-btn');
+let answered = 0;
+
+questions.forEach((qData, qi) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'q';
+
+  const qText = document.createElement('p');
+  qText.className = 'q-text';
+  qText.textContent = (qi + 1) + '. ' + qData.q;
+  wrap.appendChild(qText);
+
+  const opts = document.createElement('div');
+  opts.className = 'q-opts';
+
+  const explain = document.createElement('div');
+  explain.className = 'q-explain';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  qData.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'q-opt';
+    btn.innerHTML = '<span class="letter">' + letters[oi] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', () => {
+      if (wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      Array.from(opts.children).forEach(c => c.classList.add('disabled'));
+      btn.classList.add(opt.ok ? 'right' : 'wrong');
+      if (!opt.ok) {
+        const correctIdx = qData.opts.findIndex(o => o.ok);
+        opts.children[correctIdx].classList.add('right');
+      }
+      explain.innerHTML = '<strong>' + (opt.ok ? 'Rätt.' : 'Inte riktigt.') + '</strong> ' + opt.why;
+      explain.classList.add('show');
+      answered++;
+      if (answered === questions.length) {
+        nextBtn.classList.remove('disabled');
+        nextBtn.href = '/akademi/lektion-30';
+        const block = document.getElementById('next-block');
+        block.classList.add('done');
+        if (Auth && Auth.isLoggedIn()) {
+          Auth.markLessonComplete('29');
+        }
+      }
+    });
+    opts.appendChild(btn);
+  });
+
+  wrap.appendChild(opts);
+  wrap.appendChild(explain);
+  quizDiv.appendChild(wrap);
+});
+
+nextBtn.addEventListener('click', (e) => {
+  if (nextBtn.classList.contains('disabled')) {
+    e.preventDefault();
+  }
+});
+</script>
+
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 05 | Phishing & social engineering | Säkerkoll Akademi</title>
+<meta name="description" content="Lösenord knäcks inte alltid. Ofta frågas du bara om att lämna ut det. Lär dig spotta phishing-mejl, falska SMS, och de psykologiska tricken bakom.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/akademi/assets/lesson.css">
+
+<style>
+.phish-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  margin: 18px 0;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  overflow: hidden;
+}
+.phish-head {
+  background: var(--bg-alt);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.7rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-mute);
+  flex-wrap: wrap; gap: 8px;
+}
+.phish-body {
+  padding: 22px 24px;
+  line-height: 1.6;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+}
+.phish-body .from { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 12px; }
+.phish-body .from strong { color: var(--ink); font-weight: 500; }
+.phish-body .subject {
+  font-weight: 600; font-size: 1.05rem; margin-bottom: 14px;
+}
+.phish-body .url-bar {
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+  margin: 12px 0;
+  border-radius: 4px;
+  word-break: break-all;
+}
+.phish-actions {
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+  display: flex; gap: 10px; flex-wrap: wrap;
+  align-items: center; justify-content: space-between;
+}
+.phish-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.phish-btn {
+  font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 9px 16px; border-radius: 2px; cursor: pointer;
+  background: var(--bg); border: 1.5px solid var(--ink-soft);
+  color: var(--ink); transition: all 0.15s;
+}
+.phish-btn:hover { border-color: var(--ink); }
+.phish-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+.phish-btn.safe:hover { border-color: var(--safe); color: var(--safe-deep); }
+.phish-card.answered .phish-btn { cursor: default; opacity: 0.5; }
+.phish-card.answered .phish-btn.chosen { opacity: 1; }
+.phish-card.answered .phish-btn.correct {
+  background: rgba(78, 122, 94, 0.1); border-color: var(--safe); color: var(--safe-deep); opacity: 1;
+}
+.phish-card.answered .phish-btn.wrong {
+  background: rgba(168, 83, 54, 0.1); border-color: var(--danger); color: var(--danger);
+}
+
+.phish-explain {
+  background: var(--bg-alt);
+  padding: 18px 22px;
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+  display: none;
+}
+.phish-card.answered .phish-explain { display: block; }
+.phish-explain strong { color: var(--ink); }
+.phish-explain ul { margin: 10px 0 0 22px; padding: 0; }
+.phish-explain li { margin-bottom: 6px; }
+
+.score-stamp {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+</style>
+  <link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/ny.css">
+<script>try{var d=document.documentElement,l=localStorage,t=l.getItem('sk-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-theme','dark');var a=l.getItem('sk-accent');if(a)d.setAttribute('data-accent',a);var z=l.getItem('sk-text');if(z)d.setAttribute('data-text',z);if(l.getItem('sk-motion')==='reduce')d.setAttribute('data-motion','reduce')}catch(e){}</script>
+</head>
+<body>
+
+<div class="guides"></div>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"></span>
+      <span>Säkerkoll</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="/akademi">Akademi</a>
+      <a href="/community">Community</a>
+      <a href="/konvertera">Konvertera</a>
+      <a href="/#pro">Pro</a>
+      <div class="nav-dd" id="nav-dd">
+        <button type="button" class="nav-dd-btn" id="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Verktyg <span class="dd-caret" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-menu" id="nav-dd-menu">
+          <a href="/generator">Lösenordsgenerator</a>
+          <a href="/krypterad-lapp">Krypterad lapp</a>
+          <a href="/url-koll">URL-koll</a>
+          <a href="/quiz">Säkerhetsquiz</a>
+        </div>
+      </div>
+      <a href="/om">Om oss</a>
+      <a class="nav-login" id="nav-login" href="/akademi/logga-in">Logga in</a>
+    </div>
+  </div>
+</nav>
+
+<div class="account-strip" id="account-strip">
+  <div class="inner">
+    <div class="left">
+      <span class="dot"></span>
+      <span id="acc-label">akademin körs anonymt, inget sparas</span>
+      <span class="progress" id="acc-progress"></span>
+    </div>
+    <div><a id="acc-action" href="/akademi/logga-in">skapa kontonummer →</a></div>
+  </div>
+</div>
+
+<section class="crumb">
+  <div class="container-narrow">
+    <div class="crumb-row">
+      <a href="/akademi">Akademin</a>
+      <span class="sep">/</span>
+      <span>Nivå II</span>
+      <span class="sep">/</span>
+      <span class="here">Lektion 05</span>
+    </div>
+  </div>
+</section>
+
+<section class="lesson-hero">
+  <div class="container-narrow">
+    <span class="eyebrow">lektion 05 · attackerna</span>
+    <h1 style="margin-top:18px;"><em>Phishing</em> &amp; social engineering.</h1>
+    <p class="sub">Det enklaste sättet att få ditt lösenord är inte att knäcka det, det är att fråga dig om det, så att du tror att du borde berätta. Den här lektionen visar hur det fungerar och hur du spotter det.</p>
+  </div>
+</section>
+
+<section class="track-section">
+  <div class="container-narrow">
+    <div class="track-card">
+      <div class="track-card-label">
+        <span class="small">Välj spår</span>
+        <span class="big">Hur tekniskt vill du ha det?</span>
+      </div>
+      <div class="track-toggle" role="tablist">
+        <button id="btn-easy" class="on" role="tab" aria-selected="true">Enkelt</button>
+        <button id="btn-deep" role="tab" aria-selected="false">Djupare</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<article class="lesson-body track-pane on" id="pane-easy">
+  <div class="container-narrow">
+
+    <p class="lead">Phishing är inte teknik. Det är psykologi. Tekniken är bara verktyget som levererar lögnen, den som ska gå på den är du, inte din dator.</p>
+
+    <h2><span class="section-num">01</span>Vad phishing är, kort sagt</h2>
+    <p>Någon låtsas vara en sajt eller person du litar på (banken, Postnord, Microsoft, din chef) och ber dig om något: ditt lösenord, en BankID-signering, en överföring, en klick på en länk. Inramningen är gjord för att du ska agera utan att tänka.</p>
+
+    <h2><span class="section-num">02</span>De tre psykologiska tricken</h2>
+    <ul>
+      <li><strong>Brådska.</strong> "Logga in inom 24 timmar annars stängs ditt konto." När du är stressad slår du inte på reflexen att kolla saker.</li>
+      <li><strong>Auktoritet.</strong> "Skatteverket", "din chef", "Polisen". Vi är uppfostrade att lyssna på myndigheter, phishing utnyttjar det.</li>
+      <li><strong>Rädsla eller girighet.</strong> "Du har fått en återbetalning på 4 380 kr" / "Det finns en obetald skuld på ditt namn". Båda får dig att klicka snabbt.</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>Vanliga former i Sverige (2024-2026)</h2>
+    <ul>
+      <li><strong>Bank-imitation:</strong> "Misstänkt aktivitet på ditt konto, bekräfta identitet med BankID."</li>
+      <li><strong>Leverans-imitation:</strong> "Postnord/DHL: ditt paket väntar på tullavgift." Klassiker.</li>
+      <li><strong>Skatteverket:</strong> "Du har 8 426 kr att hämta. Klicka för att överföra." Skatteverket skickar inte SMS.</li>
+      <li><strong>Microsoft/Google:</strong> "Ditt konto är upplåst" eller "ovanlig inloggning". Riktade mot Office-konton.</li>
+      <li><strong>BankID-bedrägeri:</strong> någon ringer, låtsas vara polisen/banken, och övertalar dig att signera med BankID "för att skydda dig". Du signerar i själva verket en överföring.</li>
+    </ul>
+
+    <h2><span class="section-num">04</span>Träna ögat &mdash; spotta dem nedan</h2>
+    <p>Här är fyra exempel. Klicka på <em>phishing</em> eller <em>äkta</em> innan du läser förklaringen. Det är bättre att gissa fel här än i mejlinkorgen.</p>
+
+    <div id="phish-game">
+
+      <div class="phish-card" data-correct="phish">
+        <div class="phish-head">
+          <span>📧 mejl-inkorg</span>
+          <span>1 av 4</span>
+        </div>
+        <div class="phish-body">
+          <p class="from">Från: <strong>Postnord Sverige</strong> &lt;notice@postnord-sverige.com&gt;</p>
+          <p class="subject">Ditt paket väntar, betala tullavgift 49 kr</p>
+          <p>Hej,</p>
+          <p>Vi har försökt leverera ditt paket men det finns en obetald tullavgift på 49 kr. Klicka på länken nedan inom 24 timmar annars returneras paketet.</p>
+          <div class="url-bar">https://postnord-sverige.com/leverans/betala?id=4f2a</div>
+          <p>Med vänliga hälsningar,<br>Postnord</p>
+        </div>
+        <div class="phish-actions">
+          <span class="score-stamp">vad är det?</span>
+          <div class="phish-buttons">
+            <button class="phish-btn safe" data-choice="legit">Äkta</button>
+            <button class="phish-btn danger" data-choice="phish">Phishing</button>
+          </div>
+        </div>
+        <div class="phish-explain">
+          <strong>Phishing.</strong> Markerna:
+          <ul>
+            <li>Domän är <code>postnord-sverige.com</code>, Postnord äger <code>postnord.se</code>. "-sverige.com" finns inte hos dem.</li>
+            <li>Brådska: "inom 24 timmar".</li>
+            <li>Pengar in i bilden: 49 kr är medvetet lågt för att kännas "inte värt att stoppa".</li>
+            <li>Postnord skickar oftast spårningsmail, inte tullkrav. Tullavgifter går via tullverket.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phish-card" data-correct="phish">
+        <div class="phish-head">
+          <span>📱 SMS</span>
+          <span>2 av 4</span>
+        </div>
+        <div class="phish-body">
+          <p class="from">Avsändare: <strong>Skatteverket</strong></p>
+          <p>Hej! Vi har granskat din deklaration och fastslagit att du har 8 426 kr att få tillbaka. Bekräfta dina kontouppgifter inom 48 timmar:</p>
+          <div class="url-bar">skatteverket-aterbetalning.se/bankid</div>
+        </div>
+        <div class="phish-actions">
+          <span class="score-stamp">vad är det?</span>
+          <div class="phish-buttons">
+            <button class="phish-btn safe" data-choice="legit">Äkta</button>
+            <button class="phish-btn danger" data-choice="phish">Phishing</button>
+          </div>
+        </div>
+        <div class="phish-explain">
+          <strong>Phishing.</strong> Markerna:
+          <ul>
+            <li><strong>Skatteverket skickar inte SMS med länk.</strong> Aldrig. Återbetalningar går till det konto du angett, inte via "bekräfta".</li>
+            <li>Domän är <code>skatteverket-aterbetalning.se</code>, Skatteverket äger <code>skatteverket.se</code>. Bindestreck-fusk är ett klassiskt tecken.</li>
+            <li>Brådska + pengar = standardrecept.</li>
+            <li>Avsändarnamnet "Skatteverket" är trivialt att förfalska i SMS (SMS-sender-spoofing kräver inte myndighetsbehörighet).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phish-card" data-correct="legit">
+        <div class="phish-head">
+          <span>📧 mejl-inkorg</span>
+          <span>3 av 4</span>
+        </div>
+        <div class="phish-body">
+          <p class="from">Från: <strong>Spotify</strong> &lt;no-reply@spotify.com&gt;</p>
+          <p class="subject">Din kvittans för Spotify Premium</p>
+          <p>Hej Ari!</p>
+          <p>Tack för din månadsbetalning. Här är din kvittans:</p>
+          <p>Spotify Premium, 119 kr<br>Faktureringsperiod: 1 maj, 31 maj 2026</p>
+          <p>Du kan se alla dina kvittanser i ditt konto: <a href="https://www.spotify.com/account/order-history" style="color:var(--accent);">spotify.com/account/order-history</a></p>
+          <p>Frågor? Svara på det här mejlet eller besök support.spotify.com.</p>
+        </div>
+        <div class="phish-actions">
+          <span class="score-stamp">vad är det?</span>
+          <div class="phish-buttons">
+            <button class="phish-btn safe" data-choice="legit">Äkta</button>
+            <button class="phish-btn danger" data-choice="phish">Phishing</button>
+          </div>
+        </div>
+        <div class="phish-explain">
+          <strong>Äkta.</strong> Tecknen som tyder på det:
+          <ul>
+            <li>Domän är <code>spotify.com</code>, den faktiska. Inte <em>spotify-billing.com</em> eller <em>spotify-se.com</em>.</li>
+            <li>Ingen brådska, inga hot, ingen "klicka här".</li>
+            <li>Länkar går till officiella undersidor på samma domän.</li>
+            <li>Det är en kvittans efter en betalning du faktiskt gjorde, inte ett "bekräfta din identitet"-meddelande.</li>
+            <li><em>Caveat:</em> mejl som ser ut såhär kan förfalskas. Är du osäker, logga in själv via spotify.com, inte via mejl-länken.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phish-card" data-correct="phish">
+        <div class="phish-head">
+          <span>📞 telefonsamtal</span>
+          <span>4 av 4</span>
+        </div>
+        <div class="phish-body">
+          <p>Telefonen ringer. På andra änden:</p>
+          <p style="font-style:italic; color:var(--ink-soft); border-left:2px solid var(--line); padding-left:14px; margin:14px 0;">"Hej, jag ringer från Swedbanks bedrägeriavdelning. Vi har upptäckt försök att överföra 18 000 kr från ditt konto. För att stoppa det behöver jag att du signerar med BankID nu, bara klicka <em>Identifiering</em> så stoppar vi överföringen."</p>
+        </div>
+        <div class="phish-actions">
+          <span class="score-stamp">vad är det?</span>
+          <div class="phish-buttons">
+            <button class="phish-btn safe" data-choice="legit">Äkta</button>
+            <button class="phish-btn danger" data-choice="phish">Phishing (vishing)</button>
+          </div>
+        </div>
+        <div class="phish-explain">
+          <strong>Phishing, varianten heter vishing</strong> (voice-phishing). Markerna:
+          <ul>
+            <li><strong>Bank ringer inte och ber dig signera BankID.</strong> Aldrig. När du signerar "för att stoppa en överföring" så <em>godkänner</em> du i själva verket en överföring till bedragaren.</li>
+            <li>Brådska + auktoritet ("Swedbanks bedrägeriavdelning") + rädsla ("18 000 kr försvinner"), alla tre samtidigt.</li>
+            <li>Lägg på. Ring banken på <em>numret som står på deras officiella sajt</em>, inte ett nummer som ringt dig.</li>
+            <li>2024-2026 är det här Sveriges vanligaste bedrägeriform. Brottsskadeersättning betalas inte ut om du själv signerat med BankID.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <h2><span class="section-num">05</span>Regler som faktiskt funkar</h2>
+    <ul>
+      <li><strong>Klicka aldrig på länkar i mejl/SMS, gå dit själv.</strong> Skriv banken.se i webbläsaren manuellt.</li>
+      <li><strong>Tre sekunders paus innan BankID.</strong> Stanna upp. Fråga: <em>varför signerar jag det här just nu?</em></li>
+      <li><strong>Avsändarnamn är inte adress.</strong> Mejl kan visa "Skatteverket" men komma från vad som helst.</li>
+      <li><strong>Banker, Skatteverket, Polisen, Försäkringskassan, ringer aldrig och ber om signering eller lösenord.</strong> Aldrig.</li>
+      <li><strong>Använd 2FA via app, inte SMS</strong> (lektion 8). Phishing-sajter kan ofta fånga SMS-koder live.</li>
+    </ul>
+
+  </div>
+</article>
+
+<article class="lesson-body track-pane" id="pane-deep">
+  <div class="container-narrow">
+
+    <p class="lead">Den klassiska phishing-sajten, statisk kopia + formulär, är 2010-tals teknik. Moderna phishing-kits är realtidsproxy som vidarebefordrar varje steg till äkta site, fångar både lösenord och session cookies, och kringgår de flesta 2FA-implementationer.</p>
+
+    <h2><span class="section-num">01</span>Klassisk vs modern phishing-arkitektur</h2>
+    <p><strong>Klassisk:</strong> en statisk kopia av login-sidan. Användaren skriver in lösenord, formuläret postas till anfallarens server, sidan visar "fel lösenord, försök igen" och redirectar till äkta sajt. Anfallaren får lösenordet, användaren märker inget, men 2FA stoppar attacken.</p>
+    <p><strong>Adversary-in-the-middle (AiTM):</strong> phishing-sajten är en realtidsproxy. Användaren skriver lösenord → proxy vidarebefordrar till äkta sajt → äkta sajt skickar 2FA-prompt → användaren svarar → proxy fångar både svaret OCH den autentiserade session-cookien. Resultat: anfallaren kan logga in som användaren även med 2FA aktiverat.</p>
+    <p>Populära kit: <strong>evilginx2</strong>, <strong>Modlishka</strong>, <strong>Muraena</strong>. Standardverktyg i röda teamet 2022+, vanligt även i kriminella aktioner.</p>
+
+    <h2><span class="section-num">02</span>Domän-tricks</h2>
+    <ul>
+      <li><strong>Typosquatting:</strong> registrera <code>goggle.com</code>, <code>microsft.com</code>. Användare som typar fel hamnar där.</li>
+      <li><strong>Subdomain abuse:</strong> <code>swedbank.com.evilsite.ru</code>. Användaren ser "swedbank.com" först, men topdomänen är ru.</li>
+      <li><strong>Bindestreck:</strong> <code>skatteverket-aterbetalning.se</code>. Är inte en subdomän, är en ny registrering.</li>
+      <li><strong>IDN homograph (Punycode):</strong> kyrilliska <em>а</em> ser likadan ut som latinska <em>a</em>. <code>аpple.com</code> (med kyrillisk a) renderas i webbläsaren som <code>xn--pple-43d.com</code>, moderna webbläsare visar Punycode för att avslöja det, men inte alla.</li>
+      <li><strong>TLD-fusk:</strong> <code>microsoft.support</code>, <code>microsoft.security</code>, Microsoft äger inte alla TLDs.</li>
+    </ul>
+
+    <h2><span class="section-num">03</span>Browser-in-the-browser (BITB)</h2>
+    <p>2022-teknik publicerad av <strong>mr.d0x</strong>. En phishing-sajt renderar ett <em>falskt webbläsarfönster</em> som ser ut att vara ett popup-fönster med URL-fältet "accounts.google.com". I själva verket är allt HTML/CSS, användaren ser en URL men det är text på en sida, inte ett riktigt webbläsarfönster.</p>
+    <p>Effektivt mot "logga in med Google/Facebook"-flöden. Användaren tror sig se en äkta OAuth-popup men den är ritad i HTML på phishing-sidan.</p>
+    <p>Försvar: titta efter <em>äkta</em> webbläsar-chrome, fönstret går att dra ut ur den nuvarande sidan om det är riktigt. Falska BITB-fönster är fångade i sidan.</p>
+
+    <h2><span class="section-num">04</span>Spear phishing &amp; BEC</h2>
+    <p><strong>Spear phishing:</strong> riktad attack mot specifik person eller organisation. Anfallaren har OSINT, vet titel, kollegor, projekt. Mejl ser ut att komma från CEO till CFO med specifik faktura.</p>
+    <p><strong>Business Email Compromise (BEC):</strong> spear phishing med fokus på att lura ekonomi-personal att betala fakturor till bedragar-konton. FBI rapporterar ~$50 miljarder globalt 2024. Vanligaste vektorn: kompromettera en e-postkedja och svara med "ny" bankuppgifter i en pågående konversation.</p>
+    <p>Försvar i organisationer: <strong>DMARC/SPF/DKIM</strong> på e-postdomäner (förhindrar enklast spoofing), <strong>verbal verifiering</strong> (ringa, inte mejla) för stora utbetalningar, segregation av attest-roller.</p>
+
+    <h2><span class="section-num">05</span>Psykologin (kort)</h2>
+    <p>Cialdini's <em>Influence</em> (1984) listar sju påverkansprinciper. Phishing utnyttjar oftast tre av dem:</p>
+    <ul>
+      <li><strong>Reciprocity:</strong> "vi skickar dig en återbetalning", gör mottagaren villig att "ge något tillbaka".</li>
+      <li><strong>Authority:</strong> myndighet, chef, expert.</li>
+      <li><strong>Scarcity/urgency:</strong> "24 timmar", "begränsat antal".</li>
+    </ul>
+    <p>Den fjärde är <strong>likability</strong>: mejl från "kollegan Anna" eller LinkedIn-meddelande från en "rekryterare" som verkar känna dig. Den fungerar specifikt mot mer erfarna mottagare som genomskådar de andra tre.</p>
+
+    <h2><span class="section-num">06</span>Försvar med teknik</h2>
+    <ul>
+      <li><strong>Phishing-resistent 2FA:</strong> hardware security keys (FIDO2/WebAuthn) signerar med originaldomänen. En phishing-sajt på <code>google-secure.com</code> får inte ut en giltig signatur från en YubiKey som registrerats för <code>google.com</code>. TOTP-koder och SMS kan fortfarande proxas via AiTM.</li>
+      <li><strong>Passkeys</strong> (lektion 9) bygger på samma princip.</li>
+      <li><strong>Password managers</strong> som fyller i lösenord <em>bara på korrekt domän</em>. Om Bitwarden inte föreslår ditt sparade lösenord på en sida som ser ut som banken, då är det inte banken.</li>
+      <li><strong>DNS-baserat filter</strong> (NextDNS, Pi-hole + phishing-listor): blockerar kända phishing-domäner på nätverksnivå.</li>
+    </ul>
+
+  </div>
+</article>
+
+<section class="quiz-section">
+  <div class="container-narrow">
+    <h2>Snabb-koll &mdash; tre frågor</h2>
+    <div id="quiz"></div>
+    <div class="next-block" id="next-block">
+      <div>
+        <span class="done-stamp">lektion 05 · klarad ✓</span>
+        <span class="small">Nästa upp</span>
+        <h3>Lektion 06 &mdash; <em>Credential stuffing</em>, varför återanvändning dödar</h3>
+        <p style="font-size:0.92rem; color:var(--ink-mute); margin-top:6px; max-width:42ch;">När en sajt faller, varför faller alla andra med samma lösenord också?</p>
+      </div>
+      <a class="btn disabled" id="next-btn" href="#">
+        Nästa lektion
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="fot">
+  <div class="wrap-fot">
+    <div class="fot-grid">
+      <div>
+        <a href="/" class="logo"><span class="logo-mark"></span>Säkerkoll</a>
+        <p>Säkerhetsverktyg för vanligt folk. Utan reklam, utan spårare, utan konton du inte bett om.</p>
+      </div>
+      <div><h4>Verktyg</h4><ul>
+        <li><a class="nav-link" href="/">Lösenordskoll</a></li>
+        <li><a class="nav-link" href="/konvertera">Konvertera filer</a></li>
+        <li><a class="nav-link" href="/krypterad-lapp">Krypterad lapp</a></li>
+        <li><a class="nav-link" href="/url-koll">URL-koll</a></li>
+      </ul></div>
+      <div><h4>Lär dig</h4><ul>
+        <li><a class="nav-link" href="/#lar-dig">Akademin</a></li>
+        <li><a class="nav-link" href="/community">Communityt</a></li>
+        <li><a class="nav-link" href="/quiz">Säkerhetsquiz</a></li>
+      </ul></div>
+      <div><h4>Säkerkoll</h4><ul>
+        <li><a class="nav-link" href="/#pro">Pro</a></li>
+        <li><a class="nav-link" href="/om">Om oss</a></li>
+        <li><a class="nav-link" href="/integritet">Integritet</a></li>
+      </ul></div>
+    </div>
+    <div class="fot-rad">
+      <span>Byggd i Sverige. Din data stannar hos dig.</span>
+      <span>Webb av <a class="nav-link" href="https://skribia.com">Skribia</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/akademi/assets/auth.js"></script>
+<script src="/akademi/assets/lesson.js"></script>
+<script>
+// Phishing classification game
+document.querySelectorAll('.phish-card').forEach(card => {
+  const correct = card.getAttribute('data-correct');
+  card.querySelectorAll('.phish-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (card.classList.contains('answered')) return;
+      const choice = btn.getAttribute('data-choice');
+      btn.classList.add('chosen');
+      if (choice === correct) {
+        btn.classList.add('correct');
+      } else {
+        btn.classList.add('wrong');
+        card.querySelectorAll('.phish-btn').forEach(b => {
+          if (b.getAttribute('data-choice') === correct) b.classList.add('correct');
+        });
+      }
+      card.classList.add('answered');
+    });
+  });
+});
+
+SakerkollLesson.init({
+  lessonId: '5',
+  nextHref: '/akademi/lektion-6',
+  questions: [
+    {
+      q: 'Vad är det vanligaste tekniska tecknet på ett phishing-mejl?',
+      opts: [
+        { t: 'Stavfel och grammatik på dålig svenska.', ok: false, why: 'Var sant förr — idag genererar AI flytande svenska. Stavfel finns kvar men är inte längre säkraste tecknet.' },
+        { t: 'Mejlet kom inte från företagets riktiga domän — t.ex. "postnord-sverige.com" istället för "postnord.se".', ok: true, why: 'Just det. Domän-fusk är det mest pålitliga tekniska tecknet. Kolla alltid avsändar-adressen, inte bara avsändar-namnet.' },
+        { t: 'Bilder som inte laddas.', ok: false, why: 'Många legitima mejl har olika bildbeteenden.' },
+        { t: 'Att mejlet kom på söndag.', ok: false, why: 'Tidpunkt säger lite.' },
+      ]
+    },
+    {
+      q: 'En modern AiTM (adversary-in-the-middle) phishing-sajt — vad gör den som klassisk phishing inte kan?',
+      opts: [
+        { t: 'Den ser snyggare ut.', ok: false, why: 'Snyggast vinner inte. Det handlar om vad sajten <em>gör</em>.' },
+        { t: 'Den proxar din session i realtid och fångar både ditt lösenord och din 2FA-kod — vilket gör att 2FA via SMS/TOTP inte räcker.', ok: true, why: 'Just det. Klassisk phishing samlar bara lösenord. AiTM-kit (evilginx2, Modlishka) vidareskickar varje steg till äkta sajt och plockar session-cookien. Phishing-resistent 2FA (FIDO2-nycklar, passkeys) stoppar det här.' },
+        { t: 'Den behöver inte använda en domän.', ok: false, why: 'Den behöver alltid en domän — domän-fusk är fortfarande första försvarslinjen.' },
+        { t: 'Den fungerar bara mot folk över 60.', ok: false, why: 'Tvärtom. AiTM-attacker lyckas mot tekniskt kunniga personer som litar på att 2FA räcker.' },
+      ]
+    },
+    {
+      q: 'En bankrådgivare ringer dig och säger att ovanlig aktivitet upptäckts på ditt konto. Hen ber dig att signera med BankID för att stoppa överföringen. Vad gör du?',
+      opts: [
+        { t: 'Signerar med BankID — det är ju banken.', ok: false, why: 'Aldrig signera BankID när någon ringer dig. Du godkänner i själva verket en överföring <em>till</em> bedragaren. 2024-2026 är detta Sveriges vanligaste form av bedrägeri.' },
+        { t: 'Frågar efter ärendenummer och deras direktnummer för uppringning.', ok: false, why: 'Bedragare har ärendenummer och nummer. Hjälper inte.' },
+        { t: 'Lägger på, slår bankens nummer på deras officiella sajt, och ringer själv.', ok: true, why: 'Just det. Bankens "bedrägeriavdelning" ringer inte och ber dig signera. Avbryt samtalet och ring själv via det officiella numret du hittar på bankens hemsida.' },
+        { t: 'Ber dem mejla mer information.', ok: false, why: 'Mejlet kommer också vara fake.' },
+      ]
+    }
+  ]
+});
+</script>
+<script defer src="/assets/pro-nav.js"></script>
+<script defer src="/assets/ny.js"></script>
+</body>
+</html>
